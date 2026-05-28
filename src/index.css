@@ -1,16 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Caveat:wght@600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Special Elite", ui-monospace, SFMono-Regular, monospace; /* Display Typewriter */
-  --font-body: "Courier Prime", ui-monospace, SFMono-Regular, monospace; /* Body Typewriter */
-  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace; /* Technical Typewriter */
-  --font-display: "Special Elite", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --color-bg: #F0F4F8; /* Cool white */
-  --color-ink: #0A1930; /* Deep Prussian Blue */
-  --color-ink-light: #1E3A5F; /* Lighter Blue */
-  --color-paper: #FFFFFF;
+  --color-bg: #FFFFFF; /* Pure modern layout white background */
+  --color-ink: #000000; /* True obsidian black */
+  --color-ink-light: #52525B; /* Elegant slate gray */
+  --color-paper: #FFFFFF; /* High contrast paper white */
 
   @keyframes spin-slow {
     from { transform: rotate(0deg); }
@@ -21,10 +21,10 @@
 
 @layer base {
   .dark {
-    --color-bg: #050B14;
-    --color-ink: #E0E6ED;
-    --color-ink-light: #A0AEC0;
-    --color-paper: #0A1930;
+    --color-bg: #000000;
+    --color-ink: #FFFFFF;
+    --color-ink-light: #A1A1AA;
+    --color-paper: #000000;
   }
 }
 
@@ -33,20 +33,18 @@ body {
   color: var(--color-ink);
   font-family: var(--font-body);
   overflow-x: hidden;
-  /* Rougher paper texture */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+  /* Luxurious physical watercolor paper grain texturing */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
 }
 
-/* Cyanotype Image Filter */
+/* Elegant grayscale transition instead of colored cyanotype for luxury black-and-white/gray style */
 .cyano-img {
-  filter: grayscale(100%) sepia(100%) hue-rotate(185deg) saturate(250%) contrast(1.1) brightness(0.9);
-  mix-blend-mode: multiply;
-  transition: all 0.7s ease;
+  filter: grayscale(100%) contrast(1.05) brightness(0.97);
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .cyano-img:hover {
-  filter: grayscale(20%) sepia(30%) hue-rotate(185deg) saturate(150%) contrast(1.05) brightness(0.95);
-  mix-blend-mode: normal;
+  filter: grayscale(0%) contrast(1.02) brightness(1.01);
 }
 
 /* Custom scrollbar */

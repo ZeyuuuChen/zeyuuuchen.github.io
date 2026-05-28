@@ -18,6 +18,15 @@ export function Education() {
 
   const educationData = [
     {
+      id: 5,
+      period: "Apr 2026 – Now",
+      school: t("Technical University of Munich", "慕尼黑工业大学"),
+      location: t("Munich, Germany", "德国 慕尼黑"),
+      degree: t("PhD, Informatics", "计算学博士 (PhD)"),
+      details: t("Chair of Human-Centered Technologies for Learning (Prof. Enkelejda Kasneci)", "人类中心学习技术教席 (Enkelejda Kasneci 教授)"),
+      coordinates: [11.5820, 48.1351] as [number, number],
+    },
+    {
       id: 3,
       period: "Sep 2022 – Jun 2025",
       school: t("Tsinghua University", "清华大学"),
@@ -50,6 +59,7 @@ export function Education() {
     educationData.find(e => e.id === 4)!,
     educationData.find(e => e.id === 3)!,
     educationData.find(e => e.id === 2)!,
+    educationData.find(e => e.id === 5)!,
   ];
 
   return (
@@ -58,7 +68,7 @@ export function Education() {
         <div className="flex flex-col min-h-full p-8 md:p-16 lg:p-24 max-w-7xl mx-auto relative">
         <header className="mb-12 text-center md:text-left">
           <h1 className="font-serif text-3xl md:text-5xl text-[var(--color-ink)] uppercase tracking-tight mb-6">
-            {t("Education", "教育背景")}
+            {t("Education", "教育背景")}<span className="text-blue-600 dark:text-blue-400 font-sans">.</span>
           </h1>
           <p className="font-body text-sm md:text-base max-w-2xl opacity-80 leading-relaxed mx-auto md:mx-0">
             {t("Academic journey and institutional background.", "学术历程与教育背景。")}
@@ -84,12 +94,11 @@ export function Education() {
                     <Geography
                       key={geo.rsmKey}
                       geography={geo}
-                      fill="#cbd5e1"
-                      stroke="none"
+                      fill="currentColor"
                       style={{
-                        default: { outline: "none" },
-                        hover: { outline: "none" },
-                        pressed: { outline: "none" },
+                        default: { outline: "none", fillOpacity: 0.08 },
+                        hover: { outline: "none", fillOpacity: 0.12 },
+                        pressed: { outline: "none", fillOpacity: 0.12 },
                       }}
                     />
                   ))
@@ -106,12 +115,11 @@ export function Education() {
                     key={`line-${idx}`}
                     from={prevEdu.coordinates}
                     to={edu.coordinates}
-                    stroke="#3b82f6"
+                    stroke="var(--color-ink)"
                     strokeWidth={1.5}
                     strokeDasharray="4 4"
                     strokeLinecap="round"
-                    className="animate-[dash_10s_linear_infinite]"
-                    style={{ opacity: 0.4 }}
+                    className="opacity-40"
                   />
                 );
               })}
@@ -132,11 +140,11 @@ export function Education() {
                     }}
                   >
                     <circle 
-                      r={isHovered ? 5 : 3.5} 
-                      fill={isHovered ? "#1e3a8a" : "#3b82f6"} 
-                      stroke="#fff" 
+                      r={isHovered ? 5.5 : 4} 
+                      fill={isHovered ? "#2563eb" : "#3b82f6"} 
+                      stroke="var(--color-bg)" 
                       strokeWidth={1.5} 
-                      className="transition-all duration-300"
+                      className="transition-all duration-300 pointer-events-none"
                     />
                     <text
                       textAnchor="middle"
@@ -144,11 +152,11 @@ export function Education() {
                       style={{
                         fontFamily: "var(--font-sans)",
                         fontSize: "11px",
-                        fill: isHovered ? "#1e3a8a" : "#475569",
+                        fill: isHovered ? "var(--color-ink)" : "var(--color-ink-light)",
                         fontWeight: isHovered ? "600" : "500",
                         letterSpacing: "0.02em",
                         textTransform: "uppercase",
-                        textShadow: "1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff",
+                        textShadow: "1px 1px 0 var(--color-bg), -1px -1px 0 var(--color-bg), 1px -1px 0 var(--color-bg), -1px 1px 0 var(--color-bg)",
                         transition: "all 0.3s ease",
                         pointerEvents: "none"
                       }}
@@ -162,38 +170,57 @@ export function Education() {
           </div>
 
           {/* Education List Section */}
-          <div className="w-full lg:w-1/2 flex flex-col gap-6 lg:pb-12">
+          <div className="w-full lg:w-1/2 relative pl-6 md:pl-8 flex flex-col gap-8 lg:pb-12">
+            {/* Visual Timeline Axis Line */}
+            <div className="absolute left-0 top-3 bottom-3 w-[1px] bg-zinc-200 dark:bg-zinc-800" />
+
             {educationData.map((edu, idx) => (
               <motion.div 
                 key={edu.id}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: idx * 0.1 }}
-                className={`rounded-2xl p-6 border transition-all duration-300 cursor-pointer w-full group ${
-                  hoveredId === edu.id 
-                    ? "bg-[var(--color-ink)]/10 border-[var(--color-ink)]/20 shadow-lg -translate-y-1" 
-                    : "bg-[var(--color-ink)]/5 border-[var(--color-ink)]/10 hover:bg-[var(--color-ink)]/10"
-                }`}
+                className="relative group cursor-pointer"
                 onMouseEnter={() => setHoveredId(edu.id)}
                 onMouseLeave={() => setHoveredId(null)}
               >
-                <div className="flex justify-between items-start mb-2">
-                  <div className="font-mono text-xs uppercase tracking-widest opacity-60">
-                    {edu.period}
+                {/* Timeline Square Indicator */}
+                <div 
+                  className={`absolute -left-[28px] md:-left-[36px] top-6.5 w-2 h-2 border transition-all duration-300 z-10 ${
+                    hoveredId === edu.id 
+                      ? "bg-zinc-900 dark:bg-zinc-100 border-zinc-900 dark:border-zinc-100 scale-125" 
+                      : "bg-zinc-200 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 group-hover:bg-zinc-900 dark:group-hover:bg-zinc-100 group-hover:border-zinc-900 dark:group-hover:border-zinc-100"
+                  }`}
+                />
+
+                {/* Timeline Card */}
+                <div 
+                  className={`rounded-none p-6 border transition-all duration-300 w-full ${
+                    hoveredId === edu.id 
+                      ? "bg-zinc-50 dark:bg-zinc-900/60 border-zinc-800 dark:border-zinc-200 shadow-sm" 
+                      : "bg-transparent border-zinc-200 dark:border-zinc-800"
+                  }`}
+                >
+                  <div className="flex justify-between items-start mb-2">
+                    <div className={`font-mono text-xs uppercase tracking-widest transition-colors duration-300 ${
+                      hoveredId === edu.id ? "text-zinc-950 dark:text-white font-medium" : "opacity-60"
+                    }`}>
+                      {edu.period}
+                    </div>
+                    <div className="font-mono text-[9px] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 rounded-none uppercase tracking-wider">
+                      {edu.location}
+                    </div>
                   </div>
-                  <div className="font-mono text-[10px] text-blue-800/80 bg-blue-100/50 px-2 py-0.5 rounded-full">
-                    {edu.location}
+                  <h3 className="font-serif text-lg font-bold text-[var(--color-ink)] leading-tight mb-1">
+                    {edu.school}
+                  </h3>
+                  <div className="font-body text-sm opacity-80 mb-2 font-medium">
+                    {edu.degree}
                   </div>
+                  <p className="font-body text-xs opacity-70 leading-relaxed">
+                    {edu.details}
+                  </p>
                 </div>
-                <h3 className="font-serif text-lg font-bold text-[var(--color-ink)] leading-tight mb-1">
-                  {edu.school}
-                </h3>
-                <div className="font-body text-sm opacity-80 mb-2 font-medium">
-                  {edu.degree}
-                </div>
-                <p className="font-body text-xs opacity-70 leading-relaxed">
-                  {edu.details}
-                </p>
               </motion.div>
             ))}
           </div>

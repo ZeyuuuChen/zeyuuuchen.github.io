@@ -6,7 +6,7 @@ export function Games() {
     <PageTransition>
       <div className="flex flex-col h-full overflow-y-auto p-8 md:p-16 lg:p-24 max-w-7xl mx-auto">
         <header className="mb-20 text-center md:text-left">
-          <h1 className="font-serif text-3xl md:text-5xl text-[var(--color-ink)] uppercase tracking-tight mb-6">Interactive</h1>
+          <h1 className="font-serif text-3xl md:text-5xl text-[var(--color-ink)] uppercase tracking-tight mb-6">Interactive<span className="text-blue-600 dark:text-blue-400">.</span></h1>
           <p className="font-body text-sm md:text-base max-w-2xl opacity-80 leading-relaxed mx-auto md:mx-0">
             Playful experiments and game development projects.
           </p>
@@ -35,7 +35,7 @@ export function Games() {
               DragonBooom
             </h2>
             
-            <div className="font-mono text-[10px] uppercase tracking-widest opacity-70 mb-10 inline-block border border-[var(--color-ink)]/20 rounded-full px-4 py-1 relative z-10">
+            <div className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-10 inline-block border border-blue-600/30 dark:border-blue-400/30 rounded-full px-4 py-1 relative z-10 bg-blue-500/5">
               Unity3D Game
             </div>
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { PageTransition } from "../components/PageTransition";
 import { useLanguage } from "../contexts/LanguageContext";
+import { Youtube, Instagram, Camera } from "lucide-react";
 
 const imageModules = import.meta.glob('/public/figs/portfolio/*.{png,jpg,JPG,jpeg,webp,gif}', { eager: true });
 const portfolioImages = Object.keys(imageModules).map(key => key.replace('/public', ''));
@@ -41,14 +42,45 @@ export function Portfolio() {
         <header className="mb-20 flex flex-col md:flex-row md:justify-between md:items-end gap-8 text-center md:text-left">
           <div>
             <h1 className="font-serif text-3xl md:text-5xl text-[var(--color-ink)] uppercase tracking-tight mb-6">
-              {t("Portfolio", "作品集")}
+              {t("Portfolio", "作品集")}<span className="text-blue-600 dark:text-blue-400 font-sans">.</span>
             </h1>
             <p className="font-body text-sm md:text-base max-w-2xl opacity-80 leading-relaxed mx-auto md:mx-0">
-              {t("Photography by Zeyu", "Zeyu 的摄影作品")} ({t("Loaded", "已加载")} {displayImages.length} {t("images", "张图片")})
+              {t("Photography by Zeyu", "Zeyu 的摄影作品")} ({t("Loaded", "已加载")} <span className="text-blue-600 dark:text-blue-400 font-semibold">{displayImages.length}</span> {t("images", "张图片")})
             </p>
             <p className="font-serif italic text-sm md:text-base max-w-2xl opacity-60 leading-relaxed mx-auto md:mx-0 mt-2">
               {t("\"If your pictures aren't good enough, you're not close enough.\"","\"If your pictures aren't good enough, you're not close enough.\"")} — Robert Capa
             </p>
+            
+            {/* Social Channels (YouTube, Instagram, Unsplash) */}
+            <div className="flex flex-wrap justify-center md:justify-start gap-4 mt-6">
+              <a 
+                href="https://www.youtube.com/@ZeyuuuuChen" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider border border-[var(--color-ink)]/15 hover:border-[var(--color-ink)] py-1.5 px-4 rounded-full transition-all duration-300 hover:bg-[var(--color-ink)]/5 text-[var(--color-ink)]"
+              >
+                <Youtube className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+                <span>YouTube @ZeyuuuuChen</span>
+              </a>
+              <a 
+                href="https://www.instagram.com/zeyu.photos/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider border border-[var(--color-ink)]/15 hover:border-[var(--color-ink)] py-1.5 px-4 rounded-full transition-all duration-300 hover:bg-[var(--color-ink)]/5 text-[var(--color-ink)]"
+              >
+                <Instagram className="w-3.5 h-3.5 text-pink-600 dark:text-pink-400" />
+                <span>Instagram @zeyu.photos</span>
+              </a>
+              <a 
+                href="https://unsplash.com/@zeyuchen" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider border border-[var(--color-ink)]/15 hover:border-[var(--color-ink)] py-1.5 px-4 rounded-full transition-all duration-300 hover:bg-[var(--color-ink)]/5 text-[var(--color-ink)]"
+              >
+                <Camera className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <span>Unsplash @zeyuchen</span>
+              </a>
+            </div>
           </div>
         </header>
 
@@ -191,76 +223,79 @@ function RetroTV({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="relative flex flex-col items-center cursor-pointer transition-transform duration-200 active:scale-95 group"
+      className="relative flex flex-col items-center cursor-pointer transition-all duration-300 active:scale-95 group"
     >
-      {/* Main Monitor Body */}
-      <div className="w-56 h-40 bg-[#e6e6e1] rounded-2xl shadow-[0_15px_25px_rgba(0,0,0,0.15),inset_0_4px_10px_rgba(255,255,255,0.9),inset_0_-4px_10px_rgba(0,0,0,0.05)] p-3 relative z-10 border border-[#d1d1cc]">
+      {/* Main retro monitor outer frame (off-white/light gray Severance color) */}
+      <div className="w-56 h-40 bg-[#ececeb] rounded-2xl shadow-[0_12px_24px_rgba(0,0,0,0.1),inset_0_4px_8px_rgba(255,255,255,0.8),inset_0_-4px_8px_rgba(0,0,0,0.05)] p-3 relative z-10 border border-[#d1d1cc]/80">
         
-        {/* Blue Faceplate */}
-        <div className="w-full h-full bg-[#255b82] rounded-xl shadow-[inset_0_4px_10px_rgba(0,0,0,0.5),0_1px_2px_rgba(255,255,255,0.5)] relative flex items-center p-3 border border-[#1a4363]">
+        {/* Charcoal Gray Faceplate (Minimalist Terminal layout) */}
+        <div className="w-full h-full bg-[#1e1e1f] rounded-xl shadow-[inset_0_4px_10px_rgba(0,0,0,0.6),0_1px_2px_rgba(255,255,255,0.15)] relative flex items-center p-3 border border-zinc-800">
           
-          {/* Top Sensor / Camera */}
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 w-2.5 h-2.5 bg-[#0a0a0a] rounded-full shadow-[inset_0_1px_3px_rgba(0,0,0,1),0_1px_1px_rgba(255,255,255,0.2)]"></div>
+          {/* Top Sensor / Camera Dot */}
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#0a0a0a] rounded-full shadow-[inset_0_1px_3px_rgba(0,0,0,1)]"></div>
 
           {/* Screen Area */}
-          <div className="w-[75%] h-[85%] mt-1 bg-[#081616] rounded-lg shadow-[inset_0_0_20px_rgba(0,0,0,1)] relative overflow-hidden border-2 border-[#1c405c]">
+          <div className="w-[75%] h-[85%] mt-1 bg-[#09090b] rounded-lg shadow-[inset_0_0_15px_rgba(0,0,0,0.8)] relative overflow-hidden border border-zinc-800/80">
             
-            {/* Screen Glare */}
-            <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none"></div>
-            <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-white/5 to-transparent rounded-t-lg pointer-events-none"></div>
+            {/* Screen Glare reflection overlay */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent pointer-events-none"></div>
 
-            {/* Static Noise (Hover) */}
+            {/* Static Noise on hover */}
             <AnimatePresence>
               {isHovered && (
                 <motion.div 
                   initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.3 }}
+                  animate={{ opacity: 0.22 }}
                   exit={{ opacity: 0 }}
                   className="absolute inset-0 pointer-events-none mix-blend-screen overflow-hidden"
                 >
                   <style>{`
-                    @keyframes static-noise {
+                    @keyframes static-noise-effect {
                       0%, 100% { transform: translate(0, 0); }
                       10% { transform: translate(-5%, -10%); }
                       20% { transform: translate(-15%, 5%); }
                       30% { transform: translate(7%, -25%); }
-                      40% { transform: translate(20%, 25%); }
-                      50% { transform: translate(-25%, 10%); }
-                      60% { transform: translate(15%, 5%); }
-                      70% { transform: translate(0%, 15%); }
-                      80% { transform: translate(25%, 35%); }
-                      90% { transform: translate(-10%, 10%); }
+                      40% { transform: translate(15%, 20%); }
+                      50% { transform: translate(-20%, 10%); }
+                      60% { transform: translate(10%, 5%); }
+                      75% { transform: translate(0%, 15%); }
+                      90% { transform: translate(-10%, 8%); }
                     }
-                    .animate-static {
-                      animation: static-noise 0.2s steps(2) infinite;
+                    .animate-noise-patch {
+                      animation: static-noise-effect 0.15s steps(2) infinite;
                     }
                   `}</style>
                   <div 
-                    className="absolute w-[200%] h-[200%] -top-[50%] -left-[50%] animate-static"
+                    className="absolute w-[200%] h-[200%] -top-[50%] -left-[50%] animate-noise-patch"
                     style={{
-                      backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
-                      backgroundSize: '100px 100px'
+                      backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
+                      backgroundSize: '120px 120px'
                     }}
                   ></div>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {/* Play Icon */}
+            {/* Glowing Minimallist Play Glpyh */}
             <motion.div 
-              animate={{ opacity: isHovered ? 0 : 0.8 }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0 h-0 border-t-[8px] border-t-transparent border-l-[12px] border-l-[#4ade80] border-b-[8px] border-b-transparent drop-shadow-[0_0_8px_rgba(74,222,128,0.4)]"
+              animate={{ opacity: isHovered ? 0.3 : 0.7 }}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0 h-0 border-t-[8px] border-t-transparent border-l-[12px] border-l-zinc-300 border-b-[8px] border-b-transparent drop-shadow-[0_0_4px_rgba(255,255,255,0.2)]"
             ></motion.div>
           </div>
 
-          {/* Right Button */}
-          <div className="absolute right-5 bottom-6 w-4 h-4 bg-[#111] rounded-full shadow-[0_2px_5px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.3)] border border-black group-hover:scale-95 transition-transform"></div>
+          {/* Solid Dial / Button on the Right */}
+          <div className="absolute right-4.5 top-[40%] -translate-y-1/2 w-4.5 h-4.5 bg-[#121213] rounded-full shadow-[0_2px_4px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)] border border-zinc-900 group-hover:rotate-12 transition-transform duration-300">
+            {/* Minimalist Notch */}
+            <div className="w-[2px] h-[6px] bg-zinc-600 mx-auto rounded-t-sm"></div>
+          </div>
+          
+          <div className="absolute right-5 bottom-6 w-3.5 h-3.5 bg-[#121213] rounded-full shadow-[0_2px_4px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)] border border-zinc-900 group-hover:scale-90 transition-all duration-300"></div>
         </div>
       </div>
 
-      {/* Stand */}
-      <div className="w-24 h-5 bg-[#d1d1cc] -mt-2 z-0 shadow-[inset_0_4px_6px_rgba(0,0,0,0.2)] border-x border-[#b5b5b0]"></div>
-      <div className="w-36 h-3 bg-[#e6e6e1] rounded-md shadow-[0_4px_6px_rgba(0,0,0,0.1)] border border-[#d1d1cc]"></div>
+      {/* Stand Base */}
+      <div className="w-20 h-5 bg-[#d1d1cc] -mt-2 z-0 shadow-[inset_0_4px_6px_rgba(0,0,0,0.15)] border-x border-[#b5b5b0]"></div>
+      <div className="w-32 h-2.5 bg-[#ececeb] rounded-t-md shadow-[0_4px_6px_rgba(0,0,0,0.1)] border border-[#d1d1cc]/80"></div>
     </div>
   );
 }

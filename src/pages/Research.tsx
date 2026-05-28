@@ -83,7 +83,7 @@ export function Research() {
         
         <header className="mb-20 text-center md:text-left">
           <h1 className="font-serif text-3xl md:text-5xl text-[var(--color-ink)] uppercase tracking-tight mb-6">
-            {t("Research", "科学研究")}
+            {t("Research", "科学研究")}<span className="text-blue-600 dark:text-blue-400">.</span>
           </h1>
           <p className="font-body text-sm md:text-base max-w-2xl opacity-80 leading-relaxed mx-auto md:mx-0">
             {t("Investigating the fundamental principles of nature through rigorous methodology and computational analysis.", "通过严谨的方法论和计算分析，探索自然界的基本原理。")}
@@ -114,7 +114,7 @@ export function Research() {
                 <div className="flex flex-col flex-1">
                   <div className="flex justify-between items-start mb-4">
                     <h3 className="font-serif text-lg md:text-xl text-[var(--color-ink)] uppercase tracking-wide">{proj.name}</h3>
-                    <span className="font-mono text-xs opacity-60">{proj.id}</span>
+                    <span className="font-mono text-xs text-blue-600 dark:text-blue-400 font-bold opacity-90">{proj.id}</span>
                   </div>
                   <p className="font-body text-sm opacity-80 mb-8 flex-1 leading-relaxed">{proj.desc}</p>
                   <div className="flex flex-wrap gap-3 mt-auto">
@@ -132,7 +132,7 @@ export function Research() {
                           href={link.url} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="font-mono text-xs font-medium transition-all duration-300 hover:scale-110 hover:text-blue-800 flex items-center gap-1 opacity-80 hover:opacity-100"
+                          className="font-mono text-xs font-medium transition-all duration-300 hover:scale-105 hover:text-[var(--color-ink)] flex items-center gap-1 opacity-80 hover:opacity-100"
                         >
                           {link.name}
                         </a>
@@ -177,7 +177,7 @@ export function Research() {
                           href={link.url} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="font-mono text-xs font-medium transition-all duration-300 hover:scale-110 hover:text-blue-800 flex items-center gap-1 opacity-70 hover:opacity-100"
+                          className="font-mono text-xs font-medium transition-all duration-300 hover:scale-105 hover:text-[var(--color-ink)] flex items-center gap-1 opacity-70 hover:opacity-100"
                         >
                           {link.name}
                         </a>

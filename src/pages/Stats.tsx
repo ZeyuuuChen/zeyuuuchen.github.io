@@ -91,14 +91,14 @@ export function Stats() {
     return { daily, countries, mapData };
   }, [logs]);
 
-  const COLORS = ["#1E3A5F", "#3B82F6", "#60A5FA", "#93C5FD", "#BFDBFE"];
+  const COLORS = ["#09090B", "#27272A", "#3F3F46", "#52525B", "#71717A", "#A1A1AA", "#D4D4D8", "#E4E4E7"];
 
   if (!isAuthenticated) {
     return (
       <div className="h-full flex items-center justify-center p-8 bg-[var(--color-bg)]">
         <div className="max-w-sm w-full space-y-8">
           <div className="text-center">
-            <h2 className="text-2xl font-serif mb-2">{t("Admin Access", "管理员访问")}</h2>
+            <h2 className="text-2xl font-serif mb-2">{t("Admin Access", "管理员访问")}<span className="text-blue-600 dark:text-blue-400">.</span></h2>
             <p className="text-sm text-[var(--color-ink)]/40 font-mono">
               {t("Please enter password to view statistics", "请输入密码以查看统计信息")}
             </p>
@@ -137,13 +137,13 @@ export function Stats() {
         <header className="mb-12 flex justify-between items-end">
           <div>
             <h1 className="text-4xl md:text-5xl font-serif mb-4">
-              {t("Visitor Statistics", "访客统计")}
+              {t("Visitor Statistics", "访客统计")}<span className="text-blue-600 dark:text-blue-400 font-sans">.</span>
             </h1>
             <p className="text-[var(--color-ink)]/60 font-mono">
               {t("Real-time insights and data visualization", "实时洞察与数据可视化")}
             </p>
           </div>
-          <div className="text-right font-mono text-xs opacity-40">
+          <div className="text-right font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold bg-blue-500/10 dark:bg-blue-400/10 px-3 py-1 rounded-full border border-blue-500/20">
             {logs.length} {t("records", "条记录")}
           </div>
         </header>
@@ -153,23 +153,24 @@ export function Stats() {
           <h3 className="text-sm font-mono uppercase tracking-widest mb-6 opacity-60">
             {t("Global Visitor Map", "全球访客分布图")}
           </h3>
-          <div className="h-[400px] w-full bg-blue-50/10 rounded-xl overflow-hidden">
+          <div className="h-[400px] w-full bg-[var(--color-bg)]/30 rounded-xl overflow-hidden">
             <ComposableMap projection="geoMercator" projectionConfig={{ scale: 80 }}>
-              <Sphere id="sphere" stroke="#E4E5E6" strokeWidth={0.5} fill="transparent" />
-              <Graticule stroke="#E4E5E6" strokeWidth={0.5} />
+              <Sphere id="sphere" stroke="var(--color-ink)" strokeWidth={0.5} strokeOpacity={0.1} fill="transparent" />
+              <Graticule stroke="var(--color-ink)" strokeWidth={0.5} strokeOpacity={0.1} />
               <Geographies geography={geoUrl}>
                 {({ geographies }) =>
                   geographies.map((geo) => (
                     <Geography
                       key={geo.rsmKey}
                       geography={geo}
-                      fill="#F5F7FA"
-                      stroke="#D6D6DA"
+                      fill="var(--color-ink)"
+                      fillOpacity={0.08}
+                      stroke="var(--color-bg)"
                       strokeWidth={0.5}
                       style={{
                         default: { outline: "none" },
-                        hover: { fill: "#E4E5E6", outline: "none" },
-                        pressed: { fill: "#E4E5E6", outline: "none" },
+                        hover: { fillOpacity: 0.15, outline: "none" },
+                        pressed: { fillOpacity: 0.15, outline: "none" },
                       }}
                     />
                   ))
@@ -177,7 +178,7 @@ export function Stats() {
               </Geographies>
               {logs.filter(log => log.lat !== null && log.lon !== null).map((log, index) => (
                 <Marker key={`${log.id}-${index}`} coordinates={[log.lon!, log.lat!]}>
-                  <circle r={3} fill="#3B82F6" stroke="#fff" strokeWidth={1} />
+                  <circle r={3.5} fill="#3b82f6" stroke="var(--color-bg)" strokeWidth={1} />
                   <title>{`${log.country} (${log.ip})`}</title>
                 </Marker>
               ))}
@@ -254,7 +255,7 @@ export function Stats() {
               className="grid grid-cols-5 py-3 border-b border-[var(--color-ink)]/5 text-[10px] font-mono hover:bg-[var(--color-ink)]/5 transition-colors"
             >
               <div className="font-bold truncate" title={log.ip}>{log.ip}</div>
-              <div className="text-blue-600 dark:text-blue-400">{log.country}</div>
+              <div className="text-[var(--color-ink-light)]">{log.country}</div>
               <div className="opacity-60">{new Date(log.timestamp).toLocaleString()}</div>
               <div className="col-span-2 truncate opacity-40" title={log.user_agent}>
                 {log.user_agent}
