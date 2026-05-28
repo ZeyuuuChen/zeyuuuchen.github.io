@@ -278,18 +278,21 @@ function RetroTV({ onClick }: { onClick: () => void }) {
 
             {/* Glowing Minimallist Play Glpyh */}
             <motion.div 
-              animate={{ opacity: isHovered ? 0.3 : 0.7 }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0 h-0 border-t-[8px] border-t-transparent border-l-[12px] border-l-zinc-300 border-b-[8px] border-b-transparent drop-shadow-[0_0_4px_rgba(255,255,255,0.2)]"
+              animate={{ opacity: isHovered ? 0.4 : 0.8 }}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0 h-0 border-t-[8px] border-t-transparent border-l-[12px] border-l-blue-500 dark:border-l-blue-400 border-b-[8px] border-b-transparent drop-shadow-[0_0_8px_rgba(59,130,246,0.8)]"
             ></motion.div>
           </div>
 
           {/* Solid Dial / Button on the Right */}
           <div className="absolute right-4.5 top-[40%] -translate-y-1/2 w-4.5 h-4.5 bg-[#121213] rounded-full shadow-[0_2px_4px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)] border border-zinc-900 group-hover:rotate-12 transition-transform duration-300">
             {/* Minimalist Notch */}
-            <div className="w-[2px] h-[6px] bg-zinc-600 mx-auto rounded-t-sm"></div>
+            <div className="w-[2px] h-[6px] bg-zinc-650 mx-auto rounded-t-sm"></div>
           </div>
           
-          <div className="absolute right-5 bottom-6 w-3.5 h-3.5 bg-[#121213] rounded-full shadow-[0_2px_4px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)] border border-zinc-900 group-hover:scale-90 transition-all duration-300"></div>
+          <div className="absolute right-5 bottom-7 w-3.5 h-3.5 bg-[#121213] rounded-full shadow-[0_2px_4px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)] border border-zinc-900 group-hover:scale-90 transition-all duration-300"></div>
+
+          {/* Glowing Retro Blue Power Indicator LED */}
+          <div className="absolute right-6.5 bottom-3.5 w-[5px] h-[5px] bg-blue-500 dark:bg-blue-400 rounded-full shadow-[0_0_8px_rgba(59,130,246,0.9)] animate-pulse"></div>
         </div>
       </div>
 
