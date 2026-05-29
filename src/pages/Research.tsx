@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { PageTransition } from "../components/PageTransition";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, GraduationCap } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 
 const researchImages = import.meta.glob('/public/figs/research/*.{png,jpg,jpeg,webp,gif}', { eager: true });
@@ -88,6 +88,17 @@ export function Research() {
           <p className="font-body text-sm md:text-base max-w-2xl opacity-80 leading-relaxed mx-auto md:mx-0">
             {t("Investigating the fundamental principles of nature through rigorous methodology and computational analysis.", "通过严谨的方法论和计算分析，探索自然界的基本原理。")}
           </p>
+          <div className="flex justify-center md:justify-start gap-4 mt-6">
+            <a 
+              href="https://scholar.google.com/citations?user=6TxMnK4AAAAJ&hl" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider border border-[var(--color-ink)]/15 hover:border-[var(--color-ink)] py-1.5 px-4 rounded-full transition-all duration-300 hover:bg-[var(--color-ink)]/5 text-[var(--color-ink)]"
+            >
+              <GraduationCap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <span>Google Scholar</span>
+            </a>
+          </div>
         </header>
 
         {/* Bento Box Projects */}
