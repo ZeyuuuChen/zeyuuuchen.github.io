@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { PageTransition } from "../components/PageTransition";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -10,6 +10,24 @@ export function Games() {
   const [isEnlarged, setIsEnlarged] = useState(false);
   const [channel, setChannel] = useState(1);
   const [isHovered, setIsHovered] = useState(false);
+
+  const tvScreenRef = useRef<HTMLDivElement>(null);
+  const [dimensions, setDimensions] = useState({ width: 900, height: 600 });
+
+  useEffect(() => {
+    const el = tvScreenRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          setDimensions({ width, height });
+        }
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Cycle channels cosmetically
   const handleDialClick = () => {
@@ -64,38 +82,38 @@ export function Games() {
             >
               {/* Left Side: TV Screen */}
               <div className="flex-1 flex flex-col gap-3">
-                <div className="relative aspect-video w-full bg-[#0a0a0c] border-2 border-[var(--color-ink)] overflow-hidden">
+                <div 
+                  ref={tvScreenRef}
+                  className="relative aspect-video w-full bg-[#0a0a0c] border-2 border-[var(--color-ink)] overflow-hidden"
+                >
                   
                   {/* Screen Content Wrapper */}
                   <div className="absolute inset-0 w-full h-full flex items-center justify-center">
                     {!isPlaying ? (
                       // Cover View
                       <div 
-                        className="relative w-full h-full cursor-pointer overflow-hidden group/screen"
+                        className="relative w-full h-full cursor-pointer overflow-hidden bg-gradient-to-br from-[#0c0c16] via-[#101026] to-[#04040a] flex flex-col items-center justify-center p-6 md:p-10 select-none text-center group/screen"
                         onClick={handleStartGame}
                       >
-                        <img 
-                          src="/HalloWelt/Pics/1.png" 
-                          alt="Hallo Welt Cover" 
-                          className="w-full h-full object-cover select-none transition-all duration-700 filter grayscale contrast-115 group-hover/screen:grayscale-0 group-hover/screen:scale-[1.03]"
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            // Fallback if cover image error
-                            e.currentTarget.style.display = "none";
-                          }}
-                        />
-                        {/* Fallback pattern if PNG is blank/empty */}
-                        <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-indigo-950 via-zinc-950 to-neutral-900 flex flex-col items-center justify-center p-4">
-                          <span className="font-serif text-3xl font-bold tracking-widest text-[#ececeb] mb-2 uppercase select-none">
-                            Hallo Welt
-                          </span>
-                          <span className="font-mono text-[9px] uppercase tracking-widest text-blue-500/80 mb-6 font-semibold">
-                            CRT DISPLAY MONO
-                          </span>
+                        {/* Dimmed Background Map Image */}
+                        <div className="absolute inset-0 w-full h-full opacity-25 filter grayscale contrast-115 group-hover/screen:opacity-35 transition-opacity duration-700">
+                          <img 
+                            src="/HalloWelt/Pics/1.png" 
+                            alt="Hallo Welt Cover BG" 
+                            className="w-full h-full object-cover"
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              // Fallback if cover image error
+                              e.currentTarget.style.display = "none";
+                            }}
+                          />
                         </div>
 
-                        {/* CRT Screen Lines Scan Overlay */}
-                        <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px] pointer-events-none z-20"></div>
+                        {/* Dark Vignette Wash to ensure high read contrast */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/75 to-neutral-950/50 z-10"></div>
+
+                        {/* Scanlines & Animated Noise static */}
+                        <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.35)_50%)] bg-[length:100%_4px] pointer-events-none z-20"></div>
 
                         {/* Animated Noise Static Glitch on Mouse Hover */}
                         <AnimatePresence>
@@ -118,31 +136,84 @@ export function Games() {
                           )}
                         </AnimatePresence>
 
-                        {/* Center Hover Play Overlay with Restrained Blue Highlight */}
-                        <div className="absolute inset-0 flex items-center justify-center z-25 bg-neutral-950/25 group-hover/screen:bg-neutral-950/10 transition-colors duration-300">
-                          <motion.div 
-                            whileHover={{ scale: 1.08 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="w-18 h-18 bg-[var(--color-bg)] text-[var(--color-ink)] border-2 border-[var(--color-ink)] flex items-center justify-center shadow-[4px_4px_0px_var(--color-ink)] relative pointer-events-none"
+                        {/* Text and Controls Content */}
+                        <div className="relative z-30 flex flex-col items-center justify-center max-w-xl px-4">
+                          <motion.h3 
+                            initial={{ y: -8, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            transition={{ duration: 0.4 }}
+                            className="font-serif text-xl md:text-2.5xl font-extrabold tracking-widest text-[#f5f5f3] uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] mb-1"
                           >
-                            <Play className="w-8 h-8 fill-blue-600 dark:fill-blue-400 text-blue-600 dark:text-blue-400 ml-1 drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]" />
-                          </motion.div>
+                            Hallo Welt
+                          </motion.h3>
+                          
+                          <motion.p 
+                            initial={{ y: -4, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            transition={{ duration: 0.4, delay: 0.1 }}
+                            className="font-mono text-[8px] uppercase tracking-[0.25em] text-blue-400 font-semibold mb-2.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
+                          >
+                            {t("München Adventure", "慕尼黑大冒险")}
+                          </motion.p>
+                          
+                          <motion.p 
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 0.95 }}
+                            transition={{ duration: 0.5, delay: 0.2 }}
+                            className="font-sans text-[10px] md:text-xs text-neutral-300 leading-relaxed max-w-md md:max-w-lg mb-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                          >
+                            {t(
+                              "HalloWelt (German for \"Hello World\") is an interactive, exploration-based educational game designed to make learning German immersive and fun.",
+                              "HalloWelt（德语意为“你好世界”）是一款交互式、探索型教育游戏，旨在让学习德语变得身临其境且充满乐趣。"
+                            )}
+                          </motion.p>
+
+                          {/* Play Button - Smaller and placed directly below the text */}
+                          <motion.button 
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleStartGame();
+                            }}
+                            className="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white border-2 border-white flex items-center gap-1.5 shadow-[3px_3px_0px_#000] hover:shadow-[4px_4px_0px_#000] font-mono text-[9px] uppercase font-bold tracking-widest cursor-pointer transition-all z-40"
+                          >
+                            <Play className="w-3 h-3 fill-current text-white -mt-0.5" />
+                            <span>{t("PLAY GAME", "开始游戏")}</span>
+                          </motion.button>
                         </div>
 
                         {/* Monospace CRT Watermark */}
-                        <div className="absolute bottom-3 left-3 font-mono text-[9px] text-[#ececeb]/50 tracking-wider uppercase z-20 pointer-events-none bg-neutral-900/40 px-2 py-0.5">
+                        <div className="absolute bottom-2.5 left-2.5 font-mono text-[8px] text-[#ececeb]/40 tracking-wider uppercase z-20 pointer-events-none bg-neutral-900/40 px-1.5 py-0.5">
                           CH: {channel < 10 ? `0${channel}` : channel} // MULTI-SCAN
                         </div>
                       </div>
                     ) : (
-                      // Live Game Frame View
-                      <div className="relative w-full h-full">
-                        <iframe 
-                          src="/HalloWelt/index.html" 
-                          className="w-full h-full border-none bg-black" 
-                          allow="autoplay; keyboard-effects;" 
-                          title="Hallo Welt Munich Adventure Game"
-                        />
+                      // Live Game Frame View with dynamic responsive proportions down-scaling!
+                      <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
+                        {(() => {
+                          const virtualWidth = 900;
+                          const scaleVal = dimensions.width ? dimensions.width / virtualWidth : 1;
+                          const virtualHeight = dimensions.height / scaleVal;
+                          return (
+                            <iframe 
+                              src="/HalloWelt/index.html" 
+                              style={{
+                                width: `${virtualWidth}px`,
+                                height: `${virtualHeight}px`,
+                                transform: `scale(${scaleVal})`,
+                                transformOrigin: "top left",
+                                border: "none",
+                                background: "black",
+                                position: "absolute",
+                                left: 0,
+                                top: 0,
+                              }}
+                              allow="autoplay; keyboard-effects;" 
+                              title="Hallo Welt Munich Adventure Game"
+                            />
+                          );
+                        })()}
                       </div>
                     )}
                   </div>
