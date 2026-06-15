@@ -57,7 +57,7 @@ async function startServer() {
   app.use(express.json());
 
   // Serve HalloWelt statically (Game files and images)
-  app.use("/HalloWelt", express.static(path.join(__dirname, "HalloWelt")));
+  app.use("/HalloWelt", express.static(path.join(__dirname, "public", "HalloWelt")));
 
   // API Route to log a visit
   app.post("/api/visit", async (req, res) => {
