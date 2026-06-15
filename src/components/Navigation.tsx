@@ -15,6 +15,7 @@ export function Navigation() {
     { path: "/education", label: t("Education", "教育") },
     { path: "/research", label: t("Research", "研究") },
     { path: "/portfolio", label: t("Portfolio", "作品集") },
+    { path: "/games", label: t("Games", "游戏") },
   ];
 
   const [eyeState, setEyeState] = useState("normal");

@@ -56,6 +56,9 @@ async function startServer() {
 
   app.use(express.json());
 
+  // Serve HalloWelt statically (Game files and images)
+  app.use("/HalloWelt", express.static(path.join(__dirname, "HalloWelt")));
+
   // API Route to log a visit
   app.post("/api/visit", async (req, res) => {
     const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress;

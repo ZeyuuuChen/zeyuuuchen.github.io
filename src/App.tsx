@@ -21,8 +21,8 @@ function AnimatedRoutes() {
         <Route path="/education" element={<Education />} />
         <Route path="/research" element={<Research />} />
         <Route path="/portfolio" element={<Portfolio />} />
+        <Route path="/games" element={<Games />} />
         <Route path="/admin-stats" element={<Stats />} />
-        {/* <Route path="/games" element={<Games />} /> */}
       </Routes>
     </AnimatePresence>
   );
