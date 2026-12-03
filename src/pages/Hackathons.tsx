@@ -67,6 +67,30 @@ export function Hackathons() {
       ],
     },
     {
+      name: "Faster Physics",
+      event: "START Hack Munich 2026 — Feyer Challenge",
+      date: "Nov 2026",
+      award: t("4th Place (Speed Ranking)", "第四名（速度榜）"),
+      desc: t(
+        "Team of three sped up the Differometor optical-physics simulator 92x (66.8 s to 0.73 s on one CPU core) with unchanged physics, float64 and all 193 gradients matching: shared sparse LU, hand-written adjoint, one jax.custom_vjp.",
+        "三人团队将 Differometor 光学物理仿真器加速 92 倍（单 CPU 核 66.8 秒降至 0.73 秒），物理结果、float64 精度与全部 193 个梯度保持一致：共享稀疏 LU、手写伴随梯度、单个 jax.custom_vjp。"
+      ),
+      tags: ["JAX", "Simulation", "Optimization", "Team of 3"],
+      links: [],
+    },
+    {
+      name: "The Third Grandparent",
+      event: "HackaTUM 2026 — IMC Charity Challenge",
+      date: "Nov 2026",
+      award: "",
+      desc: t(
+        "Retired grandparents teach children worldwide in live lessons with real-time captions translated between English, German, Chinese and Kiswahili, plus a child-safeguarding layer. My part: the live classroom and AI quizzes and summaries.",
+        "退休祖辈为世界各地的孩子在线直播授课，实时字幕可在英语、德语、中文和斯瓦希里语间翻译，并配有儿童安全保护机制。我负责直播课堂以及 AI 测验与总结。"
+      ),
+      tags: ["WebRTC", "Speech", "Child Safety", "Team of 3"],
+      links: [{ name: t("Demo", "演示"), url: "https://the-third-grandparent.vercel.app" }],
+    },
+    {
       name: "TRUST / TRAP",
       event: "Claude Impact Lab Hackathon, Munich",
       date: "Aug 2026",
@@ -148,8 +172,8 @@ export function Hackathons() {
             </h1>
             <p className="font-body text-sm md:text-base max-w-2xl opacity-80 leading-relaxed mx-auto md:mx-0">
               {t(
-                "Things built in 24–48 hours, mostly in Munich. Public projects only; each links to its source.",
-                "在 24–48 小时内做出的作品，主要在慕尼黑。仅列出公开项目，均附源码链接。"
+                "Things built in 24–48 hours, mostly in Munich. Source links where the repository is public.",
+                "在 24–48 小时内做出的作品，主要在慕尼黑。仓库公开的项目附源码链接。"
               )}
             </p>
           </header>
@@ -182,7 +206,7 @@ export function Hackathons() {
                     </span>
                   ))}
                 </div>
-                <div className="flex gap-4 mt-auto">
+                <div className="flex gap-4 mt-auto min-h-[1rem]">
                   {p.links.map((l) => (
                     <a
                       key={l.name}
