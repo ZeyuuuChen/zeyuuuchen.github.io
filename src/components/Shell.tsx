@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Volume2, VolumeX } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 
 export type Tone = "light" | "dark" | "film";
@@ -46,14 +45,21 @@ export function TopBar() {
   const { pathname } = useLocation();
   const { language, setLanguage } = useLanguage();
   const names = useSectionNames();
-  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const home = pathname === "/";
 
+  // Tuck away while reading downwards, come back on any upward scroll.
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24);
-    on();
+    let last = window.scrollY;
+    setHidden(false);
+    const on = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      setHidden(y > last && y > 160);
+      last = y;
+    };
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, [pathname]);
@@ -84,40 +90,102 @@ export function TopBar() {
     };
   }, []);
 
+  // Each section's name is set in that section's own typeface.
+  const face: Record<string, string> = {
+    "/academic": "font-serif text-[16px] leading-none",
+    "/lab": "font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] leading-none",
+    "/life": "font-serif italic text-[16px] leading-none",
+  };
+
+  const glass =
+    "rounded-full border border-line bg-[color-mix(in_srgb,var(--bg)_72%,transparent)] shadow-[0_8px_30px_-12px_rgba(0,0,0,0.18)] backdrop-blur-xl backdrop-saturate-150";
+
+  const utilities = (
+    <div className="flex items-center">
+      <button
+        onClick={() => setLanguage(language === "en" ? "zh" : "en")}
+        title={language === "en" ? "切换至中文" : "Switch to English"}
+        className="relative flex h-8 w-9 cursor-pointer items-center justify-center overflow-hidden font-mono text-[10.5px] font-bold tracking-[0.08em] text-mute transition-colors hover:text-[var(--fg)]"
+      >
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span key={language} initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }} transition={{ duration: 0.3 }}>
+            {language === "en" ? "EN" : "中"}
+          </motion.span>
+        </AnimatePresence>
+      </button>
+      <button onClick={toggleSound} title={playing ? "Mute score" : "Play score"} aria-label={playing ? "Mute score" : "Play score"} className="group flex h-8 w-9 cursor-pointer items-center justify-center">
+        <Equalizer on={playing} />
+      </button>
+    </div>
+  );
+
   return (
-    <header
-      className={`pad fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between transition-[background-color,border-color] duration-500 ${
-        scrolled && !home ? "border-b border-line bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-xl" : "border-b border-transparent"
-      }`}
-    >
+    <>
       <audio ref={audio} loop src="merry-christmas-mr-lawrence.mp3" />
-      <Link to="/" className={`font-display text-[15px] font-bold tracking-[-0.03em] transition-opacity duration-500 ${home ? "pointer-events-none opacity-0" : "opacity-100"}`}>
-        Zeyu Chen<span className="text-blue">.</span>
-      </Link>
+      <motion.header
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: hidden ? -80 : 0, opacity: hidden ? 0 : 1 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-3"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {home ? (
+            /* On Home the doors are the navigation; keep only the small controls. */
+            <motion.div key="mini" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.35 }} className={`pointer-events-auto absolute right-4 top-0 p-1 md:right-8 ${glass}`}>
+              {utilities}
+            </motion.div>
+          ) : (
+            <motion.nav
+              key="full"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.35 }}
+              className={`pointer-events-auto flex items-center gap-0.5 p-1 ${glass}`}
+            >
+              <Link to="/" title="Home" className="group relative mr-1 block h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-[var(--line)] transition-shadow hover:ring-2 hover:ring-[var(--blue)]">
+                <img src="/Photo.jpg" alt="Zeyu Chen" className="h-full w-full object-cover grayscale transition-all duration-500 group-hover:scale-110 group-hover:grayscale-0" />
+              </Link>
 
-      <nav className={`flex items-center gap-5 transition-opacity duration-500 md:gap-8 ${home ? "pointer-events-none opacity-0" : "opacity-100"}`}>
-        {SECTIONS.map((s) => (
-          <NavLink key={s.path} to={s.path} className={({ isActive }) => `label flex items-baseline gap-1.5 transition-colors hover:text-[var(--fg)] ${isActive ? "text-[var(--fg)]" : ""}`}>
-            {({ isActive }) => (
-              <>
-                <span className={isActive ? "text-blue" : ""}>{s.n}</span>
-                <span className="hidden sm:inline">{names[s.path]}</span>
-                {isActive && <motion.span layoutId="nav-dot" className="ml-0.5 inline-block h-1 w-1 rounded-full bg-blue" />}
-              </>
-            )}
-          </NavLink>
-        ))}
-      </nav>
+              {SECTIONS.map((s) => (
+                <NavLink key={s.path} to={s.path} className="relative flex h-8 items-center rounded-full px-3.5 md:px-4">
+                  {({ isActive }) => (
+                    <>
+                      {isActive && (
+                        <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-blue" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+                      )}
+                      <span className={`relative ${face[s.path]} transition-colors duration-300 ${isActive ? "text-white" : "text-mute hover:text-[var(--fg)]"}`}>
+                        {names[s.path]}
+                      </span>
+                    </>
+                  )}
+                </NavLink>
+              ))}
 
-      <div className="flex items-center gap-1">
-        <button onClick={() => setLanguage(language === "en" ? "zh" : "en")} className="label h-9 cursor-pointer px-2 transition-colors hover:text-[var(--fg)]">
-          {language === "en" ? "EN" : "中"}
-        </button>
-        <button onClick={toggleSound} title={playing ? "Mute" : "Play score"} className="flex h-9 w-9 cursor-pointer items-center justify-center text-mute transition-colors hover:text-[var(--fg)]">
-          {playing ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-        </button>
-      </div>
-    </header>
+              <span className="mx-1.5 h-4 w-px bg-[var(--line)]" />
+              {utilities}
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </motion.header>
+    </>
+  );
+}
+
+/** Four bars that dance while the score plays and lie flat when muted. */
+function Equalizer({ on }: { on: boolean }) {
+  const heights = [[4, 12, 6], [10, 4, 12], [6, 13, 5], [12, 6, 9]];
+  return (
+    <span className="flex h-3.5 items-end gap-[2.5px]">
+      {heights.map((h, i) => (
+        <motion.span
+          key={i}
+          className={`w-[2px] rounded-full ${on ? "bg-blue" : "bg-[var(--mute)] group-hover:bg-[var(--fg)]"}`}
+          animate={{ height: on ? h : [3, 6, 4, 7][i] }}
+          transition={on ? { duration: 0.9 + i * 0.12, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" } : { duration: 0.3 }}
+        />
+      ))}
+    </span>
   );
 }
 
