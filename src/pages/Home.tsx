@@ -32,7 +32,7 @@ export function Home() {
         <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-6 pb-10 pt-24 text-center">
           <Portrait />
 
-          <h1 className="mt-10 font-display text-[clamp(3rem,7.5vw,6rem)] font-bold leading-[0.95] tracking-[-0.05em]">
+          <h1 className="mt-8 font-display text-[clamp(3rem,7.5vw,6rem)] font-bold leading-[0.95] tracking-[-0.05em]">
             {"Zeyu Chen".split("").map((ch, i) => (
               <motion.span
                 key={i}
@@ -70,7 +70,7 @@ export function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.4, duration: 1 }}
-            className="mt-14 grid w-full grid-cols-1 border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-[var(--line)]"
+            className="mt-14 grid w-full grid-cols-1 sm:grid-cols-3"
             onMouseLeave={() => setPreview(null)}
           >
             {doors.map((d) => (
@@ -112,33 +112,27 @@ export function Home() {
   );
 }
 
-/* Portrait with a blue orbit that draws itself, then keeps a dot circling. */
+/* Portrait: a plain rectangle revealed by a vertical wipe, with a blue caption tick. */
 function Portrait() {
   return (
-    <div className="relative h-40 w-40 md:h-44 md:w-44">
+    <motion.figure initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="flex flex-col items-center">
       <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.2, duration: 1.2, ease: EASE }}
-        className="absolute inset-3 overflow-hidden rounded-full bg-soft"
+        initial={{ clipPath: "inset(100% 0 0 0)" }}
+        animate={{ clipPath: "inset(0% 0 0 0)" }}
+        transition={{ delay: 0.2, duration: 1.3, ease: [0.76, 0, 0.24, 1] }}
+        className="h-48 w-36 overflow-hidden bg-soft md:h-56 md:w-[10.5rem]"
       >
-        <img src="/Photo.jpg" alt="Zeyu Chen" className="h-full w-full object-cover grayscale" />
-      </motion.div>
-      <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full -rotate-90">
-        <motion.circle
-          cx="100" cy="100" r="97" fill="none" stroke="var(--blue)" strokeWidth="1"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.3, duration: 1.6, ease: EASE }}
+        <motion.img
+          src="/Photo.jpg"
+          alt="Zeyu Chen"
+          initial={{ scale: 1.25 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: 0.2, duration: 1.8, ease: EASE }}
+          className="h-full w-full object-cover grayscale"
         />
-      </svg>
-      <motion.div
-        className="absolute inset-0"
-        initial={{ rotate: 0, opacity: 0 }}
-        animate={{ rotate: 360, opacity: 1 }}
-        transition={{ rotate: { duration: 14, repeat: Infinity, ease: "linear", delay: 1.9 }, opacity: { delay: 1.9 } }}
-      >
-        <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-[3px] rounded-full bg-blue" />
       </motion.div>
-    </div>
+      <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.3, duration: 0.8, ease: EASE }} className="mt-3 h-[2px] w-6 origin-left bg-blue" />
+    </motion.figure>
   );
 }
 

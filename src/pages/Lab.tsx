@@ -37,12 +37,12 @@ export function Lab() {
       </section>
 
       {/* ---------- Marquee ---------- */}
-      <div className="overflow-hidden border-y border-line py-5">
+      <div className="overflow-hidden py-6">
         <div className="marquee flex w-max gap-12 whitespace-nowrap">
           {[...EVENTS, ...EVENTS].map((e, i) => (
             <span key={i} className="flex items-center gap-12 font-display text-2xl font-bold tracking-tight md:text-4xl">
               <span className={i % 3 === 1 ? "text-blue" : "text-transparent [-webkit-text-stroke:1px_var(--fg)]"}>{e}</span>
-              <span className="h-2 w-2 rounded-full bg-blue" />
+              <span className="h-2 w-2 bg-blue" />
             </span>
           ))}
         </div>
@@ -123,7 +123,7 @@ function Wins({ items }: { items: Project[] }) {
 function WinCard({ p, i, n }: { p: Project; i: number; n: number }) {
   const r = rank(p.award);
   return (
-    <article className="group relative grid h-full w-[86vw] shrink-0 grid-rows-[1fr_auto] overflow-hidden border border-line bg-[var(--soft)] md:w-[62vw] md:grid-cols-[1.3fr_1fr] md:grid-rows-1 lg:w-[54vw]">
+    <article className="group relative grid h-full w-[86vw] shrink-0 grid-rows-[1fr_auto] overflow-hidden bg-[var(--soft)] md:w-[62vw] md:grid-cols-[1.3fr_1fr] md:grid-rows-1 lg:w-[54vw]">
       <div className="relative min-h-0 overflow-hidden">
         {p.thumb ? <Duotone src={p.thumb} alt={p.name} /> : <Placeholder name={p.name} />}
         <span className="absolute left-4 top-4 bg-blue px-2.5 py-1 font-mono text-xs font-bold tracking-[0.15em] text-white">{r}</span>
@@ -148,20 +148,20 @@ function WinCard({ p, i, n }: { p: Project; i: number; n: number }) {
   );
 }
 
-/** Blue duotone image that reveals its real colours on hover. */
+/** Project image in its own colours, with a slow zoom on hover. */
 function Duotone({ src, alt }: { src: string; alt: string }) {
   return (
-    <div className="relative h-full w-full overflow-hidden bg-blue">
-      <img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover grayscale contrast-125 mix-blend-multiply transition-all duration-700 group-hover:scale-[1.04] group-hover:mix-blend-normal group-hover:grayscale-0 group-hover:contrast-100" />
+    <div className="relative h-full w-full overflow-hidden bg-soft">
+      <img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]" />
     </div>
   );
 }
 
 function Placeholder({ name }: { name: string }) {
   return (
-    <div className="relative flex h-full w-full items-end overflow-hidden bg-blue p-5">
-      <div className="absolute inset-0 opacity-40" style={{ backgroundImage: "radial-gradient(circle, rgba(255,255,255,.7) 1px, transparent 1.5px)", backgroundSize: "16px 16px" }} />
-      <span className="relative font-display text-6xl font-extrabold leading-none tracking-[-0.05em] text-white md:text-8xl">
+    <div className="relative flex h-full w-full items-end overflow-hidden bg-[#141418] p-5">
+      <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle, rgba(255,255,255,.5) 1px, transparent 1.5px)", backgroundSize: "16px 16px" }} />
+      <span className="relative font-display text-6xl font-extrabold leading-none tracking-[-0.05em] text-blue md:text-8xl">
         {name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
       </span>
     </div>
@@ -197,7 +197,7 @@ function AllBuilds({ items }: { items: Project[] }) {
         </div>
       </div>
 
-      <motion.ul layout className="mt-10 grid gap-px bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-3">
+      <motion.ul layout className="mt-10 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {list.map((p) => (
             <motion.li
@@ -228,7 +228,7 @@ function Spotlight({ p, label }: { p: Project; label: string }) {
   };
   const main = p.links[0];
   return (
-    <article onMouseMove={onMove} onMouseLeave={() => { mx.set(-200); my.set(-200); }} className="group relative flex h-full flex-col p-5">
+    <article onMouseMove={onMove} onMouseLeave={() => { mx.set(-200); my.set(-200); }} className="group relative flex h-full flex-col p-4">
       <motion.div className="pointer-events-none absolute inset-0" style={{ background: bg }} />
       <div className="relative aspect-[16/10] overflow-hidden">
         {p.thumb ? <Duotone src={p.thumb} alt={p.name} /> : <Placeholder name={p.name} />}
@@ -238,7 +238,7 @@ function Spotlight({ p, label }: { p: Project; label: string }) {
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-display text-2xl font-bold tracking-[-0.03em]">{p.name}</h3>
           {main && (
-            <a href={main.url} target={main.url.includes("zeyuuuchen.github.io") ? undefined : "_blank"} rel="noopener noreferrer" aria-label={main.name} className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center border border-line transition-colors hover:border-blue hover:bg-blue hover:text-white">
+            <a href={main.url} target={main.url.includes("zeyuuuchen.github.io") ? undefined : "_blank"} rel="noopener noreferrer" aria-label={main.name} className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center text-mute transition-colors hover:bg-blue hover:text-white">
               <ArrowUpRight className="h-4 w-4" />
             </a>
           )}
@@ -273,7 +273,7 @@ function Playable() {
 
   return (
     <section className="pad pb-24 md:pb-32">
-      <div className="flex items-end justify-between border-t border-line pt-10">
+      <div className="flex items-end justify-between pt-10">
         <h2 className="font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
           {t("Play", "试玩")}<span className="text-blue">.</span>
         </h2>
@@ -290,7 +290,7 @@ function Playable() {
                 <h3 className="mt-2 font-display text-4xl font-extrabold tracking-[-0.04em] md:text-5xl">{g.title}</h3>
                 <p className="mt-2 text-sm text-white/75">{g.blurb}</p>
               </div>
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue transition-transform duration-500 group-hover:scale-110">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center bg-blue transition-transform duration-500 group-hover:scale-110">
                 <span className="ml-1 h-0 w-0 border-y-[9px] border-l-[14px] border-y-transparent border-l-white" />
               </span>
             </div>
@@ -311,9 +311,9 @@ function Playable() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.94, opacity: 0 }}
               transition={{ duration: 0.45, ease: EASE }}
-              className={`flex flex-col overflow-hidden border border-[var(--line)] bg-[#050506] ${full ? "fixed inset-0" : "h-full w-full max-w-7xl md:h-[86vh]"}`}
+              className={`flex flex-col overflow-hidden bg-[#050506] ${full ? "fixed inset-0" : "h-full w-full max-w-7xl md:h-[86vh]"}`}
             >
-              <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-2.5 text-white">
+              <div className="flex items-center justify-between px-4 py-2.5 text-white">
                 <span className="font-mono text-xs uppercase tracking-[0.14em]"><span className="text-blue">▶</span> {game.title}</span>
                 <span className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-white/50 md:block">{game.how}</span>
                 <div className="flex items-center gap-1">

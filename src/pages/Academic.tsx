@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
+import { AnimatePresence, motion, useInView, useMotionValue, useSpring } from "motion/react";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { NextSection, Page } from "../components/Shell";
 import { SdfFigure } from "../components/SdfFigure";
@@ -26,7 +26,7 @@ function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; 
 
 function SectionHead({ n, title, aside }: { n: string; title: string; aside?: ReactNode }) {
   return (
-    <Reveal className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--fg)] pb-5">
+    <Reveal className="flex flex-wrap items-end justify-between gap-6 pb-4">
       <div className="flex items-baseline gap-5">
         <span className="label text-blue">§ {n}</span>
         <h2 className="font-serif text-5xl leading-none md:text-7xl">{title}</h2>
@@ -68,7 +68,7 @@ export function Academic() {
               "我研究机器如何感知并重建三维世界、如何让生成模型学得更好，并在 TUM 攻读博士期间研究以人为中心的学习技术。"
             )}
           </motion.p>
-          <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-10 grid max-w-xl grid-cols-3 border-t border-line pt-5">
+          <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-10 grid max-w-xl grid-cols-3 pt-2">
             {[
               { v: papers.length, k: t("Selected papers", "代表论文") },
               { v: "NeurIPS ×2", k: t("Top venues", "顶会") },
@@ -92,11 +92,6 @@ export function Academic() {
           transition={{ delay: 0.4, duration: 1.4 }}
           className="relative aspect-square w-full lg:col-span-6"
         >
-          <div className="absolute inset-0 border border-line" />
-          {/* corner ticks */}
-          {["left-0 top-0", "right-0 top-0", "left-0 bottom-0", "right-0 bottom-0"].map((p) => (
-            <span key={p} className={`absolute ${p} h-3 w-3 border-blue`} style={{ borderTopWidth: p.includes("top") ? 1 : 0, borderBottomWidth: p.includes("bottom") ? 1 : 0, borderLeftWidth: p.includes("left") ? 1 : 0, borderRightWidth: p.includes("right") ? 1 : 0 }} />
-          ))}
           <SdfFigure />
           <figcaption className="label absolute bottom-3 left-4 right-4 flex justify-between">
             <span><span className="text-blue">Fig. 0</span> — {t("a surface, point-sampled", "点采样的曲面")}</span>
@@ -169,7 +164,7 @@ function Themes() {
       <SectionHead n="1" title={t("Themes", "方向")} />
       <div className="grid md:grid-cols-3">
         {items.map((it, i) => (
-          <Reveal key={it.n} delay={i * 0.1} className={`flex flex-col border-line py-10 md:px-8 ${i > 0 ? "border-t md:border-l md:border-t-0" : "md:pl-0"} ${i === 2 ? "md:pr-0" : ""}`}>
+          <Reveal key={it.n} delay={i * 0.1} className={`flex flex-col py-10 md:px-6 ${i === 0 ? "md:pl-0" : ""} ${i === 2 ? "md:pr-0" : ""}`}>
             <div className="aspect-[4/3] w-full bg-soft">{it.art}</div>
             <span className="label mt-6 text-blue">{it.n}</span>
             <h3 className="mt-2 font-serif text-3xl leading-tight">{it.title}</h3>
@@ -307,7 +302,7 @@ function Publications({ papers }: { papers: Paper[] }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.35 }}
-                className="border-b border-line"
+                className="-mx-4 px-4 transition-colors duration-300 hover:bg-soft"
               >
                 <button
                   onClick={() => setOpen(isOpen ? null : p.name)}
@@ -381,7 +376,7 @@ function Figure({ paper, small = false }: { paper: Paper; small?: boolean }) {
   const has = paper.figure && !broken;
   return (
     <figure>
-      <div className={`flex aspect-[16/10] items-center justify-center overflow-hidden border border-line ${has ? "bg-white" : "bg-blue"}`}>
+      <div className={`flex aspect-[16/10] items-center justify-center overflow-hidden ${has ? "bg-white" : "bg-blue"}`}>
         {has ? (
           <img src={paper.figure} alt={paper.name} referrerPolicy="no-referrer" onError={() => setBroken(true)} className="h-full w-full object-contain" />
         ) : (
@@ -396,82 +391,90 @@ function Figure({ paper, small = false }: { paper: Paper; small?: boolean }) {
   );
 }
 
-/* ---------------- § 3 Education: a Gantt-like timeline ---------------- */
+/* ---------------- § 3 Education: a journey, told city by city ---------------- */
+
+const COORDS: Record<string, string> = {
+  zju: "30.27° N · 120.16° E",
+  thu: "40.00° N · 116.33° E",
+  "tum-x": "48.14° N · 11.58° E",
+  tum: "48.14° N · 11.58° E",
+};
 
 function Education() {
   const { t } = useLanguage();
   const stages = getEducation(t);
-  const [active, setActive] = useState<string>("tum");
-  const from = 2018, to = 2027;
-  const pct = (y: number) => ((y - from) / (to - from)) * 100;
-  const years = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  const cur = stages.find((s) => s.id === active)!;
+  const [active, setActive] = useState(0);
+  const cur = stages[active]!;
 
   return (
     <section className="pad py-20 md:py-28">
       <SectionHead n="3" title={t("Education", "教育")} />
 
-      <Reveal className="mt-12">
-        <div className="relative">
-          {/* year grid */}
-          <div className="relative h-6">
-            {years.map((y) => (
-              <span key={y} className="label absolute -translate-x-1/2" style={{ left: `${pct(y)}%` }}>{String(y).slice(2)}′</span>
-            ))}
-          </div>
-          <div className="relative mt-2 border-t border-[var(--fg)]">
-            {years.map((y) => (
-              <span key={y} className="absolute top-0 h-[calc(100%+0px)] border-l border-line" style={{ left: `${pct(y)}%`, height: 4 * 52 }} />
-            ))}
-            {stages.map((s, i) => (
-              <div key={s.id} className="relative h-[52px]">
-                <motion.button
-                  onMouseEnter={() => setActive(s.id)}
-                  onFocus={() => setActive(s.id)}
-                  onClick={() => setActive(s.id)}
-                  initial={{ scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 1.1, delay: 0.2 + i * 0.15, ease: EASE }}
-                  className={`absolute top-3 flex h-7 origin-left cursor-pointer items-center overflow-hidden px-2 transition-colors ${
-                    active === s.id ? "bg-blue text-white" : "bg-[var(--fg)] text-[var(--bg)] opacity-80 hover:opacity-100"
-                  }`}
-                  style={{ left: `${pct(s.start)}%`, width: `${Math.max(pct(s.end) - pct(s.start), 3.5)}%` }}
+      <div className="mt-10 grid gap-10 md:grid-cols-12">
+        {/* Sticky city: changes as you read */}
+        <div className="md:col-span-5">
+          <div className="md:sticky md:top-[28vh]">
+            <p className="label">{t("Now reading", "当前")} · <span className="text-blue">{String(active + 1).padStart(2, "0")}</span> / {String(stages.length).padStart(2, "0")}</p>
+            <div className="relative mt-4 h-[clamp(4.5rem,9vw,8.5rem)] overflow-hidden">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.p
+                  key={cur.city}
+                  initial={{ y: "100%", opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: "-100%", opacity: 0 }}
+                  transition={{ duration: 0.7, ease: EASE }}
+                  className="absolute inset-0 font-serif text-[clamp(4rem,8.5vw,8rem)] italic leading-none"
                 >
-                  <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.12em]">{s.id === "tum-x" ? "↔" : s.school.split(" ").slice(-1)[0]}</span>
-                </motion.button>
-                {s.current && (
-                  <span className="absolute top-[18px] flex h-3 w-3" style={{ left: `calc(${pct(s.end)}% + 4px)` }}>
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue opacity-60" />
-                    <span className="relative inline-flex h-3 w-3 rounded-full bg-blue" />
-                  </span>
-                )}
-              </div>
-            ))}
+                  {cur.city}
+                </motion.p>
+              </AnimatePresence>
+            </div>
+            <p className="label mt-3">{COORDS[cur.id]}</p>
+            <div className="mt-8 flex gap-2">
+              {stages.map((s, i) => (
+                <motion.span key={s.id} animate={{ width: i === active ? 32 : 8, backgroundColor: i === active ? "var(--blue)" : "var(--line)" }} transition={{ duration: 0.5, ease: EASE }} className="h-[3px]" />
+              ))}
+            </div>
           </div>
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={cur.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.35 }}
-            className="mt-10 grid gap-6 border-t border-line pt-8 md:grid-cols-12"
-          >
-            <div className="md:col-span-3">
-              <p className="label text-blue">{cur.period}{cur.current ? t("now", "至今") : ""}</p>
-              <p className="label mt-1">{cur.city}</p>
-            </div>
-            <div className="md:col-span-9">
-              <h3 className="font-serif text-4xl leading-tight md:text-5xl">{cur.school}</h3>
-              <p className="mt-2 text-lg">{cur.degree}</p>
-              <p className="mt-1 text-[15px] text-mute">{cur.details}</p>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </Reveal>
+        {/* Stages */}
+        <ol className="md:col-span-7">
+          {stages.map((s, i) => (
+            <Stage key={s.id} active={i === active} onEnter={() => setActive(i)}>
+              <p className="label text-blue">{s.period}{s.current ? t("now", "至今") : ""}</p>
+              <h3 className="mt-4 font-serif text-4xl leading-[1.05] md:text-6xl">{s.school}</h3>
+              <p className="mt-4 text-lg">{s.degree}</p>
+              <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-mute">{s.details}</p>
+              {s.current && (
+                <p className="label mt-6 flex items-center gap-2 text-blue">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping bg-blue opacity-60" />
+                    <span className="relative inline-flex h-1.5 w-1.5 bg-blue" />
+                  </span>
+                  {t("In progress", "进行中")}
+                </p>
+              )}
+            </Stage>
+          ))}
+        </ol>
+      </div>
     </section>
+  );
+}
+
+function Stage({ active, onEnter, children }: { active: boolean; onEnter: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLLIElement>(null);
+  const inView = useInView(ref, { margin: "-45% 0px -45% 0px" });
+  useEffect(() => { if (inView) onEnter(); }, [inView]);
+  return (
+    <motion.li
+      ref={ref}
+      animate={{ opacity: active ? 1 : 0.22, x: active ? 0 : 12 }}
+      transition={{ duration: 0.6, ease: EASE }}
+      className="flex min-h-[48vh] flex-col justify-center py-10"
+    >
+      {children}
+    </motion.li>
   );
 }

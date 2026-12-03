@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import type { MotionValue } from "motion/react";
+import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Page } from "../components/Shell";
 import { CONTACT, FILMS, PHOTOS } from "../data/content";
@@ -18,33 +20,34 @@ export function Life() {
     <Page>
       <OpeningTitles />
 
-      {/* ---------- Programme ---------- */}
+      {/* ---------- Programme: both films play, muted, on loop ---------- */}
       <section className="pad py-24 md:py-36">
         <Heading kicker={t("Programme", "放映单")} title={t("Screenings", "放映")} />
-        <ol className="mt-12 border-t border-line">
+        <div className="mt-16 grid gap-14 md:grid-cols-2 md:gap-8">
           {FILMS.map((f, i) => (
-            <motion.li
+            <motion.article
               key={f.id}
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-10% 0px" }}
-              transition={{ duration: 1, delay: i * 0.15 }}
-              className="border-b border-line"
+              transition={{ duration: 1.2, delay: i * 0.15, ease: EASE }}
             >
-              <button onClick={() => setFilm(f)} className="group grid w-full cursor-pointer grid-cols-[3rem_1fr] items-center gap-6 py-8 text-left md:grid-cols-[5rem_1fr_16rem_8rem] md:gap-10">
-                <span className="label">No. {String(i + 1).padStart(2, "0")}</span>
-                <span>
-                  <span className="block font-serif text-4xl italic leading-none transition-colors duration-500 group-hover:text-blue md:text-6xl">{f.title}</span>
-                  <span className="label mt-3 block">{f.zh} · {t("Travel film", "旅行影像")} · {t("dir.", "导演")} Zeyu Chen</span>
+              <button onClick={() => setFilm(f)} className="group relative block aspect-video w-full cursor-pointer overflow-hidden bg-black" aria-label={`${f.title} — watch with sound`}>
+                <LoopingFilm id={f.id} />
+                <span className="absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/60 via-transparent to-transparent p-4 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#ebe7df]">{t("Watch with sound", "开声观看")} ▶</span>
                 </span>
-                <span className="relative col-span-2 aspect-[2.39/1] overflow-hidden bg-black md:col-span-1">
-                  <img src={`https://img.youtube.com/vi/${f.id}/maxresdefault.jpg`} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover opacity-70 grayscale transition-all duration-700 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0" />
-                </span>
-                <span className="label hidden text-right transition-colors group-hover:text-[var(--fg)] md:block">{t("Screen", "放映")} ▶</span>
               </button>
-            </motion.li>
+              <div className="mt-6 flex items-baseline gap-5">
+                <span className="label">No. {String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3 className="font-serif text-4xl italic leading-none md:text-5xl">{f.title}</h3>
+                  <p className="label mt-3">{f.zh} · {t("Travel film", "旅行影像")} · {t("dir.", "导演")} Zeyu Chen</p>
+                </div>
+              </div>
+            </motion.article>
           ))}
-        </ol>
+        </div>
       </section>
 
       {/* ---------- Contact sheet ---------- */}
@@ -63,6 +66,32 @@ export function Life() {
       <PhotoProjector index={photo} onClose={() => setPhoto(null)} onIndex={setPhoto} />
       <FilmProjector film={film} onClose={() => setFilm(null)} />
     </Page>
+  );
+}
+
+/** Muted, looping YouTube embed that only loads once it is near the screen. */
+function LoopingFilm({ id }: { id: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) setNear(true); }, { rootMargin: "300px" });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  const params = `autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1`;
+  return (
+    <div ref={ref} className="pointer-events-none absolute inset-0">
+      <img src={`https://img.youtube.com/vi/${id}/maxresdefault.jpg`} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" />
+      {near && (
+        <iframe
+          className="absolute inset-0 h-full w-full scale-[1.16]"
+          src={`https://www.youtube-nocookie.com/embed/${id}?${params}`}
+          title="preview"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          tabIndex={-1}
+        />
+      )}
+    </div>
   );
 }
 
@@ -149,7 +178,7 @@ function Timecode() {
   }, []);
   return (
     <span className="absolute left-4 top-3 flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-[#ebe7df]/70">
-      <span className="h-1.5 w-1.5 rounded-full bg-blue" />
+      <span className="h-1.5 w-1.5 bg-blue" />
       <span ref={ref}>00:00:00:00</span>
     </span>
   );
@@ -184,8 +213,6 @@ function ContactSheet({ onOpen }: { onOpen: (i: number) => void }) {
   const { t } = useLanguage();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const a = useTransform(scrollYProgress, [0, 1], ["4%", "-10%"]);
-  const b = useTransform(scrollYProgress, [0, 1], ["-10%", "4%"]);
   const per = Math.ceil(PHOTOS.length / 3);
   const strips = [0, 1, 2].map((s) => PHOTOS.slice(s * per, s * per + per).map((src, k) => ({ src, i: s * per + k })));
 
@@ -197,32 +224,59 @@ function ContactSheet({ onOpen }: { onOpen: (i: number) => void }) {
       </div>
       <div className="mt-14 flex flex-col gap-6">
         {strips.map((row, r) => (
-          <motion.div key={r} style={{ x: r % 2 ? b : a }} className="flex w-max">
+          <DriftStrip key={r} progress={scrollYProgress} reverse={r % 2 === 1}>
             <Strip frames={row} onOpen={onOpen} roll={r + 1} />
-          </motion.div>
+          </DriftStrip>
         ))}
       </div>
     </section>
   );
 }
 
+/** Slides a strip across its whole length while the section scrolls past, alternating direction. */
+function DriftStrip({ progress, reverse, children }: { progress: MotionValue<number>; reverse: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [dist, setDist] = useState(0);
+  useEffect(() => {
+    const measure = () => { if (ref.current) setDist(Math.max(0, ref.current.scrollWidth - window.innerWidth)); };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (ref.current) ro.observe(ref.current);
+    window.addEventListener("resize", measure);
+    return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
+  }, []);
+  const x = useTransform(progress, [0.2, 0.8], reverse ? [-dist, 0] : [0, -dist], { clamp: true });
+  return (
+    <motion.div ref={ref} style={{ x }} className="flex w-max">
+      {children}
+    </motion.div>
+  );
+}
+
 function Strip({ frames, onOpen, roll }: { frames: { src: string; i: number }[]; onOpen: (i: number) => void; roll: number }) {
+  // Sprocket holes as a repeating pattern, so they run the full length whatever the frame widths.
   const holes = (
-    <div className="flex h-5 items-center justify-between gap-3 px-3">
-      {Array.from({ length: frames.length * 7 }, (_, k) => <span key={k} className="h-2 w-3 shrink-0 rounded-[2px] bg-[var(--bg)]" />)}
-    </div>
+    <div
+      className="h-5"
+      style={{
+        backgroundImage: "linear-gradient(to right, var(--bg) 0 12px, transparent 12px 22px)",
+        backgroundSize: "22px 8px",
+        backgroundRepeat: "repeat-x",
+        backgroundPosition: "6px center",
+      }}
+    />
   );
   return (
     <div className="bg-[#1a1a18] text-[#ebe7df]">
       {holes}
       <div className="flex gap-3 px-3">
         {frames.map(({ src, i }) => (
-          <div key={src} className="w-[62vw] shrink-0 sm:w-[38vw] md:w-[27vw] lg:w-[24vw]">
-            <button onClick={() => onOpen(i)} className="group relative block aspect-[3/2] w-full cursor-zoom-in overflow-hidden bg-black">
-              <img src={src} alt={`Frame ${frameNo(i)}`} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover grayscale-[0.35] transition-all duration-700 group-hover:scale-[1.03] group-hover:grayscale-0" />
+          <div key={src} className="shrink-0">
+            <button onClick={() => onOpen(i)} className="group relative block h-[30vh] cursor-zoom-in overflow-hidden bg-black md:h-[40vh]">
+              <img src={src} alt={`Frame ${frameNo(i)}`} loading="lazy" referrerPolicy="no-referrer" className="h-full w-auto max-w-none transition-transform duration-700 group-hover:scale-[1.02]" />
               <GreasePencil />
             </button>
-            <div className="flex justify-between py-1 font-mono text-[9px] uppercase tracking-[0.2em] text-[#ebe7df]/60">
+            <div className="flex justify-between gap-6 py-1 font-mono text-[9px] uppercase tracking-[0.2em] text-[#ebe7df]/60">
               <span>▸ {frameNo(i)}</span>
               <span>ZC 400 · R{roll}</span>
             </div>
