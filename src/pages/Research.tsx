@@ -68,6 +68,7 @@ export function Research() {
   ];
 
   const publications = [
+    { year: "2026", title: "Learning from the Self-future: On-policy Self-distillation for dLLMs", journal: "NeurIPS", status: t("Accepted", "已接收") },
     { year: "2025", title: "Reinforcement Learning Meets Masked Generative Models: Mask-GRPO for Text-to-Image Generation", journal: "NeurIPS", status: t("Published", "已发表"), links: [{ name: t("Website", "网站"), url: "#" }, { name: t("Video", "视频"), url: "#" }, { name: t("PDF", "论文"), url: "#" }] },
     { year: "2025", title: "MonoGSDF: Exploring Monocular Geometric Cues for Gaussian Splatting-Guided Implicit Surface Reconstruction", journal: "BMVC", status: t("Published", "已发表"), links: [{ name: t("Website", "网站"), url: "#" }, { name: t("Video", "视频"), url: "#" }, { name: t("PDF", "论文"), url: "#" }] },
     { year: "2025", title: "AquaSim: A Unity3D-Based Framework for Multimodal Underwater Simulation in 3D Vision Research", journal: "ICRA", status: t("Published", "已发表"), links: [{ name: t("Website", "网站"), url: "#" }, { name: t("Video", "视频"), url: "#" }, { name: t("PDF", "论文"), url: "#" }] },
