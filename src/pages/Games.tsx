@@ -1,422 +1,360 @@
-import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { ArrowUpRight, Maximize2, Minimize2, RotateCcw, X } from "lucide-react";
 import { PageTransition } from "../components/PageTransition";
+import { HackArt } from "../components/HackArt";
 import { useLanguage } from "../contexts/LanguageContext";
-import { Play, Maximize2, Minimize2, X, Tv, Power, Info } from "lucide-react";
+
+type Phase = "select" | "boot" | "play";
+
+interface Game {
+  id: string;
+  title: string;
+  badge: string;
+  blurb: string;
+  how: string;
+  src: string;
+  color: string;
+  cover?: string;
+  art?: "prism";
+  tags: string[];
+  github: string;
+}
 
 export function Games() {
   const { t } = useLanguage();
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isEnlarged, setIsEnlarged] = useState(false);
-  const [channel, setChannel] = useState(1);
-  const [isHovered, setIsHovered] = useState(false);
+  const still = !!useReducedMotion();
+  const [phase, setPhase] = useState<Phase>("select");
+  const [selected, setSelected] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const [session, setSession] = useState(0);
+  const bootTimer = useRef<number | undefined>(undefined);
 
-  const tvScreenRef = useRef<HTMLDivElement>(null);
-  const [dimensions, setDimensions] = useState({ width: 900, height: 600 });
+  const games: Game[] = [
+    {
+      id: "hallowelt",
+      title: "HalloWelt",
+      badge: t("1st place · Claude Builders Club @ TUM", "第一名 · Claude Builders Club @ TUM"),
+      blurb: t(
+        "Learn German by exploring maps. Click objects to learn words with their articles and talk to NPCs to pick up everyday sentences in context.",
+        "在地图中探索学德语：点击物体学习单词和词性冠词，与 NPC 对话，在情境中掌握日常句子。"
+      ),
+      how: t("Mouse or touch · point and click", "鼠标或触屏 · 点击交互"),
+      src: "/HalloWelt/index.html",
+      color: "#ff2a6d",
+      cover: "/HalloWelt/Pics/1.png",
+      tags: ["Education", "Exploration", "German"],
+      github: "https://github.com/ZeyuuuChen/HalloWelt",
+    },
+    {
+      id: "spectrum",
+      title: "Spectrum · 光谱",
+      badge: t("Game Jam Munich · Nov 2026", "Game Jam Munich · 2026 年 11 月"),
+      blurb: t(
+        "A puzzle game about light. Turn the room until scattered strokes become a shape, look through coloured lenses, and finish with a beam of light through a prism.",
+        "关于光的解谜游戏：旋转房间让散落的笔画拼成图形，透过彩色透镜观察，最后让光束穿过棱镜。"
+      ),
+      how: t("Mouse or touch · headphones recommended", "鼠标或触屏 · 建议戴耳机"),
+      src: "/Spectrum/index.html",
+      color: "#05d9e8",
+      art: "prism",
+      tags: ["Puzzle", "three.js", "Light"],
+      github: "https://github.com/ZeyuuuChen/spectrum-source",
+    },
+  ];
 
-  useEffect(() => {
-    const el = tvScreenRef.current;
-    if (!el) return;
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect;
-        if (width > 0 && height > 0) {
-          setDimensions({ width, height });
-        }
-      }
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
+  const game = games[selected] as Game;
+
+  const start = useCallback(
+    (index: number) => {
+      setSelected(index);
+      setSession((s) => s + 1);
+      setPhase("boot");
+      window.clearTimeout(bootTimer.current);
+      bootTimer.current = window.setTimeout(() => setPhase("play"), still ? 150 : 1300);
+    },
+    [still],
+  );
+
+  const back = useCallback(() => {
+    window.clearTimeout(bootTimer.current);
+    setExpanded(false);
+    setPhase("select");
   }, []);
 
-  // Cycle channels cosmetically
-  const handleDialClick = () => {
-    setChannel((prev) => (prev % 5) + 1);
-  };
+  useEffect(() => () => window.clearTimeout(bootTimer.current), []);
 
-  const handleStartGame = () => {
-    setIsPlaying(true);
-  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (phase === "select") {
+        if (e.key === "ArrowLeft") setSelected(0);
+        if (e.key === "ArrowRight") setSelected(1);
+        if (e.key === "Enter") start(selected);
+      } else if (e.key === "Escape") {
+        if (expanded) setExpanded(false);
+        else back();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase, selected, expanded, start, back]);
 
-  const handleCloseGame = () => {
-    setIsPlaying(false);
-    setIsEnlarged(false);
-  };
+  const accent = game.color;
 
   return (
     <PageTransition>
-      <div className="flex flex-col h-full overflow-y-auto p-6 md:p-12 lg:p-20 max-w-7xl mx-auto w-full relative">
-        <header className="mb-12 text-center md:text-left">
-          <h1 className="font-serif text-3xl md:text-5xl text-[var(--color-ink)] uppercase tracking-tight mb-4">
-            {t("Interactive", "交互式")}<span className="text-blue-600 dark:text-blue-400 font-sans">.</span>
-          </h1>
-          <p className="font-body text-sm md:text-base max-w-2xl opacity-80 leading-relaxed mx-auto md:mx-0">
-            {t(
-              "Retro virtual systems and custom language exploration mini-games built with raw web techniques.",
-              "基于原生 Web 技术构建的复古虚拟系统与自定义语言探索微游戏。"
+      <div className="relative w-full h-full overflow-y-auto bg-[#07050f] text-white font-body">
+        <Backdrop color={accent} />
+        <div className="relative min-h-full px-6 md:px-14 py-10 md:py-14 flex flex-col">
+          <header className="flex flex-wrap items-end justify-between gap-6 mb-10">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#05d9e8] mb-3">
+                {t("Arcade / 2 games", "游戏厅 / 两款游戏")}
+              </p>
+              <h1
+                className="arcade-glitch font-display font-extrabold uppercase tracking-tighter leading-none text-[clamp(2.6rem,8vw,6.5rem)]"
+                style={{ textShadow: "2px 0 #ff2a6d, -2px 0 #05d9e8" }}
+              >
+                {t("Press start", "按下开始")}
+              </h1>
+            </div>
+            <Switcher games={games} selected={selected} phase={phase} onPick={(i) => (phase === "select" ? setSelected(i) : start(i))} />
+          </header>
+
+          <AnimatePresence mode="wait">
+            {phase === "select" ? (
+              <motion.section
+                key="select"
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="grid gap-6 md:grid-cols-2 flex-1"
+              >
+                {games.map((g, i) => (
+                  <Cartridge key={g.id} game={g} active={i === selected} still={still} onHover={() => setSelected(i)} onStart={() => start(i)} playLabel={t("Insert coin", "投币开始")} />
+                ))}
+                <p className="md:col-span-2 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-white/40">
+                  <span className="arcade-blink text-[#ff2a6d]">&#9646;</span> {t("Arrow keys to choose · Enter to start", "方向键选择 · 回车开始")}
+                </p>
+              </motion.section>
+            ) : (
+              <motion.section
+                key="stage"
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col gap-6"
+              >
+                <Stage game={game} phase={phase} expanded={expanded} session={session} onExpand={() => setExpanded((v) => !v)} onRestart={() => start(selected)} onBack={back} still={still} />
+                <Info game={game} />
+              </motion.section>
             )}
-          </p>
-        </header>
+          </AnimatePresence>
+        </div>
+      </div>
+    </PageTransition>
+  );
+}
 
-        {/* Television Stand and Body */}
-        <div className="flex-1 flex flex-col items-center justify-center py-6">
-          <div className="relative w-full max-w-3xl">
-            {/* Retro Antennas */}
-            <div className="absolute -top-16 left-1/4 flex gap-8 pointer-events-none select-none z-0">
-              <div 
-                className="w-1 h-18 bg-[var(--color-ink)]/60 origin-bottom transform -rotate-15"
-                style={{ clipPath: "polygon(40% 0, 60% 0, 100% 100%, 0 100%)" }}
-              ></div>
-              <div 
-                className="w-1 h-20 bg-[var(--color-ink)]/60 origin-bottom transform rotate-20"
-                style={{ clipPath: "polygon(40% 0, 60% 0, 100% 100%, 0 100%)" }}
-              ></div>
-            </div>
+function Backdrop({ color }: { color: string }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div
+        className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full blur-3xl opacity-30 transition-colors duration-700"
+        style={{ background: color }}
+      />
+      <div
+        className="absolute inset-x-0 bottom-0 h-[55%] origin-bottom opacity-30 [mask-image:linear-gradient(to_top,black,transparent)]"
+        style={{ transform: "perspective(420px) rotateX(62deg)" }}
+      >
+        <div className="arcade-grid absolute inset-[-50%]" />
+      </div>
+    </div>
+  );
+}
 
-            {/* TV Main Cabinet (Direct Brutalist Right Angles, No Rounded Borders) */}
-            <div 
-              id="games-tv-cabinet"
-              className="w-full bg-[var(--color-paper)] border-4 border-[var(--color-ink)] p-4 md:p-6 shadow-[8px_8px_0px_var(--color-ink)] flex flex-col md:flex-row gap-6 relative z-10"
-              onMouseEnter={() => setIsHovered(true)}
-              onMouseLeave={() => setIsHovered(false)}
-            >
-              {/* Left Side: TV Screen */}
-              <div className="flex-1 flex flex-col gap-3">
-                <div 
-                  ref={tvScreenRef}
-                  className="relative aspect-video w-full bg-[#0a0a0c] border-2 border-[var(--color-ink)] overflow-hidden"
-                >
-                  
-                  {/* Screen Content Wrapper */}
-                  <div className="absolute inset-0 w-full h-full flex items-center justify-center">
-                    {!isPlaying ? (
-                      // Cover View
-                      <div 
-                        className="relative w-full h-full cursor-pointer overflow-hidden bg-gradient-to-br from-[#0c0c16] via-[#101026] to-[#04040a] flex flex-col items-center justify-center p-6 md:p-10 select-none text-center group/screen"
-                        onClick={handleStartGame}
-                      >
-                        {/* Dimmed Background Map Image */}
-                        <div className="absolute inset-0 w-full h-full opacity-25 filter grayscale contrast-115 group-hover/screen:opacity-35 transition-opacity duration-700">
-                          <img 
-                            src="/HalloWelt/Pics/1.png" 
-                            alt="Hallo Welt Cover BG" 
-                            className="w-full h-full object-cover"
-                            referrerPolicy="no-referrer"
-                            onError={(e) => {
-                              // Fallback if cover image error
-                              e.currentTarget.style.display = "none";
-                            }}
-                          />
-                        </div>
+function Switcher({ games, selected, phase, onPick }: { games: Game[]; selected: number; phase: Phase; onPick: (i: number) => void }) {
+  return (
+    <div className="relative inline-flex p-1 rounded-full border border-white/20 bg-black/40 backdrop-blur" role="tablist">
+      {games.map((g, i) => (
+        <button
+          key={g.id}
+          role="tab"
+          aria-selected={i === selected}
+          onClick={() => onPick(i)}
+          className="relative z-10 px-5 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.2em] transition-colors"
+          style={{ color: i === selected ? "#000" : "rgba(255,255,255,0.7)" }}
+        >
+          {i === selected && (
+            <motion.span
+              layoutId="switch-pill"
+              className="absolute inset-0 rounded-full -z-10"
+              style={{ background: g.color }}
+              transition={{ type: "spring", stiffness: 380, damping: 32 }}
+            />
+          )}
+          P{i + 1} {g.title.split(" ")[0]}
+          {phase !== "select" && i !== selected ? " ↗" : ""}
+        </button>
+      ))}
+    </div>
+  );
+}
 
-                        {/* Dark Vignette Wash to ensure high read contrast */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/75 to-neutral-950/50 z-10"></div>
+function Cartridge({ game, active, still, onHover, onStart, playLabel }: { game: Game; active: boolean; still: boolean; onHover: () => void; onStart: () => void; playLabel: string }) {
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-12, 12]), { stiffness: 200, damping: 20 });
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [10, -10]), { stiffness: 200, damping: 20 });
 
-                        {/* Scanlines & Animated Noise static */}
-                        <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.35)_50%)] bg-[length:100%_4px] pointer-events-none z-20"></div>
-
-                        {/* Animated Noise Static Glitch on Mouse Hover */}
-                        <AnimatePresence>
-                          {isHovered && (
-                            <motion.div 
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 0.12 }}
-                              exit={{ opacity: 0 }}
-                              className="absolute inset-0 pointer-events-none mix-blend-screen overflow-hidden z-15"
-                            >
-                              <div 
-                                className="absolute w-[200%] h-[200%] -top-[50%] -left-[50%]"
-                                style={{
-                                  backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
-                                  backgroundSize: '100px 100px',
-                                  animation: 'static-noise-effect 0.1s steps(2) infinite'
-                                }}
-                              ></div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-
-                        {/* Text and Controls Content */}
-                        <div className="relative z-30 flex flex-col items-center justify-center max-w-xl px-4">
-                          <motion.h3 
-                            initial={{ y: -8, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            transition={{ duration: 0.4 }}
-                            className="font-serif text-xl md:text-2.5xl font-extrabold tracking-widest text-[#f5f5f3] uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] mb-1"
-                          >
-                            Hallo Welt
-                          </motion.h3>
-                          
-                          <motion.p 
-                            initial={{ y: -4, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            transition={{ duration: 0.4, delay: 0.1 }}
-                            className="font-mono text-[8px] uppercase tracking-[0.25em] text-blue-400 font-semibold mb-2.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
-                          >
-                            {t("München Adventure", "慕尼黑大冒险")}
-                          </motion.p>
-                          
-                          <motion.p 
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 0.95 }}
-                            transition={{ duration: 0.5, delay: 0.2 }}
-                            className="font-sans text-[10px] md:text-xs text-neutral-300 leading-relaxed max-w-md md:max-w-lg mb-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
-                          >
-                            {t(
-                              "HalloWelt (German for \"Hello World\") is an interactive, exploration-based educational game designed to make learning German immersive and fun.",
-                              "HalloWelt（德语意为“你好世界”）是一款交互式、探索型教育游戏，旨在让学习德语变得身临其境且充满乐趣。"
-                            )}
-                          </motion.p>
-
-                          {/* Play Button - Smaller and placed directly below the text */}
-                          <motion.button 
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleStartGame();
-                            }}
-                            className="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white border-2 border-white flex items-center gap-1.5 shadow-[3px_3px_0px_#000] hover:shadow-[4px_4px_0px_#000] font-mono text-[9px] uppercase font-bold tracking-widest cursor-pointer transition-all z-40"
-                          >
-                            <Play className="w-3 h-3 fill-current text-white -mt-0.5" />
-                            <span>{t("PLAY GAME", "开始游戏")}</span>
-                          </motion.button>
-                        </div>
-
-                        {/* Monospace CRT Watermark */}
-                        <div className="absolute bottom-2.5 left-2.5 font-mono text-[8px] text-[#ececeb]/40 tracking-wider uppercase z-20 pointer-events-none bg-neutral-900/40 px-1.5 py-0.5">
-                          CH: {channel < 10 ? `0${channel}` : channel} // MULTI-SCAN
-                        </div>
-                      </div>
-                    ) : (
-                      // Live Game Frame View with dynamic responsive proportions down-scaling!
-                      <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
-                        {(() => {
-                          const virtualWidth = 900;
-                          const scaleVal = dimensions.width ? dimensions.width / virtualWidth : 1;
-                          const virtualHeight = dimensions.height / scaleVal;
-                          return (
-                            <iframe 
-                              src="/HalloWelt/index.html" 
-                              style={{
-                                width: `${virtualWidth}px`,
-                                height: `${virtualHeight}px`,
-                                transform: `scale(${scaleVal})`,
-                                transformOrigin: "top left",
-                                border: "none",
-                                background: "black",
-                                position: "absolute",
-                                left: 0,
-                                top: 0,
-                              }}
-                              allow="autoplay; keyboard-effects;" 
-                              title="Hallo Welt Munich Adventure Game"
-                            />
-                          );
-                        })()}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Top-Right Control Buttons Floating Over TV Display (Direct Request: "右上角按钮可以放大或者关闭") */}
-                  <div className="absolute top-3 right-3 z-40 flex items-center gap-2">
-                    {/* ENLARGE / THEATER TOGGLE */}
-                    <button 
-                      onClick={() => setIsEnlarged(true)}
-                      className="p-1.5 bg-neutral-900 text-neutral-300 border border-neutral-700 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
-                      title={t("Enlarge Screen", "放大屏幕")}
-                    >
-                      <Maximize2 className="w-3.5 h-3.5" />
-                    </button>
-                    {/* CLOSE GAME FRAME (Restores Cover) */}
-                    {isPlaying && (
-                      <button 
-                        onClick={handleCloseGame}
-                        className="p-1.5 bg-red-950 text-red-350 border border-red-900 hover:text-red-200 hover:bg-red-900 transition-colors cursor-pointer"
-                        title={t("Turn Off TV", "关闭游戏")}
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Subtitle / Description bar */}
-                <div className="font-mono text-[10px] uppercase text-[var(--color-ink-light)] flex justify-between items-center py-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 bg-blue-600 dark:bg-blue-400 inline-block"></span>
-                    <span>{t("Game Channel: München Adventure", "游戏频道: 慕尼黑大冒险")}</span>
-                  </div>
-                  <span>{t("Status: Online", "在线状态")}</span>
-                </div>
-              </div>
-
-              {/* Right Side: Brutalist Physical Control Column */}
-              <div id="games-control-panel" className="w-full md:w-56 flex-shrink-0 flex flex-col gap-6 justify-between border-t-2 md:border-t-0 md:border-l-2 border-[var(--color-ink)] pt-6 md:pt-0 md:pl-6">
-                
-                {/* Branding Block */}
-                <div className="border border-[var(--color-ink)]/15 p-2.5 bg-[var(--color-ink)]/5 text-left">
-                  <div className="font-mono text-[10px] tracking-wider text-[var(--color-ink-light)] font-bold uppercase">
-                    SYS.MONITOR // CRT
-                  </div>
-                  <div className="font-serif text-base font-extrabold tracking-tight uppercase mt-0.5">
-                    MÜNCHEN-80
-                  </div>
-                </div>
-
-                {/* Rotary Channel Switch (Rotates on Click!) */}
-                <div className="flex flex-col items-center gap-2">
-                  <span className="font-mono text-[9px] uppercase tracking-widest text-[var(--color-ink-light)]">
-                    {t("Channel Select", "频道选择")}
-                  </span>
-                  <div 
-                    onClick={handleDialClick}
-                    className="w-16 h-16 bg-[var(--color-bg)] border-2 border-[var(--color-ink)] rounded-full flex items-center justify-center cursor-pointer select-none relative shadow-[2px_2px_0px_var(--color-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_var(--color-ink)] hover:scale-102 transition-all duration-300"
-                  >
-                    {/* Rotating Dial Notch line */}
-                    <div 
-                      className="absolute w-1 h-6 bg-blue-600 dark:bg-blue-400 rounded-full origin-bottom"
-                      style={{ 
-                        transform: `rotate(${channel * 65}deg)`,
-                        top: '4px',
-                        transition: "transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)"
-                      }}
-                    />
-                    <div className="font-mono font-bold text-xs pointer-events-none mt-2">
-                      CH {channel}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Horizontal Speaker Grilles slits */}
-                <div className="flex flex-col gap-1 w-full px-2" aria-hidden="true">
-                  <div className="h-[2px] bg-[var(--color-ink)]/25 w-full"></div>
-                  <div className="h-[2px] bg-[var(--color-ink)]/25 w-full"></div>
-                  <div className="h-[2px] bg-[var(--color-ink)]/25 w-full"></div>
-                  <div className="h-[2px] bg-[var(--color-ink)]/25 w-full"></div>
-                  <div className="h-[2px] bg-[var(--color-ink)]/25 w-full"></div>
-                  <div className="h-[2px] bg-[var(--color-ink)]/25 w-full"></div>
-                  <div className="h-[2px] bg-[var(--color-ink)]/25 w-full"></div>
-                </div>
-
-                {/* Tactile Power Buttons and Blue Indicator Light (LED) */}
-                <div className="flex justify-between items-center bg-[var(--color-ink)]/3 p-3 border border-[var(--color-ink)]/10">
-                  <div className="flex items-center gap-2">
-                    {/* Blue Square Signal Power LED - Request 1 & 9 */}
-                    <span 
-                      className={`w-3.5 h-3.5 bg-blue-600 dark:bg-blue-400 block border-2 border-black inline-block ${
-                        isPlaying ? "animate-pulse" : "opacity-85"
-                      }`}
-                      style={{
-                        boxShadow: "0 0 10px rgba(59, 130, 246, 0.8)"
-                      }}
-                    />
-                    <span className="font-mono text-[8px] uppercase font-bold tracking-wider text-[var(--color-ink-light)]">
-                      {isPlaying ? t("PWR: TRANSMIT", "信号: 活跃") : t("PWR: STANDBY", "信号: 待机")}
-                    </span>
-                  </div>
-
-                  <button 
-                    onClick={() => {
-                      if (isPlaying) {
-                        handleCloseGame();
-                      } else {
-                        handleStartGame();
-                      }
-                    }}
-                    className={`p-1.5 border border-[var(--color-ink)] hover:bg-[var(--color-ink)] hover:text-[var(--color-bg)] transition-colors cursor-pointer flex items-center justify-center`}
-                    title={isPlaying ? t("Power OFF", "关机") : t("Power ON", "开机")}
-                  >
-                    <Power className={`w-3.5 h-3.5 ${isPlaying ? "text-red-500 hover:text-white" : ""}`} />
-                  </button>
-                </div>
+  return (
+    <div style={{ perspective: 1000 }} className="h-full">
+      <motion.button
+        onClick={onStart}
+        onMouseEnter={onHover}
+        onFocus={onHover}
+        onMouseMove={(e) => {
+          if (still) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          mx.set((e.clientX - r.left) / r.width - 0.5);
+          my.set((e.clientY - r.top) / r.height - 0.5);
+        }}
+        onMouseLeave={() => {
+          mx.set(0);
+          my.set(0);
+        }}
+        whileTap={{ scale: 0.98 }}
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d", borderColor: active ? game.color : "rgba(255,255,255,0.15)", boxShadow: active ? `0 0 0 1px ${game.color}, 0 0 40px -6px ${game.color}` : "none" }}
+        className="group relative w-full h-full min-h-[380px] text-left rounded-3xl border-2 bg-black/50 backdrop-blur overflow-hidden transition-[border-color,box-shadow] duration-500 flex flex-col"
+      >
+        <div className="relative flex-1 min-h-[220px] overflow-hidden">
+          {game.cover ? (
+            <img
+              src={game.cover}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover grayscale contrast-125 transition-all duration-700 group-hover:grayscale-0 group-hover:scale-110"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center p-10 bg-[#0b0820]">
+              <div className="w-full max-w-[260px] aspect-square transition-transform duration-700 group-hover:scale-110 group-hover:rotate-6">
+                <HackArt kind="prism" color={game.color} still={still} />
               </div>
             </div>
-
-            {/* TV Stand Legs */}
-            <div className="w-full flex justify-between px-16 -mt-1 select-none pointer-events-none">
-              <div className="w-2.5 h-6 bg-[var(--color-ink)] transform skew-x-12"></div>
-              <div className="w-2.5 h-6 bg-[var(--color-ink)] transform -skew-x-12"></div>
-            </div>
+          )}
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0)_50%,rgba(0,0,0,0.35)_50%)] bg-[length:100%_4px] mix-blend-multiply" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07050f] via-transparent to-transparent" />
+          <span className="absolute top-4 left-4 font-mono text-[10px] uppercase tracking-[0.25em] rounded-full px-3 py-1 text-black" style={{ background: game.color }}>
+            {game.badge}
+          </span>
+        </div>
+        <div className="relative p-6" style={{ transform: "translateZ(40px)" }}>
+          <h2 className="font-display font-extrabold uppercase tracking-tighter text-3xl md:text-4xl leading-none" style={{ textShadow: `0 0 24px ${game.color}` }}>
+            {game.title}
+          </h2>
+          <p className="mt-3 text-sm text-white/70 leading-relaxed max-w-md">{game.blurb}</p>
+          <div className="mt-5 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em]" style={{ color: game.color }}>
+            <span className="arcade-blink">&#9654;</span> {playLabel}
           </div>
         </div>
+      </motion.button>
+    </div>
+  );
+}
 
-        {/* Quick Instructions list */}
-        <section className="mt-8 border border-[var(--color-ink)]/15 bg-[var(--color-ink)]/3 p-4 text-left max-w-3xl mx-auto w-full">
-          <header className="flex items-center gap-2 mb-2">
-            <Info className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <h2 className="font-mono text-xs uppercase font-bold tracking-wider text-[var(--color-ink)]">
-              {t("System Terminal Guides", "系统终端使用指南")}
-            </h2>
-          </header>
-          <ul className="font-mono text-[9px] md:text-[10px] text-[var(--color-ink-light)] space-y-1.5 list-none">
-            <li className="flex gap-2">
-              <span className="text-blue-600 dark:text-blue-400">■</span>
-              <span>{t("Click on the television screen or power key to stream Munich Adventure directly inside the TV screen.", "点击电视机屏幕中央或电源开关，可在电视画面中直接启用《慕尼黑大冒险》小游戏。")}</span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-blue-600 dark:text-blue-400">■</span>
-              <span>{t("Click the top-right button to toggle absolute theater scale full screen for optimized controls.", "点击屏幕右上角放大按键，可切换至专属剧场大视窗模式以获取最佳操控体验。")}</span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-blue-600 dark:text-blue-400">■</span>
-              <span>{t("Controls inside map: WASD / Arrow Keys to roam, interaction key E to trigger translations and chats.", "游戏内部交互逻辑：使用键盘 WASD 或方向键移动，按下键 E 可与物品及 NPC 展开对话、查阅字典。")}</span>
-            </li>
-          </ul>
-        </section>
+function Stage({ game, phase, expanded, session, onExpand, onRestart, onBack, still }: { game: Game; phase: Phase; expanded: boolean; session: number; onExpand: () => void; onRestart: () => void; onBack: () => void; still: boolean }) {
+  const { t } = useLanguage();
+  const frame = expanded ? "fixed inset-0 z-[100] bg-black p-3 md:p-5 flex flex-col" : "relative";
 
-        {/* Fullscreen / Theater-scale Overlay Mode - (Direct Request: "右上角按钮可以放大或者关闭") */}
+  return (
+    <div className={frame}>
+      <div className="flex items-center justify-between gap-3 mb-3 font-mono text-[11px] uppercase tracking-[0.2em]">
+        <span style={{ color: game.color }}>
+          {t("Now playing", "正在游玩")} / {game.title}
+        </span>
+        <div className="flex items-center gap-2">
+          <ToolButton label={t("Restart", "重新开始")} onClick={onRestart} icon={<RotateCcw className="w-3.5 h-3.5" />} />
+          <ToolButton label={expanded ? t("Shrink", "还原") : t("Expand", "放大")} onClick={onExpand} icon={expanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />} />
+          <ToolButton label={t("Menu", "返回菜单")} onClick={onBack} icon={<X className="w-3.5 h-3.5" />} />
+        </div>
+      </div>
+      <div
+        className={`relative overflow-hidden rounded-2xl border-2 bg-black ${expanded ? "flex-1" : "aspect-[16/10] md:aspect-video"}`}
+        style={{ borderColor: game.color, boxShadow: `0 0 0 1px ${game.color}, 0 0 60px -8px ${game.color}` }}
+      >
+        {phase === "play" && (
+          <iframe key={`${game.id}-${session}`} src={game.src} title={game.title} allow="autoplay; fullscreen; gamepad" className="absolute inset-0 w-full h-full border-0 bg-white" />
+        )}
         <AnimatePresence>
-          {isEnlarged && (
+          {phase === "boot" && (
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              key="boot"
+              initial={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] bg-[var(--color-bg)] flex flex-col p-4 md:p-8"
+              transition={{ duration: 0.4 }}
+              className="absolute inset-0 z-10 bg-[#07050f] flex flex-col items-center justify-center gap-5"
             >
-              <div className="flex-1 flex flex-col bg-black border-4 border-[var(--color-ink)] relative">
-                {/* Fullscreen Top Custom Menu Bar */}
-                <div className="h-10 bg-[var(--color-bg)] text-[var(--color-ink)] border-b-2 border-[var(--color-ink)] px-4 flex justify-between items-center font-mono text-[10px] uppercase font-bold tracking-widest">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 bg-blue-500 dark:bg-blue-400 shadow-[0_0_6px_rgba(59,130,246,0.8)] border border-black animate-pulse"></span>
-                    <span>HALLO WELT // FULLSCREEN CINEMATIC FEED</span>
-                  </div>
-                  
-                  {/* Control Bar inside Theater scale (Direct Request: "右上角可以放大或者关闭") */}
-                  <div className="flex items-center gap-1.5">
-                    {/* SHRINK BACK TO SMALL TELEVISION */}
-                    <button 
-                      onClick={() => setIsEnlarged(false)}
-                      className="p-1 border border-[var(--color-ink)] bg-[var(--color-bg)] text-[var(--color-ink)] hover:bg-[var(--color-ink)] hover:text-[var(--color-bg)] cursor-pointer transition-colors"
-                      title={t("Restore to TV Frame", "恢复到电视框")}
-                    >
-                      <Minimize2 className="w-3.5 h-3.5" />
-                    </button>
-                    {/* CLOSE EXITS THE WHOLE FRAME */}
-                    <button 
-                      onClick={handleCloseGame}
-                      className="p-1 border border-red-600 bg-red-600/10 text-red-600 hover:bg-red-600 hover:text-white cursor-pointer transition-colors ml-1"
-                      title={t("Close Game", "关闭游戏")}
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Simulated Game screen wrapper */}
-                <div className="flex-1 relative bg-[#09090b]">
-                  <iframe 
-                    src="/HalloWelt/index.html" 
-                    className="absolute inset-0 w-full h-full border-none" 
-                    allow="autoplay; keyboard;" 
-                    title="Hallo Welt Fullscreen Adventure Game"
-                  />
-                </div>
+              <p className="font-mono text-xs uppercase tracking-[0.35em]" style={{ color: game.color }}>
+                {t("Loading", "加载中")} {game.title}
+              </p>
+              <div className="w-64 h-2 rounded-full bg-white/10 overflow-hidden">
+                <motion.div
+                  className="h-full rounded-full"
+                  style={{ background: game.color, boxShadow: `0 0 12px ${game.color}` }}
+                  initial={{ width: still ? "100%" : "0%" }}
+                  animate={{ width: "100%" }}
+                  transition={{ duration: 1.1, ease: "easeInOut" }}
+                />
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0)_50%,rgba(0,0,0,0.12)_50%)] bg-[length:100%_3px]" />
       </div>
-    </PageTransition>
+    </div>
+  );
+}
+
+function ToolButton({ label, icon, onClick }: { label: string; icon: ReactNode; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1.5 text-white/80 hover:text-black hover:bg-white hover:border-white transition-colors"
+    >
+      {icon}
+      <span className="hidden sm:inline">{label}</span>
+    </button>
+  );
+}
+
+function Info({ game }: { game: Game }) {
+  const { t } = useLanguage();
+  return (
+    <div className="grid gap-6 md:grid-cols-[1fr_auto] items-start border-t border-white/15 pt-6">
+      <div>
+        <h2 className="font-display font-extrabold uppercase tracking-tighter text-2xl" style={{ color: game.color }}>
+          {game.title}
+        </h2>
+        <p className="mt-2 text-sm md:text-base text-white/70 max-w-2xl leading-relaxed">{game.blurb}</p>
+        <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">{game.how}</p>
+        <div className="mt-4 flex flex-wrap gap-4">
+          {game.tags.map((tag) => (
+            <span key={tag} className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">
+              #{tag}
+            </span>
+          ))}
+        </div>
+      </div>
+      <a
+        href={game.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.18em] border border-white/25 rounded-full px-4 py-2 hover:text-black hover:bg-white transition-colors"
+      >
+        {t("Source", "源码")} <ArrowUpRight className="w-3.5 h-3.5" />
+      </a>
+    </div>
   );
 }
