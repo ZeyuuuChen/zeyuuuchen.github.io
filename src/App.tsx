@@ -1,7 +1,8 @@
+import { useEffect } from "react";
 import { HashRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "motion/react";
 import { Navigation } from "./components/Navigation";
-import { FloatingControls } from "./components/FloatingControls";
+import { Footer } from "./components/Footer";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { Home } from "./pages/Home";
@@ -12,9 +13,16 @@ import { Games } from "./pages/Games";
 import { Hackathons } from "./pages/Hackathons";
 import { Stats } from "./pages/Stats";
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [pathname]);
+  return null;
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
-
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
@@ -35,18 +43,13 @@ export default function App() {
     <ThemeProvider>
       <LanguageProvider>
         <Router>
-          <div className="h-screen w-screen bg-[var(--color-bg)] text-[var(--color-ink)] overflow-hidden flex flex-col md:flex-row font-body selection:bg-[var(--color-ink)] selection:text-[var(--color-bg)] transition-colors duration-500">
-            {/* Left Navigation (Desktop) / Top Navigation (Mobile) */}
-            <div className="w-full md:w-48 lg:w-64 flex-shrink-0 h-auto md:h-full z-50">
-              <Navigation />
-            </div>
-
-            {/* Main Content Area */}
-            <main className="flex-1 h-full relative overflow-hidden">
+          <ScrollToTop />
+          <div className="min-h-screen bg-[var(--color-bg)] font-body text-[var(--color-ink)] transition-colors duration-500">
+            <Navigation />
+            <main className="pt-16">
               <AnimatedRoutes />
             </main>
-            
-            <FloatingControls />
+            <Footer />
           </div>
         </Router>
       </LanguageProvider>

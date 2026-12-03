@@ -95,10 +95,10 @@ export function Stats() {
 
   if (!isAuthenticated) {
     return (
-      <div className="h-full flex items-center justify-center p-8 bg-[var(--color-bg)]">
+      <div className="min-h-[calc(100svh-4rem)] flex items-center justify-center p-8 bg-[var(--color-bg)]">
         <div className="max-w-sm w-full space-y-8">
           <div className="text-center">
-            <h2 className="text-2xl font-serif mb-2">{t("Admin Access", "管理员访问")}<span className="text-blue-600 dark:text-blue-400">.</span></h2>
+            <h2 className="text-2xl font-serif mb-2">{t("Admin Access", "管理员访问")}</h2>
             <p className="text-sm text-[var(--color-ink)]/40 font-mono">
               {t("Please enter password to view statistics", "请输入密码以查看统计信息")}
             </p>
@@ -131,19 +131,19 @@ export function Stats() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="h-full overflow-y-auto p-8 md:p-12 lg:p-16 bg-[var(--color-bg)] text-[var(--color-ink)]"
+      className="min-h-[calc(100svh-4rem)] page-pad py-12 bg-[var(--color-bg)] text-[var(--color-ink)]"
     >
       <div className="max-w-6xl mx-auto">
         <header className="mb-12 flex justify-between items-end">
           <div>
             <h1 className="text-4xl md:text-5xl font-serif mb-4">
-              {t("Visitor Statistics", "访客统计")}<span className="text-blue-600 dark:text-blue-400 font-sans">.</span>
+              {t("Visitor Statistics", "访客统计")}
             </h1>
             <p className="text-[var(--color-ink)]/60 font-mono">
               {t("Real-time insights and data visualization", "实时洞察与数据可视化")}
             </p>
           </div>
-          <div className="text-right font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold bg-blue-500/10 dark:bg-blue-400/10 px-3 py-1 rounded-full border border-blue-500/20">
+          <div className="text-right font-mono text-xs text-[var(--color-ink)] font-semibold px-3 py-1 rounded-full border border-[var(--color-line)]">
             {logs.length} {t("records", "条记录")}
           </div>
         </header>

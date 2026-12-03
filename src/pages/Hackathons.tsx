@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, MouseEvent } from "react";
-import { animate, motion, useInView, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { PageTransition } from "../components/PageTransition";
-import { HackArt } from "../components/HackArt";
-import type { ArtKind } from "../components/HackArt";
+import { Hero } from "../components/ui";
 import { useLanguage } from "../contexts/LanguageContext";
 
 type CatId = "impact" | "agents" | "humanai" | "creative" | "science";
@@ -19,42 +17,13 @@ interface Project {
   desc: string;
   tags: string[];
   links: { name: string; url: string }[];
-  color: string;
-  art: ArtKind;
 }
 
 const CAT_ORDER: CatId[] = ["impact", "agents", "humanai", "creative", "science"];
 
-const CAT_COLOR: Record<CatId, string> = {
-  impact: "#ff9f1c",
-  agents: "#8b6cff",
-  humanai: "#5b86ff",
-  creative: "#ffd400",
-  science: "#00e5a0",
-};
-
-const TICKER = [
-  "Claude Builders Club @ TUM",
-  "{Tech: Europe} Munich AI Hackathon",
-  "UnternehmerTUM Innovation Sprint x SAP",
-  "Hackatune 2026 Music Tech",
-  "Claude Impact Lab Munich",
-  "European Hackathon League",
-  "START Hack Munich",
-  "HackaTUM 2026",
-  "Game Jam Munich",
-  "Hack Nation 5th Global AI Hackathon",
-  "Hack Nation 6th Global AI Hackathon",
-  "AI for Good Hackathon Africa",
-  "EuroTech Hong Kong Hackathon Munich",
-];
-
 export function Hackathons() {
   const { t } = useLanguage();
   const still = !!useReducedMotion();
-  const scroller = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ container: scroller });
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
   const [cat, setCat] = useState<"all" | CatId>("all");
 
   const catLabel: Record<CatId, string> = {
@@ -82,8 +51,6 @@ export function Hackathons() {
         { name: t("Play", "试玩"), url: "https://zeyuuuchen.github.io/#/games" },
         { name: "GitHub", url: "https://github.com/ZeyuuuChen/HalloWelt" },
       ],
-      color: "#ff5a36",
-      art: "grid",
     },
     {
       name: "CogniSell",
@@ -101,8 +68,6 @@ export function Hackathons() {
         { name: t("Demo", "演示"), url: "https://duck-ai-yy.github.io/CogniSell/" },
         { name: "GitHub", url: "https://github.com/ZeyuuuChen/CogniSell" },
       ],
-      color: "#8b6cff",
-      art: "graph",
     },
     {
       name: "Cloud Readiness Challenge",
@@ -120,8 +85,6 @@ export function Hackathons() {
         { name: t("Demo", "演示"), url: "https://sapbuilding.vercel.app" },
         { name: "GitHub", url: "https://github.com/ZeyuuuChen/sapbuilding" },
       ],
-      color: "#18c5ff",
-      art: "rings",
     },
     {
       name: "Zero Note",
@@ -139,8 +102,6 @@ export function Hackathons() {
         { name: t("Demo", "演示"), url: "https://zero-note-drivable-music.vercel.app" },
         { name: "GitHub", url: "https://github.com/ZeyuuuChen/Zero-Note-Drivable-Music" },
       ],
-      color: "#ffd400",
-      art: "bars",
     },
     {
       name: "SECOND ROOM",
@@ -158,8 +119,6 @@ export function Hackathons() {
         { name: t("Demo", "演示"), url: "https://second-room.vercel.app" },
         { name: "GitHub", url: "https://github.com/ZeyuuuChen/SecondROOM" },
       ],
-      color: "#5b86ff",
-      art: "cards",
     },
   ];
 
@@ -176,8 +135,6 @@ export function Hackathons() {
       ),
       tags: ["JAX", "Sparse LU", "Adjoint"],
       links: [],
-      color: "#00e5a0",
-      art: "waves",
     },
   ];
 
@@ -195,8 +152,6 @@ export function Hackathons() {
       ),
       tags: ["WebRTC", "Speech", "Safety"],
       links: [{ name: t("Demo", "演示"), url: "https://the-third-grandparent.vercel.app" }],
-      color: "#ff7ad9",
-      art: "graph",
     },
     {
       name: "Afriki AI 4 Good",
@@ -211,8 +166,6 @@ export function Hackathons() {
       ),
       tags: ["Next.js", "Python agents", "NGO"],
       links: [{ name: t("Demo", "演示"), url: "https://afriki-ai-4-good.vercel.app" }],
-      color: "#ff9f1c",
-      art: "grid",
     },
     {
       name: "TRUST / TRAP",
@@ -230,8 +183,6 @@ export function Hackathons() {
         { name: t("Demo", "演示"), url: "https://trust-trap.vercel.app" },
         { name: "GitHub", url: "https://github.com/ZeyuuuChen/trust-trap" },
       ],
-      color: "#ff3d6e",
-      art: "cards",
     },
     {
       name: "Tributary",
@@ -245,8 +196,6 @@ export function Hackathons() {
       ),
       tags: ["FastAPI", "Neo4j", "Cited briefs"],
       links: [{ name: "GitHub", url: "https://github.com/ZeyuuuChen/Tributary" }],
-      color: "#3ddc97",
-      art: "waves",
     },
     {
       name: "Agent HUB",
@@ -261,8 +210,6 @@ export function Hackathons() {
       ),
       tags: ["FastAPI", "Lightning", "Agents"],
       links: [{ name: "GitHub", url: "https://github.com/ZeyuuuChen/AgentHUB" }],
-      color: "#f7931a",
-      art: "bars",
     },
     {
       name: "Spectrum · 光谱",
@@ -280,8 +227,6 @@ export function Hackathons() {
         { name: t("Play", "试玩"), url: "https://spectrumgame-kappa.vercel.app" },
         { name: "GitHub", url: "https://github.com/ZeyuuuChen/spectrum-source" },
       ],
-      color: "#b388ff",
-      art: "prism",
     },
   ];
 
@@ -289,310 +234,126 @@ export function Hackathons() {
   const filtered = everything.filter((p) => cat === "all" || p.category === cat);
   const counts: Record<string, number> = { all: everything.length };
   for (const p of everything) counts[p.category] = (counts[p.category] ?? 0) + 1;
+  const events = new Set(everything.map((p) => p.event)).size;
+  const tabs: { id: "all" | CatId; label: string }[] = [
+    { id: "all", label: t("All", "全部") },
+    ...CAT_ORDER.map((id) => ({ id, label: catLabel[id] })),
+  ];
 
   return (
     <PageTransition>
-      <div
-        ref={scroller}
-        className="relative w-full h-full overflow-y-auto bg-[#050505] text-white font-body selection:bg-white selection:text-black"
+      <Hero
+        index="04"
+        label={t("Hackathons", "黑客松")}
+        title={t("Hackathons", "黑客松")}
+        lead={t(
+          "Forty-eight hours, a team, one idea. Builds from Munich and beyond, 2026.",
+          "四十八小时，一支团队，一个想法。2026 年来自慕尼黑及各地的作品。"
+        )}
       >
-        <motion.div
-          style={{ scaleX: progress }}
-          className="sticky top-0 left-0 z-40 h-[3px] w-full origin-left bg-gradient-to-r from-[#ff5a36] via-[#ffd400] to-[#18c5ff]"
-        />
+        <dl className="flex gap-10 md:gap-16">
+          {[
+            { v: everything.length, k: t("Projects", "项目") },
+            { v: wins.length, k: t("Wins", "获奖") },
+            { v: events, k: t("Events", "赛事") },
+          ].map((s) => (
+            <div key={s.k}>
+              <dt className="t-label">{s.k}</dt>
+              <dd className="t-h1 mt-1">{String(s.v).padStart(2, "0")}</dd>
+            </div>
+          ))}
+        </dl>
+      </Hero>
 
-        <Hero still={still} />
-        <Ticker still={still} />
+      <section id="content" className="border-t border-[var(--color-line)]">
+        {/* Filter */}
+        <div className="page-pad sticky top-16 z-30 border-b border-[var(--color-line)] bg-[var(--color-bg)]/85 backdrop-blur-xl">
+          <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto py-3">
+            {tabs.map((tab) => {
+              const active = cat === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setCat(tab.id)}
+                  className={`t-label relative shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 py-2 transition-colors ${
+                    active ? "text-[var(--color-bg)]" : "hover:text-[var(--color-ink)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span layoutId="hack-tab" className="absolute inset-0 rounded-full bg-[var(--color-ink)]" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
+                  )}
+                  <span className="relative">
+                    {tab.label} <span className="opacity-60">{counts[tab.id] ?? 0}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-        <FilterBar cat={cat} onChange={setCat} labels={catLabel} counts={counts} allLabel={t("All", "全部")} />
-
-        <motion.div key={cat} initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-          {cat === "all" ? (
-            <>
-              <Section label={t("Wins", "获奖")} count={wins.length} />
-              {wins.map((p, i) => (
-                <Poster key={p.name} p={p} index={i + 1} still={still} catLabel={catLabel[p.category]} />
-              ))}
-
-              <Section label={t("Top 4", "前四")} count={placed.length} />
-              {placed.map((p, i) => (
-                <Poster key={p.name} p={p} index={wins.length + i + 1} still={still} catLabel={catLabel[p.category]} />
-              ))}
-
-              <Section label={t("More builds", "更多作品")} count={more.length} />
-              {more.map((p, i) => (
-                <Poster key={p.name} p={p} index={wins.length + placed.length + i + 1} still={still} catLabel={catLabel[p.category]} />
-              ))}
-            </>
-          ) : (
-            <>
-              <Section label={catLabel[cat]} count={filtered.length} />
-              {filtered.map((p, i) => (
-                <Poster key={p.name} p={p} index={i + 1} still={still} catLabel={catLabel[p.category]} />
-              ))}
-            </>
-          )}
-        </motion.div>
-
-        <footer className="px-6 md:px-14 py-24 text-center font-mono text-xs uppercase tracking-[0.3em] text-white/40">
-          {t("Next hackathon: soon", "下一场黑客松：很快")}
-        </footer>
-      </div>
+        <AnimatePresence mode="wait">
+          <motion.ul key={cat} initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+            {filtered.map((p, i) => (
+              <ProjectRow key={p.name} p={p} index={String(i + 1).padStart(2, "0")} catLabel={catLabel[p.category]} />
+            ))}
+          </motion.ul>
+        </AnimatePresence>
+      </section>
     </PageTransition>
   );
 }
 
-function Hero({ still }: { still: boolean }) {
-  const { t } = useLanguage();
-  const lines = [t("48 HOURS.", "48 小时。"), t("SHIP IT.", "交付它。")];
-
+function ProjectRow({ p, index, catLabel }: { p: Project; index: string; catLabel: string }) {
   return (
-    <header className="relative px-6 md:px-14 pt-16 md:pt-24 pb-14 overflow-hidden">
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/50 mb-6">
-        {t("Hackathons / 2026 / Munich and beyond", "黑客松 / 2026 / 慕尼黑及更远")}
-      </p>
-      <h1 className="font-display font-extrabold uppercase tracking-tighter leading-[0.88] text-[clamp(3.2rem,11vw,9rem)]">
-        {lines.map((line, i) => (
-          <span key={line} className="block overflow-hidden">
-            <motion.span
-              className={`block ${i === 1 ? "text-transparent [-webkit-text-stroke:2px_#fff]" : ""}`}
-              initial={still ? false : { y: "105%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.9, delay: 0.15 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {line}
-            </motion.span>
-          </span>
-        ))}
-      </h1>
-      <div className="mt-12 flex flex-wrap gap-x-14 gap-y-8">
-        <Stat to={14} label={t("hackathons", "场黑客松")} color="#ffd400" />
-        <Stat to={5} label={t("wins", "次获奖")} color="#ff5a36" />
-        <Stat to={2} label={t("more top-4 finishes", "次前四名")} color="#18c5ff" />
-      </div>
-    </header>
-  );
-}
-
-function Stat({ to, label, color }: { to: number; label: string; color: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true });
-  const [value, setValue] = useState(0);
-  const reduce = !!useReducedMotion();
-
-  useEffect(() => {
-    if (!inView) return;
-    if (reduce) {
-      setValue(to);
-      return;
-    }
-    const controls = animate(0, to, { duration: 1.6, ease: "easeOut", onUpdate: (v) => setValue(Math.round(v)) });
-    return () => controls.stop();
-  }, [inView, reduce, to]);
-
-  return (
-    <div ref={ref}>
-      <div className="font-display font-extrabold text-6xl md:text-7xl tabular-nums leading-none" style={{ color }}>
-        {value}
-      </div>
-      <div className="font-mono text-[11px] uppercase tracking-[0.25em] text-white/50 mt-2">{label}</div>
-    </div>
-  );
-}
-
-function Ticker({ still }: { still: boolean }) {
-  const items = [...TICKER, ...TICKER];
-  return (
-    <div className="border-y border-white/15 py-4 overflow-hidden whitespace-nowrap select-none" aria-hidden="true">
-      <div className={`inline-flex gap-10 ${still ? "" : "hack-marquee"}`}>
-        {items.map((item, i) => (
-          <span key={`${item}-${i}`} className="font-mono text-xs uppercase tracking-[0.25em] text-white/60 flex items-center gap-10">
-            {item}
-            <span className="text-[#ffd400]">/</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function FilterBar({ cat, onChange, labels, counts, allLabel }: { cat: "all" | CatId; onChange: (c: "all" | CatId) => void; labels: Record<CatId, string>; counts: Record<string, number>; allLabel: string }) {
-  const items: { id: "all" | CatId; label: string; color: string }[] = [
-    { id: "all", label: allLabel, color: "#ffffff" },
-    ...CAT_ORDER.map((id) => ({ id, label: labels[id], color: CAT_COLOR[id] })),
-  ];
-
-  return (
-    <div className="sticky top-[3px] z-30 border-b border-white/10 bg-[#050505]/85 backdrop-blur px-6 md:px-14 py-3">
-      <div className="flex gap-2 overflow-x-auto no-scrollbar" role="tablist">
-        {items.map((it) => {
-          const active = it.id === cat;
-          return (
-            <button
-              key={it.id}
-              role="tab"
-              aria-selected={active}
-              onClick={() => onChange(it.id)}
-              className="relative shrink-0 rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors"
-              style={{ color: active ? "#000" : "rgba(255,255,255,0.7)" }}
-            >
-              {active && (
-                <motion.span
-                  layoutId="hack-filter-pill"
-                  className="absolute inset-0 rounded-full -z-0"
-                  style={{ background: it.color }}
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                />
-              )}
-              <span className="relative z-10 flex items-center gap-2">
-                {!active && it.id !== "all" && <span className="w-1.5 h-1.5 rounded-full" style={{ background: it.color }} />}
-                {it.label}
-                <span className={active ? "opacity-60" : "opacity-40"}>{counts[it.id] ?? 0}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function Section({ label, count }: { label: string; count: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: -30 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, margin: "-10% 0px" }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="px-6 md:px-14 pt-20 pb-6 flex items-baseline gap-4"
+    <motion.li
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-8% 0px" }}
+      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      className="group page-pad grid min-h-[70svh] items-center gap-8 border-b border-[var(--color-line)] py-14 md:grid-cols-12 md:gap-14 md:py-16"
     >
-      <h2 className="font-display font-extrabold uppercase tracking-tight text-3xl md:text-4xl">{label}</h2>
-      <span className="font-mono text-xs text-white/40">{String(count).padStart(2, "0")}</span>
-      <span className="flex-1 h-px bg-white/15" />
-    </motion.div>
-  );
-}
-
-function Poster({ p, index, still, catLabel }: { p: Project; index: number; still: boolean; catLabel: string }) {
-  const onMove = (e: MouseEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-
-  const vars = { "--accent": p.color } as CSSProperties;
-
-  return (
-    <article
-      onMouseMove={onMove}
-      style={vars}
-      className="group relative border-t border-white/15 px-6 md:px-14 py-10 md:py-14 overflow-hidden transition-colors duration-500"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-        style={{ background: "radial-gradient(520px circle at var(--mx,50%) var(--my,50%), color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%)" }}
-      />
-      <div className="relative grid gap-8 md:grid-cols-[minmax(0,1fr)_340px] items-center">
-        <div className="md:order-1">
-          <div className="flex items-center gap-4 mb-4 font-mono text-[11px] uppercase tracking-[0.25em] text-white/50">
-            <span style={{ color: p.color }}>{String(index).padStart(2, "0")}</span>
-            <span>{p.date}</span>
-            <span className="hidden sm:inline">/ {p.event}</span>
-          </div>
-          <div className="mb-3 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/60">
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: CAT_COLOR[p.category] }} />
-            {catLabel}
-          </div>
-          <h3 className="overflow-hidden pb-1">
-            <motion.span
-              className="block font-display font-extrabold uppercase tracking-tighter leading-[0.92] text-[clamp(2.2rem,6vw,5rem)] transition-transform duration-500 group-hover:translate-x-3"
-              initial={still ? false : { y: "105%" }}
-              whileInView={{ y: 0 }}
-              viewport={{ once: true, margin: "-8% 0px" }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {p.name}
-            </motion.span>
-          </h3>
-          <p className="sm:hidden mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">{p.event}</p>
-          {p.award && (
-            <motion.span
-              initial={still ? false : { opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.3, type: "spring", stiffness: 260, damping: 18 }}
-              className="inline-block mt-5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] rounded-full px-4 py-1.5 text-black"
-              style={{ background: p.color }}
-            >
-              {p.award}
-            </motion.span>
-          )}
-          <motion.p
-            initial={still ? false : { opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.15, duration: 0.7 }}
-            className="mt-5 max-w-2xl text-sm md:text-base leading-relaxed text-white/70"
-          >
-            {p.desc}
-          </motion.p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            {p.tags.map((tag) => (
-              <span key={tag} className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">
-                #{tag}
-              </span>
+      <div className="md:col-span-7">
+        <div className="t-label flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="t-label-ink">{index}</span>
+          <span>{p.date}</span>
+          <span className="inline-block h-px w-6 bg-[var(--color-line)]" />
+          <span>{catLabel}</span>
+        </div>
+        <h2 className="t-h1 mt-6">{p.name}</h2>
+        {p.award && (
+          <p className="t-label t-label-ink mt-5 inline-block border border-[var(--color-ink)] px-3 py-1">{p.award}</p>
+        )}
+        <p className="t-label mt-5">{p.event}</p>
+        <p className="t-body mt-5 max-w-xl">{p.desc}</p>
+        <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1">
+          {p.tags.map((tag) => (
+            <span key={tag} className="t-label">#{tag}</span>
+          ))}
+        </div>
+        {p.links.length > 0 && (
+          <div className="mt-8 flex flex-wrap gap-6">
+            {p.links.map((l) => (
+              <a key={l.name} href={l.url} target={l.url.startsWith("http") && !l.url.includes("zeyuuuchen.github.io") ? "_blank" : undefined} rel="noopener noreferrer" className="t-label t-label-ink link-line inline-flex items-center gap-1 whitespace-nowrap">
+                {l.name} <ArrowUpRight className="h-3 w-3" />
+              </a>
             ))}
           </div>
-          {p.links.length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-3">
-              {p.links.map((l) => (
-                <a
-                  key={l.name}
-                  href={l.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.18em] border border-white/25 rounded-full px-4 py-2 transition-all duration-300 hover:text-black hover:border-transparent hover:bg-[var(--accent)]"
-                >
-                  {l.name}
-                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-12" />
-                </a>
-              ))}
+        )}
+      </div>
+
+      <div className="md:col-span-5">
+        <div className="relative aspect-[4/3] overflow-hidden bg-[var(--color-soft)]">
+          {p.thumb ? (
+            <img src={p.thumb} alt={p.name} loading="lazy" className="mono-img h-full w-full object-cover group-hover:scale-[1.04]" />
+          ) : (
+            <div className="flex h-full w-full items-end p-6">
+              <span className="t-display select-none text-transparent [-webkit-text-stroke:1px_var(--color-ink-light)]" style={{ fontSize: "clamp(4rem, 9vw, 8rem)" }}>
+                {p.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+              </span>
             </div>
           )}
         </div>
-        <motion.div
-          initial={still ? false : { opacity: 0, y: 30, scale: 0.94 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="md:order-2 w-full"
-        >
-          {p.thumb ? <Thumb src={p.thumb} alt={p.name} color={p.color} /> : (
-            <div className="mx-auto w-[220px] h-[220px] opacity-80 group-hover:opacity-100 transition-opacity duration-500">
-              <HackArt kind={p.art} color={p.color} still={still} />
-            </div>
-          )}
-        </motion.div>
       </div>
-    </article>
-  );
-}
-
-function Thumb({ src, alt, color }: { src: string; alt: string; color: string }) {
-  return (
-    <div
-      className="overflow-hidden rounded-xl border bg-[#111] transition-all duration-500 group-hover:-rotate-1 group-hover:scale-[1.03]"
-      style={{ borderColor: `${color}66`, boxShadow: `0 20px 60px -20px ${color}88` }}
-    >
-      <div className="flex items-center gap-1.5 px-3 h-6 bg-white/[0.06]">
-        <span className="w-2 h-2 rounded-full bg-white/25" />
-        <span className="w-2 h-2 rounded-full bg-white/25" />
-        <span className="w-2 h-2 rounded-full bg-white/25" />
-      </div>
-      <div className="aspect-[16/10] overflow-hidden">
-        <img src={src} alt={alt} loading="lazy" className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.06]" />
-      </div>
-    </div>
+    </motion.li>
   );
 }

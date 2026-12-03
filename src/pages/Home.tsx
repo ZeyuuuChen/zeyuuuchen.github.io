@@ -1,89 +1,110 @@
 import { motion } from "motion/react";
-import { PageTransition } from "../components/PageTransition";
 import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import { PageTransition } from "../components/PageTransition";
+import { Reveal } from "../components/ui";
 import { useLanguage } from "../contexts/LanguageContext";
 
 export function Home() {
   const { t } = useLanguage();
 
+  const index = [
+    { to: "/education", n: "01", name: t("Education", "教育"), note: t("TUM · Tsinghua · Zhejiang", "TUM · 清华 · 浙大") },
+    { to: "/research", n: "02", name: t("Research", "科研"), note: t("3D vision · generative models", "三维视觉 · 生成模型") },
+    { to: "/portfolio", n: "03", name: t("Portfolio", "作品集"), note: t("Photography & film", "摄影与影像") },
+    { to: "/hackathons", n: "04", name: t("Hackathons", "黑客松"), note: t("Wins and builds, 2026", "2026 年的获奖与作品") },
+    { to: "/games", n: "05", name: t("Games", "游戏"), note: t("Two playable projects", "两款可玩的项目") },
+  ];
+
   return (
     <PageTransition>
-      <div className="w-full h-full overflow-y-auto bg-[var(--color-bg)] transition-colors duration-500">
-        <div className="relative flex flex-col min-h-full justify-center">
-          <div className="relative z-10 p-8 md:p-16 lg:p-24 flex flex-col md:flex-row items-center justify-between max-w-6xl mx-auto w-full gap-16">
-            
-            {/* Intro Content (Left) */}
-            <div className="w-full md:w-1/2 flex flex-col justify-center text-left">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4, duration: 1 }}
-                className="mb-8"
-              >
-                <h1 className="font-display font-extrabold text-5xl md:text-6xl lg:text-7xl tracking-tighter text-[var(--color-ink)] leading-none select-none uppercase">
-                  ZEYU CHEN<span className="text-blue-600 dark:text-blue-400">.</span>
-                </h1>
-                <p className="font-mono text-xs uppercase tracking-widest text-zinc-400 mt-2 flex items-center gap-2">
-                  {t("RESEARCH & PHOTOGRAPHY ARCHIVE", "个人研究与摄影档案库")}
-                </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.8, duration: 1.2 }}
-                className="font-body text-sm md:text-base leading-loose text-[var(--color-ink)]/80 mb-12 animate-fade-in"
-              >
-                <p className="mb-6 font-semibold text-[var(--color-ink)] text-lg tracking-wide uppercase font-display">
-                   {t("AI Researcher, Hackathon Builder & Photographer", "AI 研究员 · 黑客松开发者 · 摄影师")}
-                </p>
-                <blockquote className="mb-6 border-l border-[var(--color-ink)]/20 pl-4 py-1 text-[var(--color-ink)]/70 font-display font-light text-base md:text-lg leading-relaxed italic">
-                  "Ich bin ein Verehrer der Wandern, des Wechsels, der Phantasie. Ich halte nichts davon, meine Liebe an irgend einen Fleck der Erde festzunageln." <br/>
-                  <span className="text-sm font-mono mt-2 block not-italic text-zinc-400">— Hermann Hesse</span>
-                </blockquote>
-                <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ink)]/60">
-                  {t("Open to research collaboration, artistic projects, and inquiries. Feel free to connect.", "欢迎研究合作、摄影项目与咨询，欢迎随时联系。")}
-                </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.2, duration: 1 }}
-                className="flex flex-wrap gap-8"
-              >
-                <Link to="/research" className="font-mono font-bold uppercase tracking-widest text-xs border-b border-[var(--color-ink)] pb-1.5 text-[var(--color-ink)] hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600 dark:hover:border-blue-400 transition-all duration-300 inline-block origin-left hover:translate-x-1">
-                  {t("Explore Research", "探索研究")}
-                </Link>
-                <Link to="/hackathons" className="font-mono font-bold uppercase tracking-widest text-xs border-b border-[var(--color-ink)] pb-1.5 text-[var(--color-ink)] hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600 dark:hover:border-blue-400 transition-all duration-300 inline-block origin-left hover:translate-x-1">
-                  {t("Hackathon Projects", "黑客松项目")}
-                </Link>
-                <Link to="/portfolio" className="font-mono font-bold uppercase tracking-widest text-xs border-b border-[var(--color-ink)] pb-1.5 text-[var(--color-ink)] hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600 dark:hover:border-blue-400 transition-all duration-300 inline-block origin-left hover:translate-x-1">
-                  {t("View Portfolio", "查看作品集")}
-                </Link>
-              </motion.div>
-            </div>
-
-            {/* Contemporary Geometric Photographic Image (Right) - Highly minimal & clean */}
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.6, duration: 1 }}
-              className="w-full md:w-1/2 flex justify-center items-center"
-            >
-              <div className="w-full max-w-[380px] aspect-[3/4] overflow-hidden relative">
-                <img 
-                  src="/Photo.jpg" 
-                  alt="Zeyu Chen" 
-                  className="w-full h-full object-cover grayscale contrast-[1.03] transition-transform duration-700 ease-out hover:scale-[1.03]"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-            </motion.div>
-
-          </div>
+      {/* Screen 1 — identity */}
+      <section className="page-pad relative grid min-h-[calc(100svh-4rem)] grid-rows-[auto_1fr_auto] pb-10 pt-10 md:pb-14">
+        <div className="t-label flex items-center justify-between">
+          <span>{t("Munich · Beijing · Hangzhou", "慕尼黑 · 北京 · 杭州")}</span>
+          <span>{t("PhD @ TUM", "TUM 博士生")}</span>
         </div>
-      </div>
+
+        <div className="grid items-center gap-10 py-10 md:grid-cols-12">
+          <div className="md:col-span-8">
+            <motion.h1
+              initial={{ opacity: 0, y: 48 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+              className="t-display"
+            >
+              Zeyu
+              <br />
+              Chen
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="t-lead mt-8 max-w-xl text-[var(--color-ink-light)] md:mt-10"
+            >
+              {t(
+                "AI researcher, hackathon builder and photographer.",
+                "AI 研究员，黑客松开发者，摄影师。"
+              )}
+            </motion.p>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1.2, delay: 0.4 }}
+            className="hidden md:col-span-4 md:block"
+          >
+            <div className="aspect-[3/4] w-full max-w-[340px] justify-self-end overflow-hidden md:ml-auto">
+              <img src="/Photo.jpg" alt="Zeyu Chen" className="mono-img h-full w-full object-cover" referrerPolicy="no-referrer" />
+            </div>
+          </motion.div>
+        </div>
+
+        <div className="flex flex-wrap items-end justify-between gap-6 border-t border-[var(--color-line)] pt-5">
+          <blockquote className="max-w-xl">
+            <p className="font-display text-[15px] font-light italic leading-relaxed text-[var(--color-ink-light)]">
+              “Ich bin ein Verehrer des Wanderns, des Wechsels, der Phantasie.”
+            </p>
+            <footer className="t-label mt-2">Hermann Hesse</footer>
+          </blockquote>
+          <span className="t-label">{t("Index ↓", "目录 ↓")}</span>
+        </div>
+      </section>
+
+      {/* Screen 2 — index */}
+      <section className="page-pad flex min-h-[100svh] flex-col justify-center border-t border-[var(--color-line)] py-20">
+        <Reveal>
+          <p className="t-label mb-10">{t("Index", "目录")}</p>
+        </Reveal>
+        <ul>
+          {index.map((item, i) => (
+            <Reveal key={item.to} delay={i * 0.05}>
+              <li className="border-t border-[var(--color-line)] last:border-b">
+                <Link to={item.to} className="group flex items-baseline justify-between gap-6 py-6 md:py-8">
+                  <span className="flex items-baseline gap-6 md:gap-10">
+                    <span className="t-label w-6">{item.n}</span>
+                    <span className="t-h1 transition-transform duration-500 ease-out group-hover:translate-x-3">{item.name}</span>
+                  </span>
+                  <span className="flex items-center gap-4">
+                    <span className="t-label hidden md:block">{item.note}</span>
+                    <ArrowUpRight className="h-5 w-5 text-[var(--color-ink-light)] transition-all duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[var(--color-ink)]" />
+                  </span>
+                </Link>
+              </li>
+            </Reveal>
+          ))}
+        </ul>
+        <Reveal className="mt-14">
+          <p className="t-body max-w-xl">
+            {t(
+              "Open to research collaboration, creative projects and inquiries. Reach out any time.",
+              "欢迎研究合作、创意项目与咨询，随时联系。"
+            )}
+          </p>
+        </Reveal>
+      </section>
     </PageTransition>
   );
 }

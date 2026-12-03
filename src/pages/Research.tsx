@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { motion } from "motion/react";
-import { GraduationCap } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { PageTransition } from "../components/PageTransition";
+import { Hero, Pill, Reveal, TextLink } from "../components/ui";
 import { useLanguage } from "../contexts/LanguageContext";
 
 const researchImages = import.meta.glob("/public/figs/research/*.{png,jpg,jpeg,webp,gif}", { eager: true });
@@ -135,57 +135,47 @@ export function Research() {
 
   return (
     <PageTransition>
-      <div className="w-full h-full overflow-y-auto">
-        <div className="flex flex-col min-h-full p-8 md:p-16 lg:p-24 max-w-6xl mx-auto">
-          <header className="mb-16 text-center md:text-left">
-            <h1 className="font-serif text-3xl md:text-5xl text-[var(--color-ink)] uppercase tracking-tight mb-6">
-              {t("Research", "科学研究")}
-              <span className="text-blue-600 dark:text-blue-400">.</span>
-            </h1>
-            <p className="font-body text-sm md:text-base max-w-2xl opacity-80 leading-relaxed mx-auto md:mx-0">
-              {t(
-                "3D vision, generative models and human-centered AI. Selected papers with the figure that tells the story.",
-                "三维视觉、生成模型与以人为中心的 AI。每篇论文配一张最能说明问题的图。"
-              )}
-            </p>
-            <div className="flex justify-center md:justify-start gap-4 mt-6">
-              <a
-                href="https://scholar.google.com/citations?user=6TxMnK4AAAAJ&hl"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider border border-[var(--color-ink)]/15 hover:border-[var(--color-ink)] py-1.5 px-4 rounded-full transition-all duration-300 hover:bg-[var(--color-ink)]/5 text-[var(--color-ink)]"
-              >
-                <GraduationCap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                <span>Google Scholar</span>
-              </a>
-            </div>
-          </header>
+      <Hero
+        index="02"
+        label={t("Research", "科研")}
+        title={t("Research", "科学研究")}
+        lead={t(
+          "3D vision, generative models and human-centered AI. Selected papers, each with the figure that tells the story.",
+          "三维视觉、生成模型与以人为中心的 AI。每篇论文配一张最能说明问题的图。"
+        )}
+        aside={
+          <a
+            href="https://scholar.google.com/citations?user=6TxMnK4AAAAJ&hl"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="t-label t-label-ink link-line inline-flex items-center gap-1 whitespace-nowrap"
+          >
+            Google Scholar <ArrowUpRight className="h-3 w-3" />
+          </a>
+        }
+      >
+        <span className="t-label">
+          {papers.length} {t("selected papers", "篇代表作")}
+        </span>
+      </Hero>
 
-          <div className="flex flex-col gap-20">
-            {papers.map((paper, idx) => (
-              <PaperRow key={paper.title} paper={paper} flip={idx % 2 === 1} />
-            ))}
-          </div>
-        </div>
-      </div>
+      <section id="content" className="page-pad">
+        {papers.map((paper, idx) => (
+          <PaperRow key={paper.title} paper={paper} index={String(idx + 1).padStart(2, "0")} flip={idx % 2 === 1} />
+        ))}
+      </section>
     </PageTransition>
   );
 }
 
-function PaperRow({ paper, flip }: { paper: Paper; flip: boolean }) {
+function PaperRow({ paper, index, flip }: { paper: Paper; index: string; flip: boolean }) {
   const [broken, setBroken] = useState(false);
   const showFigure = paper.figure && !broken;
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-8% 0px" }}
-      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-      className={`grid gap-8 md:gap-12 items-center md:grid-cols-12`}
-    >
-      <div className={`md:col-span-6 ${flip ? "md:order-2" : ""}`}>
-        <div className="overflow-hidden rounded-3xl bg-[var(--color-ink)]/5 flex items-center justify-center aspect-[4/3]">
+    <article className="grid min-h-[80svh] items-center gap-8 border-t border-[var(--color-line)] py-16 md:grid-cols-12 md:gap-14 md:py-20">
+      <Reveal className={`md:col-span-7 ${flip ? "md:order-2" : ""}`}>
+        <div className="flex aspect-[16/10] items-center justify-center overflow-hidden border border-[var(--color-line)] bg-white">
           {showFigure ? (
             <img
               src={paper.figure}
@@ -193,49 +183,40 @@ function PaperRow({ paper, flip }: { paper: Paper; flip: boolean }) {
               loading="lazy"
               referrerPolicy="no-referrer"
               onError={() => setBroken(true)}
-              className="w-full h-full object-contain bg-white transition-transform duration-700 ease-out hover:scale-[1.03]"
+              className="h-full w-full object-contain transition-transform duration-[1200ms] ease-out hover:scale-[1.03]"
             />
           ) : (
-            <div className="w-full h-full p-8 flex flex-col justify-between bg-[var(--color-ink)] text-[var(--color-bg)]">
-              <span className="font-mono text-xs uppercase tracking-[0.3em] opacity-60">{paper.year}</span>
-              <div>
-                <div className="font-display font-extrabold uppercase tracking-tighter leading-none text-4xl md:text-5xl">{paper.name}</div>
-                <div className="font-mono text-xs uppercase tracking-[0.3em] opacity-60 mt-3">{paper.venue}</div>
-              </div>
+            <div className="flex h-full w-full flex-col justify-between bg-[var(--color-ink)] p-8 text-[var(--color-bg)]">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] opacity-60">{paper.venue} {paper.year}</span>
+              <span className="t-display" style={{ fontSize: "clamp(2.5rem, 7vw, 6rem)" }}>{paper.name}</span>
             </div>
           )}
         </div>
-      </div>
-      <div className={`md:col-span-6 ${flip ? "md:order-1" : ""}`}>
-        <div className="flex items-center gap-3 mb-4 font-mono text-[11px] uppercase tracking-widest">
-          <span className="text-blue-600 dark:text-blue-400 font-bold">{paper.venue} {paper.year}</span>
-          <span className="border border-[var(--color-ink)]/25 rounded-full px-3 py-0.5 opacity-70">{paper.status}</span>
+      </Reveal>
+
+      <Reveal delay={0.1} className={`md:col-span-5 ${flip ? "md:order-1" : ""}`}>
+        <div className="t-label flex items-center gap-3">
+          <span className="t-label-ink">{index}</span>
+          <span>{paper.venue} {paper.year}</span>
+          <span className="inline-block h-px w-6 bg-[var(--color-line)]" />
+          <span>{paper.status}</span>
         </div>
-        <h3 className="font-serif text-lg md:text-2xl text-[var(--color-ink)] leading-snug mb-4">{paper.title}</h3>
-        <p className="font-body text-sm md:text-base opacity-80 leading-relaxed mb-5">{paper.summary}</p>
-        <div className="flex flex-wrap gap-2 mb-5">
+        <h2 className="t-h2 mt-6">{paper.name}</h2>
+        <h3 className="t-h3 mt-3 font-medium text-[var(--color-ink-light)]">{paper.title}</h3>
+        <p className="t-body mt-5">{paper.summary}</p>
+        <div className="mt-6 flex flex-wrap gap-2">
           {paper.tags.map((tag) => (
-            <span key={tag} className="font-mono text-[10px] uppercase tracking-widest border border-[var(--color-ink)]/20 rounded-full px-3 py-1 opacity-70">
-              {tag}
-            </span>
+            <Pill key={tag}>{tag}</Pill>
           ))}
         </div>
         {paper.links.length > 0 && (
-          <div className="flex flex-wrap gap-5">
+          <div className="mt-8 flex flex-wrap gap-6">
             {paper.links.map((l) => (
-              <a
-                key={l.name}
-                href={l.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono text-xs font-medium underline underline-offset-4 opacity-80 hover:opacity-100"
-              >
-                {l.name}
-              </a>
+              <TextLink key={l.name} href={l.url}>{l.name} ↗</TextLink>
             ))}
           </div>
         )}
-      </div>
-    </motion.article>
+      </Reveal>
+    </article>
   );
 }
