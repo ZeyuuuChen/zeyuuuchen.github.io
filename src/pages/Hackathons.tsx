@@ -85,7 +85,7 @@ export function Hackathons() {
       name: "SECOND ROOM",
       event: "Claude Impact Lab Hackathon, Munich",
       date: "Aug 2026",
-      award: "",
+      award: t("Winner", "冠军"),
       desc: t(
         "The meeting doesn't end when the meeting ends: a post-meeting review space of AI claims, original evidence, human judgment and consensus.",
         "会议结束后的复盘空间：AI 提炼的结论、原始证据、人的判断与共识。"
