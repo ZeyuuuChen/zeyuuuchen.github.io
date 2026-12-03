@@ -55,7 +55,7 @@ export function Games() {
         "A puzzle game about light. Turn the room until scattered strokes become a shape, look through coloured lenses, and finish with a beam of light through a prism.",
         "关于光的解谜游戏：旋转房间让散落的笔画拼成图形，透过彩色透镜观察，最后让光束穿过棱镜。"
       ),
-      how: t("Mouse or touch · headphones recommended", "鼠标或触屏 · 建议戴耳机"),
+      how: t("Drag to turn the room · scroll to zoom · tap a lens to look through it", "拖动旋转房间 · 滚轮缩放 · 点击透镜观察"),
       src: "/Spectrum/index.html",
       color: "#05d9e8",
       art: "prism",

@@ -7,8 +7,12 @@ import { HackArt } from "../components/HackArt";
 import type { ArtKind } from "../components/HackArt";
 import { useLanguage } from "../contexts/LanguageContext";
 
+type CatId = "impact" | "agents" | "humanai" | "creative" | "science";
+
 interface Project {
   name: string;
+  category: CatId;
+  thumb?: string;
   event: string;
   date: string;
   award: string;
@@ -18,6 +22,16 @@ interface Project {
   color: string;
   art: ArtKind;
 }
+
+const CAT_ORDER: CatId[] = ["impact", "agents", "humanai", "creative", "science"];
+
+const CAT_COLOR: Record<CatId, string> = {
+  impact: "#ff9f1c",
+  agents: "#8b6cff",
+  humanai: "#5b86ff",
+  creative: "#ffd400",
+  science: "#00e5a0",
+};
 
 const TICKER = [
   "Claude Builders Club @ TUM",
@@ -41,10 +55,21 @@ export function Hackathons() {
   const scroller = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ container: scroller });
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+  const [cat, setCat] = useState<"all" | CatId>("all");
+
+  const catLabel: Record<CatId, string> = {
+    impact: t("Education & impact", "教育与公益"),
+    agents: t("AI agents & enterprise", "AI Agent 与企业应用"),
+    humanai: t("Human-AI interaction", "人机交互与信任"),
+    creative: t("Games & creative tech", "游戏与创意科技"),
+    science: t("Science & performance", "科学与性能优化"),
+  };
 
   const wins: Project[] = [
     {
       name: "HalloWelt",
+      category: "impact",
+      thumb: "/thumbs/hallowelt.jpg",
       event: "Claude Builders Club Hackathon @ TUM",
       date: "Jun 2026",
       award: t("1st place · solo", "第一名 · 个人参赛"),
@@ -62,6 +87,8 @@ export function Hackathons() {
     },
     {
       name: "CogniSell",
+      category: "agents",
+      thumb: "/thumbs/cognisell.jpg",
       event: "{Tech: Europe} Munich AI Hackathon",
       date: "Jun 2026",
       award: t("Atira track winner", "Atira 赛道冠军"),
@@ -79,6 +106,8 @@ export function Hackathons() {
     },
     {
       name: "Cloud Readiness Challenge",
+      category: "agents",
+      thumb: "/thumbs/cloud.jpg",
       event: "UnternehmerTUM Innovation Sprint · SAP Cloud Challenge",
       date: "Jun 2026",
       award: t("Winner · team of 5", "冠军 · 五人团队"),
@@ -96,6 +125,8 @@ export function Hackathons() {
     },
     {
       name: "Zero Note",
+      category: "creative",
+      thumb: "/thumbs/zeronote.jpg",
       event: "Hackatune 2026 · Music Tech",
       date: "Jun 2026",
       award: t("Side challenge winner", "赛道挑战奖"),
@@ -113,6 +144,8 @@ export function Hackathons() {
     },
     {
       name: "SECOND ROOM",
+      category: "humanai",
+      thumb: "/thumbs/secondroom.jpg",
       event: "Claude Impact Lab Hackathon · Munich",
       date: "Aug 2026",
       award: t("Winner", "冠军"),
@@ -133,6 +166,7 @@ export function Hackathons() {
   const placed: Project[] = [
     {
       name: "Faster Physics",
+      category: "science",
       event: "START Hack Munich 2026 · Feyer Challenge",
       date: "Nov 2026",
       award: t("4th place · speed ranking", "第四名 · 速度榜"),
@@ -150,6 +184,8 @@ export function Hackathons() {
   const more: Project[] = [
     {
       name: "The Third Grandparent",
+      category: "impact",
+      thumb: "/thumbs/thirdgrandparent.jpg",
       event: "HackaTUM 2026 · IMC Charity Challenge",
       date: "Nov 2026",
       award: "",
@@ -164,6 +200,8 @@ export function Hackathons() {
     },
     {
       name: "Afriki AI 4 Good",
+      category: "impact",
+      thumb: "/thumbs/afriki.jpg",
       event: "AI for Good Hackathon · Africa Edition",
       date: "Jun 2026",
       award: "",
@@ -178,6 +216,8 @@ export function Hackathons() {
     },
     {
       name: "TRUST / TRAP",
+      category: "humanai",
+      thumb: "/thumbs/trusttrap.jpg",
       event: "Claude Impact Lab Hackathon · Munich",
       date: "Aug 2026",
       award: "",
@@ -195,6 +235,7 @@ export function Hackathons() {
     },
     {
       name: "Tributary",
+      category: "agents",
       event: "HKTE Euro Hackathon · Munich",
       date: "Jun 2026",
       award: "",
@@ -209,6 +250,8 @@ export function Hackathons() {
     },
     {
       name: "Agent HUB",
+      category: "agents",
+      thumb: "/thumbs/agenthub.jpg",
       event: "Hack Nation 5th Global AI Hackathon",
       date: "Apr 2026",
       award: "",
@@ -223,6 +266,8 @@ export function Hackathons() {
     },
     {
       name: "Spectrum · 光谱",
+      category: "creative",
+      thumb: "/thumbs/spectrum.jpg",
       event: "Game Jam Munich",
       date: "Nov 2026",
       award: "",
@@ -240,6 +285,11 @@ export function Hackathons() {
     },
   ];
 
+  const everything = [...wins, ...placed, ...more];
+  const filtered = everything.filter((p) => cat === "all" || p.category === cat);
+  const counts: Record<string, number> = { all: everything.length };
+  for (const p of everything) counts[p.category] = (counts[p.category] ?? 0) + 1;
+
   return (
     <PageTransition>
       <div
@@ -254,20 +304,35 @@ export function Hackathons() {
         <Hero still={still} />
         <Ticker still={still} />
 
-        <Section label={t("Wins", "获奖")} count={wins.length} />
-        {wins.map((p, i) => (
-          <Poster key={p.name} p={p} index={i + 1} still={still} />
-        ))}
+        <FilterBar cat={cat} onChange={setCat} labels={catLabel} counts={counts} allLabel={t("All", "全部")} />
 
-        <Section label={t("Top 4", "前四")} count={placed.length} />
-        {placed.map((p, i) => (
-          <Poster key={p.name} p={p} index={wins.length + i + 1} still={still} />
-        ))}
+        <motion.div key={cat} initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+          {cat === "all" ? (
+            <>
+              <Section label={t("Wins", "获奖")} count={wins.length} />
+              {wins.map((p, i) => (
+                <Poster key={p.name} p={p} index={i + 1} still={still} catLabel={catLabel[p.category]} />
+              ))}
 
-        <Section label={t("More builds", "更多作品")} count={more.length} />
-        {more.map((p, i) => (
-          <Poster key={p.name} p={p} index={wins.length + placed.length + i + 1} still={still} />
-        ))}
+              <Section label={t("Top 4", "前四")} count={placed.length} />
+              {placed.map((p, i) => (
+                <Poster key={p.name} p={p} index={wins.length + i + 1} still={still} catLabel={catLabel[p.category]} />
+              ))}
+
+              <Section label={t("More builds", "更多作品")} count={more.length} />
+              {more.map((p, i) => (
+                <Poster key={p.name} p={p} index={wins.length + placed.length + i + 1} still={still} catLabel={catLabel[p.category]} />
+              ))}
+            </>
+          ) : (
+            <>
+              <Section label={catLabel[cat]} count={filtered.length} />
+              {filtered.map((p, i) => (
+                <Poster key={p.name} p={p} index={i + 1} still={still} catLabel={catLabel[p.category]} />
+              ))}
+            </>
+          )}
+        </motion.div>
 
         <footer className="px-6 md:px-14 py-24 text-center font-mono text-xs uppercase tracking-[0.3em] text-white/40">
           {t("Next hackathon: soon", "下一场黑客松：很快")}
@@ -351,6 +416,47 @@ function Ticker({ still }: { still: boolean }) {
   );
 }
 
+function FilterBar({ cat, onChange, labels, counts, allLabel }: { cat: "all" | CatId; onChange: (c: "all" | CatId) => void; labels: Record<CatId, string>; counts: Record<string, number>; allLabel: string }) {
+  const items: { id: "all" | CatId; label: string; color: string }[] = [
+    { id: "all", label: allLabel, color: "#ffffff" },
+    ...CAT_ORDER.map((id) => ({ id, label: labels[id], color: CAT_COLOR[id] })),
+  ];
+
+  return (
+    <div className="sticky top-[3px] z-30 border-b border-white/10 bg-[#050505]/85 backdrop-blur px-6 md:px-14 py-3">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar" role="tablist">
+        {items.map((it) => {
+          const active = it.id === cat;
+          return (
+            <button
+              key={it.id}
+              role="tab"
+              aria-selected={active}
+              onClick={() => onChange(it.id)}
+              className="relative shrink-0 rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors"
+              style={{ color: active ? "#000" : "rgba(255,255,255,0.7)" }}
+            >
+              {active && (
+                <motion.span
+                  layoutId="hack-filter-pill"
+                  className="absolute inset-0 rounded-full -z-0"
+                  style={{ background: it.color }}
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-2">
+                {!active && it.id !== "all" && <span className="w-1.5 h-1.5 rounded-full" style={{ background: it.color }} />}
+                {it.label}
+                <span className={active ? "opacity-60" : "opacity-40"}>{counts[it.id] ?? 0}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function Section({ label, count }: { label: string; count: number }) {
   return (
     <motion.div
@@ -367,7 +473,7 @@ function Section({ label, count }: { label: string; count: number }) {
   );
 }
 
-function Poster({ p, index, still }: { p: Project; index: number; still: boolean }) {
+function Poster({ p, index, still, catLabel }: { p: Project; index: number; still: boolean; catLabel: string }) {
   const onMove = (e: MouseEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
@@ -387,12 +493,16 @@ function Poster({ p, index, still }: { p: Project; index: number; still: boolean
         className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
         style={{ background: "radial-gradient(520px circle at var(--mx,50%) var(--my,50%), color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%)" }}
       />
-      <div className="relative grid gap-8 md:grid-cols-[minmax(0,1fr)_220px] items-center">
-        <div>
+      <div className="relative grid gap-8 md:grid-cols-[minmax(0,1fr)_340px] items-center">
+        <div className="md:order-1">
           <div className="flex items-center gap-4 mb-4 font-mono text-[11px] uppercase tracking-[0.25em] text-white/50">
             <span style={{ color: p.color }}>{String(index).padStart(2, "0")}</span>
             <span>{p.date}</span>
             <span className="hidden sm:inline">/ {p.event}</span>
+          </div>
+          <div className="mb-3 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/60">
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: CAT_COLOR[p.category] }} />
+            {catLabel}
           </div>
           <h3 className="overflow-hidden pb-1">
             <motion.span
@@ -452,15 +562,37 @@ function Poster({ p, index, still }: { p: Project; index: number; still: boolean
           )}
         </div>
         <motion.div
-          initial={still ? false : { opacity: 0, rotate: -8, scale: 0.85 }}
-          whileInView={{ opacity: 1, rotate: 0, scale: 1 }}
+          initial={still ? false : { opacity: 0, y: 30, scale: 0.94 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="hidden md:block w-[220px] h-[220px] opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+          className="md:order-2 w-full"
         >
-          <HackArt kind={p.art} color={p.color} still={still} />
+          {p.thumb ? <Thumb src={p.thumb} alt={p.name} color={p.color} /> : (
+            <div className="mx-auto w-[220px] h-[220px] opacity-80 group-hover:opacity-100 transition-opacity duration-500">
+              <HackArt kind={p.art} color={p.color} still={still} />
+            </div>
+          )}
         </motion.div>
       </div>
     </article>
+  );
+}
+
+function Thumb({ src, alt, color }: { src: string; alt: string; color: string }) {
+  return (
+    <div
+      className="overflow-hidden rounded-xl border bg-[#111] transition-all duration-500 group-hover:-rotate-1 group-hover:scale-[1.03]"
+      style={{ borderColor: `${color}66`, boxShadow: `0 20px 60px -20px ${color}88` }}
+    >
+      <div className="flex items-center gap-1.5 px-3 h-6 bg-white/[0.06]">
+        <span className="w-2 h-2 rounded-full bg-white/25" />
+        <span className="w-2 h-2 rounded-full bg-white/25" />
+        <span className="w-2 h-2 rounded-full bg-white/25" />
+      </div>
+      <div className="aspect-[16/10] overflow-hidden">
+        <img src={src} alt={alt} loading="lazy" className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.06]" />
+      </div>
+    </div>
   );
 }

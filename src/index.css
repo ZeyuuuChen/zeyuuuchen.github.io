@@ -105,3 +105,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .arcade-grid, .arcade-blink, .arcade-glitch, .hack-marquee { animation: none; }
 }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
