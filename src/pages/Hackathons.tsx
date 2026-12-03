@@ -121,6 +121,18 @@ export function Hackathons() {
       ],
     },
     {
+      name: "Afriki AI 4 Good",
+      event: "AI for Good Hackathon — Africa Edition",
+      date: "Jun 2026",
+      award: "",
+      desc: t(
+        "Team project: an AI inbox for small NGOs that monitors news and funding calls (Burundi focus), filters them for relevance, and delivers summaries in the organization's own language and format. Next.js app plus Python agents.",
+        "团队项目：面向小型 NGO 的 AI 收件箱，持续监测新闻与资助信息（聚焦布隆迪），按相关性筛选，并以机构自己的语言和格式生成摘要。Next.js 应用 + Python agents。"
+      ),
+      tags: ["Next.js", "LLM Agents", "NGO", "Team"],
+      links: [{ name: t("Demo", "演示"), url: "https://afriki-ai-4-good.vercel.app" }],
+    },
+    {
       name: "Tributary",
       event: "HKTE Euro Hackathon, Munich",
       date: "Jun 2026",
