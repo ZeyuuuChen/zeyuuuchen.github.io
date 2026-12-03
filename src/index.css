@@ -67,3 +67,14 @@ body {
   background: var(--color-ink);
   color: var(--color-bg);
 }
+
+@keyframes hack-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.hack-marquee {
+  animation: hack-marquee 45s linear infinite;
+}
+.hack-marquee:hover {
+  animation-play-state: paused;
+}
