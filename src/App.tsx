@@ -20,7 +20,7 @@ function Routed() {
   }, [tone]);
 
   return (
-    <div data-tone={tone} className={`min-h-screen bg-[var(--bg)] text-[var(--fg)] transition-colors duration-700 ${tone === "film" ? "grain" : ""}`}>
+    <div data-tone={tone} className={`min-h-screen bg-[var(--bg)] text-[var(--fg)] transition-colors duration-700`}>
       <TopBar />
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
