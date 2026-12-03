@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { Page } from "../components/Shell";
 import { CONTACT } from "../data/content";
@@ -44,34 +44,24 @@ export function Home() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 1 }}
-          className="pad absolute left-0 top-5 z-20 flex flex-col gap-1"
+          className="pad absolute left-0 top-6 z-20"
         >
-          <span className="label text-[var(--fg)]">Zeyu Chen — Vol. 2026</span>
           <Clock />
         </motion.div>
 
-        {/* ---------- bio + index ---------- */}
+        {/* ---------- one-line bio ---------- */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.9, duration: 1, ease: EASE }}
-          className="pad absolute left-0 top-[15%] z-20 max-w-[31rem] md:top-[21%]"
+          className="pad absolute left-0 top-[16%] z-20 max-w-[27rem] md:top-[24%]"
         >
-          <p className="label">{t("PhD researcher · TU Munich", "博士研究生 · 慕尼黑工业大学")}</p>
-          <p className="mt-3 text-[16px] font-light leading-relaxed md:text-[19px]">
-            {t("I study how machines ", "我研究机器如何")}
-            <Scribble>{t("see in 3D", "看见三维世界")}</Scribble>
-            {t(
-              ", how generative models learn, and how AI can help people learn. Between papers I build things in 48 hours and walk around with a camera.",
-              "、生成模型如何学习，以及 AI 如何帮助人学习。论文之外，我在 48 小时里做产品，也带着相机四处走走。",
-            )}
+          <p className="text-[18px] font-light leading-relaxed md:text-[21px]">
+            {t("PhD at TUM. I teach machines to ", "TUM 博士。我教机器")}
+            <Scribble>{t("see in 3D", "看见三维")}</Scribble>
+            {t(", build things in 48 hours, and wander with a camera.", "，在 48 小时里做产品，带着相机四处走。")}
           </p>
-          <nav className="mt-6 flex items-baseline gap-6">
-            <Link to="/academic" className="ul font-serif text-xl">{t("Academic", "学术")}</Link>
-            <Link to="/lab" className="ul font-mono text-[12px] font-bold uppercase tracking-[0.16em]">{t("Lab", "创造")}</Link>
-            <Link to="/life" className="ul font-serif text-xl italic">{t("Life", "生活")}</Link>
-          </nav>
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1">
             {[
               ["Email", CONTACT.email],
               ["GitHub", CONTACT.github],
@@ -146,22 +136,33 @@ export function Home() {
         </motion.div>
 
         {/* ---------- giant name, bleeding off the bottom ---------- */}
-        <h1 className="absolute inset-x-0 bottom-0 z-10 flex translate-y-[3%] select-none justify-center whitespace-nowrap font-display text-[clamp(4.2rem,18.5vw,22rem)] leading-[0.8] tracking-[-0.06em]">
-          {"Zeyu Chen".split("").map((ch, i) =>
-            ch === " " ? (
-              <span key={i} className="inline-block w-[0.2em]" />
-            ) : (
+        <h1 className="absolute inset-x-0 bottom-0 z-10 flex translate-y-[4%] select-none items-baseline justify-center whitespace-nowrap text-[clamp(3.6rem,16.5vw,20rem)] leading-[0.8]">
+          <span className="mr-[0.2em] flex font-display tracking-[-0.06em]">
+            {"Zeyu".split("").map((ch, i) => (
               <motion.span
                 key={i}
                 initial={{ y: "70%", opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.15 + i * 0.05, duration: 1.1, ease: EASE }}
+                transition={{ delay: 0.15 + i * 0.06, duration: 1.1, ease: EASE }}
                 className="inline-block cursor-default font-extrabold transition-[font-weight,color] duration-500 ease-out hover:font-extralight hover:text-blue"
               >
                 {ch}
               </motion.span>
-            ),
-          )}
+            ))}
+          </span>
+          <span className="flex font-display uppercase tracking-[-0.055em]">
+            {"Chen".split("").map((ch, i) => (
+              <motion.span
+                key={i}
+                initial={{ y: "70%", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.4 + i * 0.06, duration: 1.1, ease: EASE }}
+                className="inline-block cursor-default font-extrabold transition-[font-weight,color] duration-500 ease-out hover:font-extralight hover:text-blue"
+              >
+                {ch}
+              </motion.span>
+            ))}
+          </span>
           <motion.span
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}

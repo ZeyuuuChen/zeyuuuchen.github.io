@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { MouseEvent as ReactMouseEvent } from "react";
+import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { ArrowUpRight, Maximize2, Minimize2, RotateCcw, X } from "lucide-react";
 import { NextSection, Page } from "../components/Shell";
@@ -22,17 +22,10 @@ export function Lab() {
         <div className="absolute inset-0 pt-16">
           <ParticleText words={["BUILD", "SHIP", "WIN", "48H"]} />
         </div>
-        <div className="pad pointer-events-none absolute inset-x-0 top-20 flex justify-between">
-          <span className="label"><span className="text-blue">02</span> — {t("Lab / hackathons & creative builds", "创造 / 黑客松与创意项目")}</span>
-          <span className="label hidden md:block">{t("move the cursor through the letters", "用鼠标拨动字母")}</span>
-        </div>
         <div className="pad pointer-events-none absolute inset-x-0 bottom-8 grid grid-cols-3 gap-4 md:flex md:gap-16">
           <Counter value={all.length} label={t("Builds", "作品")} />
           <Counter value={wins.length} label={t("Wins", "获奖")} blue />
           <Counter value={events} label={t("Events", "赛事")} />
-          <p className="col-span-3 mt-2 max-w-sm text-[15px] leading-relaxed text-mute md:ml-auto md:mt-0 md:text-right">
-            {t("Forty-eight hours, a team, one idea. Everything here was built against a clock in 2026.", "四十八小时，一支团队，一个想法。这里的一切都是 2026 年在倒计时里做出来的。")}
-          </p>
         </div>
       </section>
 
@@ -105,10 +98,9 @@ function Wins({ items }: { items: Project[] }) {
           <h2 className="font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
             {t("Wins", "获奖")}<span className="text-blue">.</span>
           </h2>
-          <span className="label">{t("scroll →", "向下滚动 →")}</span>
         </div>
         <motion.div ref={track} style={{ x: sx }} className="pad flex min-h-0 flex-1 gap-5 pb-8 md:gap-8">
-          {items.map((p, i) => <WinCard key={p.name} p={p} i={i} n={items.length} />)}
+          {items.map((p, i) => <WinCard key={p.name} p={p} i={i} />)}
         </motion.div>
         <div className="pad pb-6">
           <div className="h-px w-full bg-[var(--line)]">
@@ -120,20 +112,22 @@ function Wins({ items }: { items: Project[] }) {
   );
 }
 
-function WinCard({ p, i, n }: { p: Project; i: number; n: number }) {
+function WinCard({ p, i }: { p: Project; i: number }) {
   const r = rank(p.award);
+  const blue = i % 2 === 0;
   return (
     <article className="group relative grid h-full w-[86vw] shrink-0 grid-rows-[1fr_auto] overflow-hidden bg-[var(--soft)] md:w-[62vw] md:grid-cols-[1.3fr_1fr] md:grid-rows-1 lg:w-[54vw]">
-      <div className="relative min-h-0 overflow-hidden">
-        {p.thumb ? <Duotone src={p.thumb} alt={p.name} /> : <Placeholder name={p.name} />}
-        <span className="absolute left-4 top-4 bg-blue px-2.5 py-1 font-mono text-xs font-bold tracking-[0.15em] text-white">{r}</span>
+      <div className={`relative flex min-h-0 items-center justify-center overflow-hidden ${blue ? "bg-blue" : "bg-[var(--fg)]"}`}>
+        <div className="aspect-square h-[78%] max-h-[360px] transition-transform duration-700 ease-out group-hover:scale-[1.06]">
+          <Emblem name={p.name} ink={blue ? "#ffffff" : "#050506"} acc={blue ? "#ffffff" : "var(--blue)"} />
+        </div>
+        <span className="absolute left-4 top-4 bg-[#050506] px-2.5 py-1 font-mono text-xs font-bold tracking-[0.15em] text-white">{r}</span>
       </div>
       <div className="flex flex-col justify-between gap-5 p-6 md:p-8">
         <div>
-          <span className="label">{String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")} · {p.date}</span>
-          <h3 className="mt-4 font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] md:text-5xl">{p.name}</h3>
+          <h3 className="font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] md:text-5xl">{p.name}</h3>
           <p className="label mt-4 text-blue">{p.award}</p>
-          <p className="label mt-1">{p.event}</p>
+          <p className="label mt-1">{p.event} · {p.date}</p>
         </div>
         <p className="text-[15px] leading-relaxed text-mute">{p.desc}</p>
         <div className="flex flex-wrap gap-5">
@@ -145,6 +139,102 @@ function WinCard({ p, i, n }: { p: Project; i: number; n: number }) {
         </div>
       </div>
     </article>
+  );
+}
+
+/* ---------- Emblems: one drawn mark per winning project ---------- */
+
+type Ink = { ink: string; acc: string };
+
+/** A bold stroke that draws itself when the card scrolls into view. */
+function Ln({ d, c, w = 7, delay = 0 }: { d: string; c: string; w?: number; delay?: number }) {
+  return (
+    <motion.path
+      d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="square" strokeLinejoin="miter"
+      initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, amount: 0.4 }}
+      transition={{ duration: 1.2, delay, ease: EASE }}
+    />
+  );
+}
+
+const loop = (duration: number, delay = 0) => ({ duration, delay, repeat: Infinity, ease: "easeInOut" as const });
+
+const EMBLEMS: Record<string, (c: Ink) => ReactNode> = {
+  // A globe that is also a speech bubble: "Hallo, Welt".
+  HalloWelt: ({ ink, acc }) => (
+    <>
+      <Ln c={ink} d="M50.5 149.5 L26 176 L36.6 129.6 A70 70 0 1 1 50.5 149.5" />
+      <Ln c={ink} d="M30 100 H170" w={5} delay={0.3} />
+      <motion.ellipse cx="100" cy="100" ry="70" fill="none" stroke={acc} strokeWidth="5" initial={{ rx: 58 }} animate={{ rx: [58, 8, 58] }} transition={loop(5)} />
+    </>
+  ),
+  // A knowledge graph with a pulsing hub.
+  CogniSell: ({ ink, acc }) => {
+    const nodes = [[42, 56], [150, 40], [172, 128], [64, 162], [112, 176]];
+    return (
+      <>
+        {nodes.map(([x, y], k) => <Ln key={k} c={ink} w={5} delay={k * 0.1} d={`M100 100 L${x} ${y}`} />)}
+        <Ln c={ink} w={5} delay={0.5} d="M42 56 L150 40 M172 128 L112 176 L64 162" />
+        {nodes.map(([x, y], k) => <rect key={k} x={x! - 9} y={y! - 9} width="18" height="18" fill={ink} />)}
+        <motion.rect x="84" y="84" width="32" height="32" fill={acc} style={{ originX: "100px", originY: "100px" }} animate={{ scale: [1, 1.25, 1], rotate: [0, 45, 90] }} transition={loop(3)} />
+      </>
+    );
+  },
+  // Building blocks; one keeps lifting off into the cloud.
+  "Cloud Readiness Challenge": ({ ink, acc }) => (
+    <>
+      <Ln c={ink} d="M58 74 C52 52 80 40 96 54 C104 32 144 34 146 60 C168 60 170 92 146 92 H64 C42 92 40 72 58 74 Z" />
+      <Ln c={ink} d="M58 138 H96 V176 H58 Z M104 138 H142 V176 H104 Z" delay={0.3} />
+      <motion.rect x="81" y="98" width="38" height="38" fill={acc} animate={{ y: [98, 58, 98] }} transition={loop(3.6)} />
+    </>
+  ),
+  // A steering wheel that plays music.
+  "Zero Note": ({ ink, acc }) => (
+    <>
+      <Ln c={ink} d="M100 30 A70 70 0 1 1 99.9 30" />
+      <Ln c={ink} d="M30 112 H84 M116 112 H170 M100 128 V170" w={6} delay={0.3} />
+      <circle cx="100" cy="112" r="14" fill={ink} />
+      {[0, 1, 2, 3, 4].map((k) => (
+        <motion.rect key={k} x={66 + k * 15} width="9" fill={acc} initial={{ height: 10, y: 80 }}
+          animate={{ height: [10, 34 - (k % 2) * 14, 18, 10], y: [80, 56 + (k % 2) * 14, 72, 80] }}
+          transition={loop(1.1 + k * 0.15, k * 0.1)} />
+      ))}
+    </>
+  ),
+  // Two rooms: the meeting, and the room after it, with its door open.
+  "SECOND ROOM": ({ ink, acc }) => (
+    <>
+      <Ln c={ink} d="M34 40 H124 V130 H34 Z" />
+      <motion.g animate={{ x: [0, 8, 0], y: [0, 8, 0] }} transition={loop(4)}>
+        <Ln c={acc} d="M106 166 H74 V76 H164 V166 H138" delay={0.4} />
+        <motion.path d="M138 166 L116 146" stroke={acc} strokeWidth="7" strokeLinecap="square" style={{ originX: "138px", originY: "166px" }} animate={{ rotate: [0, -30, 0] }} transition={loop(4)} />
+      </motion.g>
+    </>
+  ),
+  // An interferometer: laser, beam splitter, two mirrored arms. 92x faster.
+  "Faster Physics": ({ ink, acc }) => (
+    <>
+      <rect x="14" y="110" width="18" height="24" fill={ink} />
+      {["M32 122 H100", "M100 122 H168", "M100 122 V44"].map((d, k) => (
+        <motion.path key={k} d={d} stroke={acc} strokeWidth="5" strokeDasharray="10 8" animate={{ strokeDashoffset: [0, -36] }} transition={{ duration: 0.6, repeat: Infinity, ease: "linear" }} />
+      ))}
+      <Ln c={ink} d="M174 102 V142 M80 38 H120" />
+      <rect x="91" y="113" width="18" height="18" fill={ink} transform="rotate(45 100 122)" />
+      <text x="176" y="186" textAnchor="end" fill={ink} style={{ font: "700 26px var(--font-mono)" }}>92×</text>
+    </>
+  ),
+};
+
+function Emblem({ name, ink, acc }: { name: string } & Ink) {
+  const draw = EMBLEMS[name];
+  return (
+    <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" aria-hidden>
+      {draw ? draw({ ink, acc }) : (
+        <text x="100" y="128" textAnchor="middle" fill={ink} style={{ font: "800 84px var(--font-display)", letterSpacing: "-0.05em" }}>
+          {name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+        </text>
+      )}
+    </svg>
   );
 }
 
@@ -243,9 +333,8 @@ function Spotlight({ p, label }: { p: Project; label: string }) {
             </a>
           )}
         </div>
-        <p className="label mt-1">{p.date} · {label}</p>
-        <p className="mt-3 text-[14px] leading-relaxed text-mute">{p.desc}</p>
-        <p className="label mt-auto pt-4">{p.event}</p>
+        <p className="label mt-1">{label}</p>
+        <p className="mt-3 line-clamp-2 text-[14px] leading-relaxed text-mute">{p.desc}</p>
       </div>
     </article>
   );
@@ -277,7 +366,6 @@ function Playable() {
         <h2 className="font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
           {t("Play", "试玩")}<span className="text-blue">.</span>
         </h2>
-        <span className="label">{t("runs right here", "直接在页面里运行")}</span>
       </div>
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         {games.map((g) => (
@@ -288,7 +376,6 @@ function Playable() {
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/70">{g.badge}</p>
                 <h3 className="mt-2 font-display text-4xl font-extrabold tracking-[-0.04em] md:text-5xl">{g.title}</h3>
-                <p className="mt-2 text-sm text-white/75">{g.blurb}</p>
               </div>
               <span className="flex h-14 w-14 shrink-0 items-center justify-center bg-blue transition-transform duration-500 group-hover:scale-110">
                 <span className="ml-1 h-0 w-0 border-y-[9px] border-l-[14px] border-y-transparent border-l-white" />

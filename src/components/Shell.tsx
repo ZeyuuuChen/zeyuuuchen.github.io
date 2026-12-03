@@ -39,6 +39,17 @@ export function Page({ children }: { children: ReactNode }) {
   );
 }
 
+/** The name: "Zeyu CHEN." in the display face, surname in capitals. */
+export function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-baseline whitespace-nowrap ${className}`}>
+      <span className="mr-[0.22em] font-display font-extrabold tracking-[-0.04em]">Zeyu</span>
+      <span className="font-display font-extrabold uppercase tracking-[-0.04em]">Chen</span>
+      <span className="font-display font-extrabold text-blue">.</span>
+    </span>
+  );
+}
+
 /* ---------------- Top bar ---------------- */
 
 export function TopBar() {
@@ -128,8 +139,8 @@ export function TopBar() {
         {/* soft fade instead of a bar: no edge, no border */}
         <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-24 bg-gradient-to-b from-[var(--bg)] via-[color-mix(in_srgb,var(--bg)_70%,transparent)] to-transparent" />
 
-        <Link to="/" className={`font-display text-[15px] font-bold tracking-[-0.03em] transition-opacity duration-500 ${home ? "pointer-events-none opacity-0" : ""}`}>
-          Zeyu Chen<span className="text-blue">.</span>
+        <Link to="/" className={`text-[15px] transition-opacity duration-500 ${home ? "pointer-events-none opacity-0" : ""}`}>
+          <Wordmark />
         </Link>
 
         <nav className={`absolute left-1/2 flex -translate-x-1/2 items-baseline gap-7 transition-opacity duration-500 md:gap-10 ${home ? "pointer-events-none opacity-0" : ""}`}>
@@ -212,11 +223,11 @@ export function Curtain() {
                 : tone === "film"
                   ? "font-serif text-6xl italic md:text-8xl"
                   : isHome
-                    ? "font-display text-4xl font-bold tracking-tight md:text-6xl"
+                    ? "text-4xl md:text-6xl"
                     : "font-serif text-6xl md:text-8xl"
             }
           >
-            {isHome ? "Zeyu Chen" : tone === "dark" ? `${names[shot.path]}_` : names[shot.path]}
+            {isHome ? <Wordmark /> : tone === "dark" ? `${names[shot.path]}_` : names[shot.path]}
           </motion.span>
         </motion.div>
       )}
@@ -240,13 +251,10 @@ export function ScrollReset() {
 
 export function NextSection({ to }: { to: string }) {
   const names = useSectionNames();
-  const { t } = useLanguage();
-  const s = SECTIONS.find((x) => x.path === to)!;
   return (
     <Link to={to} className="pad group flex items-end justify-between gap-6 py-20 md:py-28">
       <span>
-        <span className="label block">{t("Next", "下一章")} · {s.n}</span>
-        <span className="mt-3 block font-serif text-6xl leading-none transition-transform duration-700 ease-out group-hover:translate-x-4 md:text-8xl">{names[to]}</span>
+        <span className="block font-serif text-6xl leading-none transition-transform duration-700 ease-out group-hover:translate-x-4 md:text-8xl">{names[to]}</span>
       </span>
       <span className="label text-blue">→</span>
     </Link>

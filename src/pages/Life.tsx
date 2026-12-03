@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import type { MotionValue } from "motion/react";
 import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { Page } from "../components/Shell";
+import { Page, Wordmark } from "../components/Shell";
 import { CONTACT, FILMS, PHOTOS } from "../data/content";
 import { useLanguage } from "../contexts/LanguageContext";
 
@@ -22,7 +22,7 @@ export function Life() {
 
       {/* ---------- Programme: both films play, muted, on loop ---------- */}
       <section className="pad py-24 md:py-36">
-        <Heading kicker={t("Programme", "放映单")} title={t("Screenings", "放映")} />
+        <Heading title={t("Screenings", "放映")} />
         <div className="mt-16 grid gap-14 md:grid-cols-2 md:gap-8">
           {FILMS.map((f, i) => (
             <motion.article
@@ -35,16 +35,10 @@ export function Life() {
               <button onClick={() => setFilm(f)} className="group relative block aspect-video w-full cursor-pointer overflow-hidden bg-black" aria-label={`${f.title} — watch with sound`}>
                 <LoopingFilm id={f.id} />
                 <span className="absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/60 via-transparent to-transparent p-4 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#ebe7df]">{t("Watch with sound", "开声观看")} ▶</span>
+                  <span className="font-mono text-[11px] text-[#ebe7df]">▶</span>
                 </span>
               </button>
-              <div className="mt-6 flex items-baseline gap-5">
-                <span className="label">No. {String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="font-serif text-4xl italic leading-none md:text-5xl">{f.title}</h3>
-                  <p className="label mt-3">{f.zh} · {t("Travel film", "旅行影像")} · {t("dir.", "导演")} Zeyu Chen</p>
-                </div>
-              </div>
+              <h3 className="mt-6 font-serif text-4xl italic leading-none md:text-5xl">{t(f.title, f.zh)}</h3>
             </motion.article>
           ))}
         </div>
@@ -95,11 +89,10 @@ function LoopingFilm({ id }: { id: string }) {
   );
 }
 
-function Heading({ kicker, title }: { kicker: string; title: string }) {
+function Heading({ title }: { title: string }) {
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} className="text-center">
-      <p className="label">{kicker}</p>
-      <h2 className="mt-4 font-serif text-6xl leading-none md:text-8xl">{title}</h2>
+      <h2 className="font-serif text-6xl leading-none md:text-8xl">{title}</h2>
     </motion.div>
   );
 }
@@ -113,9 +106,6 @@ function OpeningTitles() {
     <section className="relative flex h-[100svh] min-h-[560px] flex-col">
       {/* top bar of the letterbox */}
       <div className="flex flex-1 items-end justify-center pb-5 pt-16">
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 1.5 }} className="label tracking-[0.4em]">
-          {t("Zeyu Chen presents", "Zeyu Chen 出品")}
-        </motion.p>
       </div>
 
       <motion.div
@@ -143,18 +133,14 @@ function OpeningTitles() {
           >
             {t("Wandering", "漫游")}
           </motion.h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.2, duration: 1.5 }} className="mt-4 font-mono text-[11px] uppercase tracking-[0.35em] text-[#ebe7df]/80">
-            {t("Photographs & films", "摄影与影像")}
-          </motion.p>
         </div>
         <Timecode />
-        <span className="absolute right-4 top-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#ebe7df]/70">2.39 : 1</span>
       </motion.div>
 
       {/* bottom bar of the letterbox */}
       <div className="flex flex-1 flex-col items-center justify-start gap-5 pt-6">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.6, duration: 1.5 }}>
-          <Laurel text={t("Official selection", "官方入选")} sub={t("Life · 03", "生活 · 03")} />
+          <Laurel text={t("Official selection", "官方入选")} />
         </motion.div>
       </div>
     </section>
@@ -184,7 +170,7 @@ function Timecode() {
   );
 }
 
-function Laurel({ text, sub }: { text: string; sub: string }) {
+function Laurel({ text }: { text: string }) {
   const leaves = (flip: boolean) => (
     <svg viewBox="0 0 40 90" className="h-16 w-7" style={{ transform: flip ? "scaleX(-1)" : undefined }} aria-hidden>
       <path d="M30 86 C 12 70, 8 40, 22 6" fill="none" stroke="currentColor" strokeWidth="1" />
@@ -198,10 +184,7 @@ function Laurel({ text, sub }: { text: string; sub: string }) {
   return (
     <div className="flex items-center gap-3 text-[var(--fg)]">
       {leaves(false)}
-      <div className="text-center">
-        <p className="font-serif text-xl italic leading-tight">{text}</p>
-        <p className="label mt-1">{sub}</p>
-      </div>
+      <p className="text-center font-serif text-xl italic leading-tight">{text}</p>
       {leaves(true)}
     </div>
   );
@@ -219,13 +202,12 @@ function ContactSheet({ onOpen }: { onOpen: (i: number) => void }) {
   return (
     <section ref={ref} className="overflow-hidden py-24 md:py-36">
       <div className="pad">
-        <Heading kicker={t("Contact sheet", "印样")} title={t("Photographs", "照片")} />
-        <p className="label mt-6 text-center">{t("Pick a frame", "挑一格")} · {PHOTOS.length} {t("frames", "格")}</p>
+        <Heading title={t("Photographs", "照片")} />
       </div>
       <div className="mt-14 flex flex-col gap-6">
         {strips.map((row, r) => (
           <DriftStrip key={r} progress={scrollYProgress} reverse={r % 2 === 1}>
-            <Strip frames={row} onOpen={onOpen} roll={r + 1} />
+            <Strip frames={row} onOpen={onOpen} />
           </DriftStrip>
         ))}
       </div>
@@ -253,7 +235,7 @@ function DriftStrip({ progress, reverse, children }: { progress: MotionValue<num
   );
 }
 
-function Strip({ frames, onOpen, roll }: { frames: { src: string; i: number }[]; onOpen: (i: number) => void; roll: number }) {
+function Strip({ frames, onOpen }: { frames: { src: string; i: number }[]; onOpen: (i: number) => void }) {
   // Sprocket holes as a repeating pattern, so they run the full length whatever the frame widths.
   const holes = (
     <div
@@ -276,10 +258,7 @@ function Strip({ frames, onOpen, roll }: { frames: { src: string; i: number }[];
               <img src={src} alt={`Frame ${frameNo(i)}`} loading="lazy" referrerPolicy="no-referrer" className="h-full w-auto max-w-none transition-transform duration-700 group-hover:scale-[1.02]" />
               <GreasePencil />
             </button>
-            <div className="flex justify-between gap-6 py-1 font-mono text-[9px] uppercase tracking-[0.2em] text-[#ebe7df]/60">
-              <span>▸ {frameNo(i)}</span>
-              <span>ZC 400 · R{roll}</span>
-            </div>
+            <div className="py-1 font-mono text-[9px] tracking-[0.2em] text-[#ebe7df]/50">▸ {frameNo(i)}</div>
           </div>
         ))}
       </div>
@@ -348,7 +327,7 @@ function PhotoProjector({ index, onClose, onIndex }: { index: number | null; onC
             <button onClick={(e) => { e.stopPropagation(); go(-1); }} className="absolute left-2 top-1/2 -translate-y-1/2 cursor-pointer p-3 opacity-60 hover:opacity-100 md:left-6" aria-label="Previous"><ChevronLeft className="h-7 w-7" /></button>
             <button onClick={(e) => { e.stopPropagation(); go(1); }} className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer p-3 opacity-60 hover:opacity-100 md:right-6" aria-label="Next"><ChevronRight className="h-7 w-7" /></button>
           </div>
-          <div className="h-14 px-5 pt-4 text-center font-mono text-[10px] uppercase tracking-[0.25em] opacity-50">← → · esc</div>
+          <div className="h-14" />
         </motion.div>
       )}
     </AnimatePresence>
@@ -377,15 +356,13 @@ function FilmProjector({ film, onClose }: { film: (typeof FILMS)[number] | null;
             <AnimatePresence>
               {rolling && (
                 <motion.div key="card" exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.35em] opacity-60">{t("Now screening", "正在放映")}</p>
-                  <p className="mt-4 font-serif text-5xl italic md:text-7xl">{film.title}</p>
+                  <p className="font-serif text-5xl italic md:text-7xl">{film.title}</p>
                   <Countdown />
                 </motion.div>
               )}
             </AnimatePresence>
             {!rolling && <iframe className="h-full w-full" src={`https://www.youtube.com/embed/${film.id}?autoplay=1`} title={film.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />}
           </div>
-          <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.25em] opacity-50">{film.zh} · esc</p>
         </motion.div>
       )}
     </AnimatePresence>
@@ -415,13 +392,15 @@ function Countdown() {
 function Credits() {
   const { t } = useLanguage();
   const rows: [string, React.ReactNode][] = [
-    [t("Directed by", "导演"), "Zeyu Chen"],
-    [t("Photography", "摄影"), "Zeyu Chen"],
-    [t("Edited by", "剪辑"), "Zeyu Chen"],
-    [t("Score", "配乐"), <span key="s">Ryuichi Sakamoto — <i>Merry Christmas Mr. Lawrence</i> <ScoreButton /></span>],
-    [t("Instagram", "Instagram"), <a key="i" href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="ul">@zeyu.photos</a>],
-    [t("Unsplash", "Unsplash"), <a key="u" href={CONTACT.unsplash} target="_blank" rel="noopener noreferrer" className="ul">@zeyuchen</a>],
-    [t("YouTube", "YouTube"), <a key="y" href={CONTACT.youtube} target="_blank" rel="noopener noreferrer" className="ul">@ZeyuuuuChen</a>],
+    [t("A film by", "作者"), <Wordmark key="w" />],
+    [t("Score", "配乐"), <span key="s">Ryuichi Sakamoto <ScoreButton /></span>],
+    [t("Elsewhere", "更多"), (
+      <span key="e" className="flex flex-wrap gap-x-5">
+        <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="ul">Instagram</a>
+        <a href={CONTACT.unsplash} target="_blank" rel="noopener noreferrer" className="ul">Unsplash</a>
+        <a href={CONTACT.youtube} target="_blank" rel="noopener noreferrer" className="ul">YouTube</a>
+      </span>
+    )],
   ];
   return (
     <section className="pad py-28 md:py-40">
@@ -441,10 +420,7 @@ function Credits() {
         ))}
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 2, delay: 0.6 }} className="mt-24 text-center">
           <p className="font-serif text-7xl italic md:text-9xl">Fin<span className="text-blue">.</span></p>
-          <div className="mt-10 flex justify-center gap-8">
-            <Link to="/" className="label ul">{t("Back to start", "回到开头")}</Link>
-            <Link to="/academic" className="label ul">01 {t("Academic", "学术")} →</Link>
-          </div>
+          <Link to="/" className="label ul mt-10 inline-block">{t("Back to start", "回到开头")}</Link>
         </motion.div>
       </div>
     </section>

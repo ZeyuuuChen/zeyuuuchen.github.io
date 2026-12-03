@@ -24,11 +24,10 @@ function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; 
   );
 }
 
-function SectionHead({ n, title, aside }: { n: string; title: string; aside?: ReactNode }) {
+function SectionHead({ title, aside }: { title: string; aside?: ReactNode }) {
   return (
     <Reveal className="flex flex-wrap items-end justify-between gap-6 pb-4">
       <div className="flex items-baseline gap-5">
-        <span className="label text-blue">§ {n}</span>
         <h2 className="font-serif text-5xl leading-none md:text-7xl">{title}</h2>
       </div>
       {aside}
@@ -45,14 +44,11 @@ export function Academic() {
       {/* ---------- Hero ---------- */}
       <section className="pad grid min-h-[100svh] items-center gap-10 pb-16 pt-28 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="label">
-            <span className="text-blue">01</span> — {t("Academic", "学术")}
-          </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25, duration: 1.1, ease: EASE }}
-            className="mt-6 font-serif text-[clamp(4.5rem,11vw,10rem)] leading-[0.85] tracking-[-0.02em]"
+            className="font-serif text-[clamp(4.5rem,11vw,10rem)] leading-[0.85] tracking-[-0.02em]"
           >
             {t("Research", "研究")}
             <span className="text-blue">.</span>
@@ -64,15 +60,14 @@ export function Academic() {
             className="mt-8 max-w-xl text-lg font-light leading-relaxed text-mute md:text-xl"
           >
             {t(
-              "I work on how machines perceive and reconstruct the 3D world, on making generative models learn better, and, as a PhD student at TUM, on human-centered technologies for learning.",
-              "我研究机器如何感知并重建三维世界、如何让生成模型学得更好，并在 TUM 攻读博士期间研究以人为中心的学习技术。"
+              "3D vision, generative models, and AI for learning.",
+              "三维视觉、生成模型，以及面向学习的 AI。"
             )}
           </motion.p>
-          <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-10 grid max-w-xl grid-cols-3 pt-2">
+          <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-10 flex max-w-xl gap-14 pt-2">
             {[
               { v: papers.length, k: t("Selected papers", "代表论文") },
               { v: "NeurIPS ×2", k: t("Top venues", "顶会") },
-              { v: "TUM", k: t("Affiliation", "单位") },
             ].map((s) => (
               <div key={s.k}>
                 <dd className="font-serif text-3xl md:text-4xl">{s.v}</dd>
@@ -90,13 +85,9 @@ export function Academic() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.4, duration: 1.4 }}
-          className="relative aspect-square w-full lg:col-span-6"
+          className="relative aspect-square w-full cursor-grab active:cursor-grabbing lg:col-span-6"
         >
           <SdfFigure />
-          <figcaption className="label absolute bottom-3 left-4 right-4 flex justify-between">
-            <span><span className="text-blue">Fig. 0</span> — {t("a surface, point-sampled", "点采样的曲面")}</span>
-            <span>{t("drag to rotate", "拖动旋转")}</span>
-          </figcaption>
         </motion.figure>
       </section>
 
@@ -106,14 +97,10 @@ export function Academic() {
 
       {/* ---------- Collaborate ---------- */}
       <section className="pad py-24 md:py-32">
-        <Reveal className="grid gap-8 md:grid-cols-12">
-          <p className="label md:col-span-3"><span className="text-blue">§ 4</span> — {t("Contact", "联系")}</p>
-          <div className="md:col-span-9">
-            <p className="font-serif text-4xl leading-tight md:text-6xl">
-              {t("Open to research collaboration on 3D vision, generative models and AI for learning.", "欢迎在三维视觉、生成模型与 AI 教育方向开展研究合作。")}
-            </p>
-            <a href={CONTACT.email} className="label ul mt-8 inline-block text-blue">chenzeyu114@gmail.com →</a>
-          </div>
+        <Reveal>
+          <a href={CONTACT.email} className="group inline-block font-serif text-5xl leading-tight md:text-7xl">
+            {t("Let’s collaborate", "一起合作")}<span className="text-blue transition-transform duration-500 group-hover:translate-x-3 inline-block">&nbsp;→</span>
+          </a>
         </Reveal>
       </section>
 
@@ -131,8 +118,8 @@ function Themes() {
       n: "1.1",
       title: t("3D reconstruction & perception", "三维重建与感知"),
       body: t(
-        "Neural SDFs and Gaussian splatting for surfaces from few or single views, underwater pose estimation, and the datasets and simulators these need.",
-        "用神经 SDF 与高斯泼溅从少量或单目视角重建表面，水下位姿估计，以及相应的数据集与仿真平台。"
+        "Surfaces from one or few views, and seeing underwater.",
+        "从单目或少量视角重建表面，以及水下视觉。"
       ),
       papers: "UW-SDF · MonoGSDF · FAFA · ROV6D · AquaSim",
       art: <Contours />,
@@ -141,8 +128,8 @@ function Themes() {
       n: "1.2",
       title: t("Generative models", "生成模型"),
       body: t(
-        "Reinforcement learning for masked text-to-image generators, and self-distillation that lets diffusion language models learn from their own future.",
-        "用强化学习优化掩码式文生图模型，以及让扩散语言模型从自身“未来”学习的自蒸馏方法。"
+        "Teaching image and language generators to learn better.",
+        "让图像与语言生成模型学得更好。"
       ),
       papers: "Mask-GRPO · Self-future",
       art: <Unmask />,
@@ -151,8 +138,8 @@ function Themes() {
       n: "1.3",
       title: t("Human-centered AI for learning", "以人为中心的学习技术"),
       body: t(
-        "My PhD at TUM's Chair of Human-Centered Technologies for Learning: AI that adapts to the person who is learning, not the other way round.",
-        "TUM 人类中心学习技术教席的博士课题：让 AI 适应学习者，而不是让人去适应 AI。"
+        "AI that adapts to the learner, not the other way round.",
+        "让 AI 适应学习者，而不是反过来。"
       ),
       papers: t("PhD, since 2026", "博士课题，2026 年起"),
       art: <Loop />,
@@ -161,13 +148,12 @@ function Themes() {
 
   return (
     <section className="pad py-20 md:py-28">
-      <SectionHead n="1" title={t("Themes", "方向")} />
+      <SectionHead title={t("Themes", "方向")} />
       <div className="grid md:grid-cols-3">
         {items.map((it, i) => (
           <Reveal key={it.n} delay={i * 0.1} className={`flex flex-col py-10 md:px-6 ${i === 0 ? "md:pl-0" : ""} ${i === 2 ? "md:pr-0" : ""}`}>
             <div className="aspect-[4/3] w-full bg-soft">{it.art}</div>
-            <span className="label mt-6 text-blue">{it.n}</span>
-            <h3 className="mt-2 font-serif text-3xl leading-tight">{it.title}</h3>
+            <h3 className="mt-6 font-serif text-3xl leading-tight">{it.title}</h3>
             <p className="mt-3 text-[15px] leading-relaxed text-mute">{it.body}</p>
             <p className="label mt-5">{it.papers}</p>
           </Reveal>
@@ -272,7 +258,6 @@ function Publications({ papers }: { papers: Paper[] }) {
   return (
     <section className="pad py-20 md:py-28" onMouseMove={(e) => { mx.set(e.clientX); my.set(e.clientY); }}>
       <SectionHead
-        n="2"
         title={t("Publications", "论文")}
         aside={
           <div className="flex gap-1">
@@ -292,7 +277,7 @@ function Publications({ papers }: { papers: Paper[] }) {
 
       <ol>
         <AnimatePresence initial={false}>
-          {list.map((p, i) => {
+          {list.map((p) => {
             const isOpen = open === p.name;
             return (
               <motion.li
@@ -308,9 +293,8 @@ function Publications({ papers }: { papers: Paper[] }) {
                   onClick={() => setOpen(isOpen ? null : p.name)}
                   onMouseEnter={() => setHover(p)}
                   onMouseLeave={() => setHover(null)}
-                  className="group grid w-full cursor-pointer grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 py-6 text-left md:grid-cols-[4rem_10rem_1fr_7rem_2rem] md:gap-6"
+                  className="group grid w-full cursor-pointer grid-cols-[1fr_auto] items-baseline gap-4 py-6 text-left md:grid-cols-[10rem_1fr_7rem_2rem] md:gap-6"
                 >
-                  <span className="label">{String(i + 1).padStart(2, "0")}</span>
                   <span className="label hidden text-[var(--fg)] md:block">{p.venue} <span className="text-blue">{p.year}</span></span>
                   <span>
                     <span className="block font-serif text-2xl leading-tight transition-colors group-hover:text-blue md:text-3xl">{p.name}</span>
@@ -332,14 +316,13 @@ function Publications({ papers }: { papers: Paper[] }) {
                       transition={{ duration: 0.5, ease: EASE }}
                       className="overflow-hidden"
                     >
-                      <div className="grid gap-8 pb-10 md:grid-cols-[4rem_1fr_1fr] md:gap-6">
+                      <div className="grid gap-8 pb-10 md:grid-cols-[10rem_1fr_1fr] md:gap-6">
                         <span className="hidden md:block" />
                         <Figure paper={p} />
                         <div>
                           <p className="text-[15px] leading-relaxed">{p.summary}</p>
                           <p className="label mt-5">{p.tags.join(" · ")}</p>
                           <div className="mt-6 flex flex-wrap gap-5">
-                            {p.links.length === 0 && <span className="label">{t("Links coming soon", "链接即将更新")}</span>}
                             {p.links.map((l) => (
                               <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" className="label ul inline-flex items-center gap-1 text-blue">
                                 {l.name} <ArrowUpRight className="h-3 w-3" />
@@ -372,7 +355,6 @@ function Publications({ papers }: { papers: Paper[] }) {
 
 function Figure({ paper, small = false }: { paper: Paper; small?: boolean }) {
   const [broken, setBroken] = useState(false);
-  const { t } = useLanguage();
   const has = paper.figure && !broken;
   return (
     <figure>
@@ -386,19 +368,11 @@ function Figure({ paper, small = false }: { paper: Paper; small?: boolean }) {
           </div>
         )}
       </div>
-      {!small && <figcaption className="label mt-2"><span className="text-blue">Fig.</span> {paper.name} — {has ? t("overview", "概览") : t("figure pending", "插图待补")}</figcaption>}
     </figure>
   );
 }
 
 /* ---------------- § 3 Education: a journey, told city by city ---------------- */
-
-const COORDS: Record<string, string> = {
-  zju: "30.27° N · 120.16° E",
-  thu: "40.00° N · 116.33° E",
-  "tum-x": "48.14° N · 11.58° E",
-  tum: "48.14° N · 11.58° E",
-};
 
 function Education() {
   const { t } = useLanguage();
@@ -408,14 +382,13 @@ function Education() {
 
   return (
     <section className="pad py-20 md:py-28">
-      <SectionHead n="3" title={t("Education", "教育")} />
+      <SectionHead title={t("Education", "教育")} />
 
       <div className="mt-10 grid gap-10 md:grid-cols-12">
         {/* Sticky city: changes as you read */}
         <div className="md:col-span-5">
           <div className="md:sticky md:top-[28vh]">
-            <p className="label">{t("Now reading", "当前")} · <span className="text-blue">{String(active + 1).padStart(2, "0")}</span> / {String(stages.length).padStart(2, "0")}</p>
-            <div className="relative mt-4 h-[clamp(4.5rem,9vw,8.5rem)] overflow-hidden">
+            <div className="relative h-[clamp(4.5rem,9vw,8.5rem)] overflow-hidden">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.p
                   key={cur.city}
@@ -429,7 +402,6 @@ function Education() {
                 </motion.p>
               </AnimatePresence>
             </div>
-            <p className="label mt-3">{COORDS[cur.id]}</p>
             <div className="mt-8 flex gap-2">
               {stages.map((s, i) => (
                 <motion.span key={s.id} animate={{ width: i === active ? 32 : 8, backgroundColor: i === active ? "var(--blue)" : "var(--line)" }} transition={{ duration: 0.5, ease: EASE }} className="h-[3px]" />
@@ -445,16 +417,6 @@ function Education() {
               <p className="label text-blue">{s.period}{s.current ? t("now", "至今") : ""}</p>
               <h3 className="mt-4 font-serif text-4xl leading-[1.05] md:text-6xl">{s.school}</h3>
               <p className="mt-4 text-lg">{s.degree}</p>
-              <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-mute">{s.details}</p>
-              {s.current && (
-                <p className="label mt-6 flex items-center gap-2 text-blue">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping bg-blue opacity-60" />
-                    <span className="relative inline-flex h-1.5 w-1.5 bg-blue" />
-                  </span>
-                  {t("In progress", "进行中")}
-                </p>
-              )}
             </Stage>
           ))}
         </ol>
@@ -472,7 +434,7 @@ function Stage({ active, onEnter, children }: { active: boolean; onEnter: () => 
       ref={ref}
       animate={{ opacity: active ? 1 : 0.22, x: active ? 0 : 12 }}
       transition={{ duration: 0.6, ease: EASE }}
-      className="flex min-h-[48vh] flex-col justify-center py-10"
+      className="flex min-h-[40vh] flex-col justify-center py-8"
     >
       {children}
     </motion.li>
