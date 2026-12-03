@@ -26,64 +26,41 @@ export function Reveal({
   );
 }
 
-/**
- * Full-screen page opener. Every page starts with one:
- * index + label (L3), giant title (L0), lead sentence (L2), optional footer slot.
- */
-export function Hero({
+/** Compact page head: index + label, title with accent dot, lead on the right. */
+export function PageHead({
   index,
   label,
   title,
   lead,
-  children,
-  aside,
+  right,
 }: {
   index: string;
   label: string;
   title: string;
   lead?: string;
-  children?: ReactNode;
-  aside?: ReactNode;
+  right?: ReactNode;
 }) {
   return (
-    <section className="page-pad relative flex min-h-[calc(100svh-4rem)] flex-col justify-between pb-10 pt-10 md:pb-14">
-      <div className="flex items-center justify-between">
-        <span className="t-label">
-          <span className="t-label-ink">{index}</span>
-          <span className="mx-3 inline-block h-px w-8 align-middle bg-[var(--color-line)]" />
-          {label}
-        </span>
-        {aside}
-      </div>
-
+    <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
       <div>
+        <p className="t-label flex items-center">
+          <span className="t-accent font-bold">{index}</span>
+          <span className="mx-3 inline-block h-px w-8 bg-[var(--accent)] opacity-50" />
+          {label}
+        </p>
         <motion.h1
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="t-display"
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="t-title mt-3"
         >
           {title}
+          <span className="t-accent">.</span>
         </motion.h1>
-        {lead && (
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="t-lead mt-8 max-w-2xl text-[var(--color-ink-light)] md:mt-10"
-          >
-            {lead}
-          </motion.p>
-        )}
       </div>
-
-      <div className="mt-12 flex flex-wrap items-end justify-between gap-6 border-t border-[var(--color-line)] pt-5">
-        {children}
-        <a href="#content" onClick={(e) => { e.preventDefault(); document.getElementById("content")?.scrollIntoView({ behavior: "smooth" }); }} className="t-label hover:text-[var(--color-ink)] transition-colors">
-          Scroll ↓
-        </a>
-      </div>
-    </section>
+      {lead && <p className="t-body max-w-md pb-1">{lead}</p>}
+      {right}
+    </header>
   );
 }
 
@@ -98,7 +75,7 @@ export function TextLink({ href, children, external = true }: { href: string; ch
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="t-label t-label-ink link-line"
+      className="t-label t-accent link-line font-bold"
     >
       {children}
     </a>

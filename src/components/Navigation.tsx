@@ -48,7 +48,7 @@ export function Navigation() {
       <header className="fixed inset-x-0 top-0 z-50 h-16 border-b border-[var(--color-line)] bg-[var(--color-bg)]/80 backdrop-blur-xl">
         <div className="page-pad flex h-full items-center justify-between">
           <Link to="/" className="font-display text-[15px] font-bold tracking-[-0.03em]">
-            Zeyu Chen
+            Zeyu Chen<span className="t-accent">.</span>
           </Link>
 
           <nav className="hidden items-center gap-8 lg:flex">
@@ -58,7 +58,7 @@ export function Navigation() {
                 to={l.path}
                 end={l.path === "/"}
                 className={({ isActive }) =>
-                  `t-label relative py-1 transition-colors hover:text-[var(--color-ink)] ${isActive ? "t-label-ink" : ""}`
+                  `t-label relative py-1 transition-colors hover:text-[var(--color-ink)] ${isActive ? "t-label-ink font-bold" : ""}`
                 }
               >
                 {({ isActive }) => (
@@ -67,7 +67,7 @@ export function Navigation() {
                     {isActive && (
                       <motion.span
                         layoutId="nav-underline"
-                        className="absolute -bottom-[1px] left-0 right-0 h-px bg-[var(--color-ink)]"
+                        className="absolute -bottom-[1px] left-0 right-0 h-px bg-[var(--accent)]"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
                       />
                     )}

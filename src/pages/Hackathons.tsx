@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { PageTransition } from "../components/PageTransition";
-import { Hero } from "../components/ui";
+import { PageHead } from "../components/ui";
 import { useLanguage } from "../contexts/LanguageContext";
 
 type CatId = "impact" | "agents" | "humanai" | "creative" | "science";
@@ -20,6 +20,14 @@ interface Project {
 }
 
 const CAT_ORDER: CatId[] = ["impact", "agents", "humanai", "creative", "science"];
+
+const CAT_COLOR: Record<CatId, string> = {
+  impact: "#e08a00",
+  agents: "#7c3aed",
+  humanai: "#2f5bff",
+  creative: "#e5389b",
+  science: "#00a86b",
+};
 
 export function Hackathons() {
   const { t } = useLanguage();
@@ -242,59 +250,61 @@ export function Hackathons() {
 
   return (
     <PageTransition>
-      <Hero
-        index="04"
-        label={t("Hackathons", "黑客松")}
-        title={t("Hackathons", "黑客松")}
-        lead={t(
-          "Forty-eight hours, a team, one idea. Builds from Munich and beyond, 2026.",
-          "四十八小时，一支团队，一个想法。2026 年来自慕尼黑及各地的作品。"
-        )}
-      >
-        <dl className="flex gap-10 md:gap-16">
-          {[
-            { v: everything.length, k: t("Projects", "项目") },
-            { v: wins.length, k: t("Wins", "获奖") },
-            { v: events, k: t("Events", "赛事") },
-          ].map((s) => (
-            <div key={s.k}>
-              <dt className="t-label">{s.k}</dt>
-              <dd className="t-h1 mt-1">{String(s.v).padStart(2, "0")}</dd>
-            </div>
-          ))}
-        </dl>
-      </Hero>
+      <section className="screen page-pad flex flex-col gap-4 py-8">
+        <PageHead
+          index="04"
+          label={t("Hackathons", "黑客松")}
+          title={t("Hackathons", "黑客松")}
+          lead={t("Forty-eight hours, a team, one idea. Builds from Munich and beyond, 2026.", "四十八小时，一支团队，一个想法。2026 年来自慕尼黑及各地的作品。")}
+          right={
+            <dl className="flex gap-8">
+              {[
+                { v: everything.length, k: t("Projects", "项目") },
+                { v: wins.length, k: t("Wins", "获奖") },
+                { v: events, k: t("Events", "赛事") },
+              ].map((s) => (
+                <div key={s.k}>
+                  <dd className="t-h1 t-accent">{String(s.v).padStart(2, "0")}</dd>
+                  <dt className="t-label">{s.k}</dt>
+                </div>
+              ))}
+            </dl>
+          }
+        />
 
-      <section id="content" className="border-t border-[var(--color-line)]">
         {/* Filter */}
-        <div className="page-pad sticky top-16 z-30 border-b border-[var(--color-line)] bg-[var(--color-bg)]/85 backdrop-blur-xl">
-          <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto py-3">
-            {tabs.map((tab) => {
-              const active = cat === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setCat(tab.id)}
-                  className={`t-label relative shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 py-2 transition-colors ${
-                    active ? "text-[var(--color-bg)]" : "hover:text-[var(--color-ink)]"
-                  }`}
-                >
-                  {active && (
-                    <motion.span layoutId="hack-tab" className="absolute inset-0 rounded-full bg-[var(--color-ink)]" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
-                  )}
-                  <span className="relative">
-                    {tab.label} <span className="opacity-60">{counts[tab.id] ?? 0}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto border-y border-[var(--color-line)] py-2">
+          {tabs.map((tab) => {
+            const active = cat === tab.id;
+            const color = tab.id === "all" ? "var(--accent)" : CAT_COLOR[tab.id];
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setCat(tab.id)}
+                className="t-label relative shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 py-1.5 transition-colors"
+                style={active ? { color: "#fff" } : { color: "var(--color-ink-light)" }}
+              >
+                {active && <motion.span layoutId="hack-tab" className="absolute inset-0 rounded-full" style={{ background: color }} transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
+                {!active && <span className="absolute left-2 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full" style={{ background: color }} />}
+                <span className={`relative ${active ? "" : "pl-2"}`}>
+                  {tab.label} <span className="opacity-70">{counts[tab.id] ?? 0}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <AnimatePresence mode="wait">
-          <motion.ul key={cat} initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+          <motion.ul
+            key={cat}
+            initial={still ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="grid min-h-0 flex-1 content-start gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:[grid-template-rows:repeat(4,minmax(0,1fr))]"
+          >
             {filtered.map((p, i) => (
-              <ProjectRow key={p.name} p={p} index={String(i + 1).padStart(2, "0")} catLabel={catLabel[p.category]} />
+              <ProjectCard key={p.name} p={p} index={i} catLabel={catLabel[p.category]} />
             ))}
           </motion.ul>
         </AnimatePresence>
@@ -303,55 +313,45 @@ export function Hackathons() {
   );
 }
 
-function ProjectRow({ p, index, catLabel }: { p: Project; index: string; catLabel: string }) {
+function ProjectCard({ p, index, catLabel }: { p: Project; index: number; catLabel: string }) {
+  const color = CAT_COLOR[p.category];
   return (
     <motion.li
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-8% 0px" }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      className="group page-pad grid min-h-[70svh] items-center gap-8 border-b border-[var(--color-line)] py-14 md:grid-cols-12 md:gap-14 md:py-16"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.03, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="group flex min-h-[128px] overflow-hidden border border-[var(--color-line)] transition-colors duration-300 hover:border-[var(--c)]"
+      style={{ ["--c" as string]: color }}
     >
-      <div className="md:col-span-7">
-        <div className="t-label flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="t-label-ink">{index}</span>
-          <span>{p.date}</span>
-          <span className="inline-block h-px w-6 bg-[var(--color-line)]" />
-          <span>{catLabel}</span>
-        </div>
-        <h2 className="t-h1 mt-6">{p.name}</h2>
-        {p.award && (
-          <p className="t-label t-label-ink mt-5 inline-block border border-[var(--color-ink)] px-3 py-1">{p.award}</p>
-        )}
-        <p className="t-label mt-5">{p.event}</p>
-        <p className="t-body mt-5 max-w-xl">{p.desc}</p>
-        <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1">
-          {p.tags.map((tag) => (
-            <span key={tag} className="t-label">#{tag}</span>
-          ))}
-        </div>
-        {p.links.length > 0 && (
-          <div className="mt-8 flex flex-wrap gap-6">
-            {p.links.map((l) => (
-              <a key={l.name} href={l.url} target={l.url.startsWith("http") && !l.url.includes("zeyuuuchen.github.io") ? "_blank" : undefined} rel="noopener noreferrer" className="t-label t-label-ink link-line inline-flex items-center gap-1 whitespace-nowrap">
-                {l.name} <ArrowUpRight className="h-3 w-3" />
-              </a>
-            ))}
+      <div className="relative w-[38%] shrink-0 overflow-hidden" style={{ background: color }}>
+        {p.thumb ? (
+          <img src={p.thumb} alt={p.name} loading="lazy" className="zoom-img h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full w-full items-end p-3">
+            <span className="font-display text-4xl font-extrabold leading-none tracking-tighter text-white/90">
+              {p.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+            </span>
           </div>
         )}
+        <span className="absolute left-0 top-0 bg-[var(--color-bg)] px-2 py-0.5 t-label font-bold" style={{ color }}>{p.date}</span>
       </div>
 
-      <div className="md:col-span-5">
-        <div className="relative aspect-[4/3] overflow-hidden bg-[var(--color-soft)]">
-          {p.thumb ? (
-            <img src={p.thumb} alt={p.name} loading="lazy" className="mono-img h-full w-full object-cover group-hover:scale-[1.04]" />
-          ) : (
-            <div className="flex h-full w-full items-end p-6">
-              <span className="t-display select-none text-transparent [-webkit-text-stroke:1px_var(--color-ink-light)]" style={{ fontSize: "clamp(4rem, 9vw, 8rem)" }}>
-                {p.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
-              </span>
-            </div>
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-1 p-3">
+        <div className="min-w-0">
+          <p className="t-label truncate" style={{ color }}>{catLabel}</p>
+          <h2 className="t-h3 mt-0.5 truncate text-[1.05rem]">{p.name}</h2>
+          {p.award && (
+            <span className="t-label mt-1 inline-block px-2 py-0.5 font-bold text-white" style={{ background: color }}>{p.award}</span>
           )}
+          <p className="t-label mt-1.5 line-clamp-1 text-[10px]">{p.event}</p>
+          <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-[var(--color-ink-light)]">{p.desc}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3">
+          {p.links.map((l) => (
+            <a key={l.name} href={l.url} target={l.url.includes("zeyuuuchen.github.io") ? undefined : "_blank"} rel="noopener noreferrer" className="t-label link-line inline-flex items-center gap-0.5 whitespace-nowrap font-bold" style={{ color }}>
+              {l.name} <ArrowUpRight className="h-3 w-3" />
+            </a>
+          ))}
         </div>
       </div>
     </motion.li>

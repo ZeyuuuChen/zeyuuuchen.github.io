@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { PageTransition } from "../components/PageTransition";
-import { Hero, Pill, Reveal, TextLink } from "../components/ui";
+import { PageHead } from "../components/ui";
+import { motion } from "motion/react";
 import { useLanguage } from "../contexts/LanguageContext";
 
 const researchImages = import.meta.glob("/public/figs/research/*.{png,jpg,jpeg,webp,gif}", { eager: true });
@@ -135,88 +136,89 @@ export function Research() {
 
   return (
     <PageTransition>
-      <Hero
-        index="02"
-        label={t("Research", "科研")}
-        title={t("Research", "科学研究")}
-        lead={t(
-          "3D vision, generative models and human-centered AI. Selected papers, each with the figure that tells the story.",
-          "三维视觉、生成模型与以人为中心的 AI。每篇论文配一张最能说明问题的图。"
-        )}
-        aside={
-          <a
-            href="https://scholar.google.com/citations?user=6TxMnK4AAAAJ&hl"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="t-label t-label-ink link-line inline-flex items-center gap-1 whitespace-nowrap"
-          >
-            Google Scholar <ArrowUpRight className="h-3 w-3" />
-          </a>
-        }
-      >
-        <span className="t-label">
-          {papers.length} {t("selected papers", "篇代表作")}
-        </span>
-      </Hero>
+      <section className="screen page-pad flex flex-col gap-5 py-8">
+        <PageHead
+          index="02"
+          label={t("Research", "科研")}
+          title={t("Research", "科学研究")}
+          lead={t(
+            "3D vision, generative models and human-centered AI. Seven selected papers, each with the figure that tells the story.",
+            "三维视觉、生成模型与以人为中心的 AI。七篇代表作，每篇配一张最能说明问题的图。"
+          )}
+          right={
+            <a
+              href="https://scholar.google.com/citations?user=6TxMnK4AAAAJ&hl"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="t-label inline-flex items-center gap-1 whitespace-nowrap border border-[var(--accent)] px-4 py-2 font-bold t-accent transition-colors hover:bg-[var(--accent)] hover:text-[var(--color-bg)]"
+            >
+              Google Scholar <ArrowUpRight className="h-3 w-3" />
+            </a>
+          }
+        />
 
-      <section id="content" className="page-pad">
-        {papers.map((paper, idx) => (
-          <PaperRow key={paper.title} paper={paper} index={String(idx + 1).padStart(2, "0")} flip={idx % 2 === 1} />
-        ))}
+        <ol className="flex min-h-0 flex-1 flex-col border-t border-[var(--color-ink)]">
+          {papers.map((paper, idx) => (
+            <PaperRow key={paper.title} paper={paper} index={String(idx + 1).padStart(2, "0")} i={idx} />
+          ))}
+        </ol>
       </section>
     </PageTransition>
   );
 }
 
-function PaperRow({ paper, index, flip }: { paper: Paper; index: string; flip: boolean }) {
+function PaperRow({ paper, index, i }: { paper: Paper; index: string; i: number }) {
   const [broken, setBroken] = useState(false);
   const showFigure = paper.figure && !broken;
+  const accepted = paper.venue === "NeurIPS";
 
   return (
-    <article className="grid min-h-[80svh] items-center gap-8 border-t border-[var(--color-line)] py-16 md:grid-cols-12 md:gap-14 md:py-20">
-      <Reveal className={`md:col-span-7 ${flip ? "md:order-2" : ""}`}>
-        <div className="flex aspect-[16/10] items-center justify-center overflow-hidden border border-[var(--color-line)] bg-white">
-          {showFigure ? (
-            <img
-              src={paper.figure}
-              alt={paper.name}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              onError={() => setBroken(true)}
-              className="h-full w-full object-contain transition-transform duration-[1200ms] ease-out hover:scale-[1.03]"
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col justify-between bg-[var(--color-ink)] p-8 text-[var(--color-bg)]">
-              <span className="font-mono text-xs uppercase tracking-[0.2em] opacity-60">{paper.venue} {paper.year}</span>
-              <span className="t-display" style={{ fontSize: "clamp(2.5rem, 7vw, 6rem)" }}>{paper.name}</span>
-            </div>
-          )}
-        </div>
-      </Reveal>
+    <motion.li
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.1 + i * 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      className="group grid flex-1 grid-cols-[2rem_1fr] items-center gap-x-4 gap-y-1 border-b border-[var(--color-line)] py-2 transition-colors hover:bg-accent-soft md:grid-cols-[2rem_6.5rem_7.5rem_1fr_11rem] md:gap-x-6 md:px-2"
+    >
+      <span className="t-label t-accent font-bold">{index}</span>
 
-      <Reveal delay={0.1} className={`md:col-span-5 ${flip ? "md:order-1" : ""}`}>
-        <div className="t-label flex items-center gap-3">
-          <span className="t-label-ink">{index}</span>
-          <span>{paper.venue} {paper.year}</span>
-          <span className="inline-block h-px w-6 bg-[var(--color-line)]" />
-          <span>{paper.status}</span>
-        </div>
-        <h2 className="t-h2 mt-6">{paper.name}</h2>
-        <h3 className="t-h3 mt-3 font-medium text-[var(--color-ink-light)]">{paper.title}</h3>
-        <p className="t-body mt-5">{paper.summary}</p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          {paper.tags.map((tag) => (
-            <Pill key={tag}>{tag}</Pill>
-          ))}
-        </div>
-        {paper.links.length > 0 && (
-          <div className="mt-8 flex flex-wrap gap-6">
-            {paper.links.map((l) => (
-              <TextLink key={l.name} href={l.url}>{l.name} ↗</TextLink>
-            ))}
+      {/* Figure */}
+      <div className="hidden aspect-[16/10] overflow-hidden border border-[var(--color-line)] bg-white md:block">
+        {showFigure ? (
+          <img src={paper.figure} alt={paper.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="zoom-img h-full w-full object-contain" />
+        ) : (
+          <div className="flex h-full w-full items-end bg-[var(--accent)] p-2 text-white">
+            <span className="font-display text-sm font-extrabold leading-none tracking-tight">{paper.name}</span>
           </div>
         )}
-      </Reveal>
-    </article>
+      </div>
+
+      {/* Venue */}
+      <div className="col-start-2 md:col-start-auto">
+        <div className="t-label t-label-ink font-bold">{paper.venue} {paper.year}</div>
+        <span
+          className="t-label mt-1 inline-block px-2 py-0.5"
+          style={accepted ? { background: "var(--accent)", color: "var(--color-bg)" } : { border: "1px solid var(--color-line)" }}
+        >
+          {paper.status}
+        </span>
+      </div>
+
+      {/* Title + summary */}
+      <div className="col-start-2 min-w-0 md:col-start-auto">
+        <h2 className="t-h3 leading-tight">{paper.name}<span className="t-body ml-2 text-[12px] font-normal">{paper.tags.join(" · ")}</span></h2>
+        <p className="mt-0.5 line-clamp-1 text-[12.5px] font-medium leading-snug text-[var(--color-ink)]">{paper.title}</p>
+        <p className="t-body mt-0.5 line-clamp-2 text-[12.5px] leading-snug">{paper.summary}</p>
+      </div>
+
+      {/* Links */}
+      <div className="col-start-2 flex flex-wrap gap-x-4 gap-y-1 md:col-start-auto md:justify-end">
+        {paper.links.length === 0 && <span className="t-label opacity-50">—</span>}
+        {paper.links.map((l) => (
+          <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" className="t-label t-accent link-line font-bold">
+            {l.name} ↗
+          </a>
+        ))}
+      </div>
+    </motion.li>
   );
 }

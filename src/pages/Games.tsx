@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowUpRight, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 import { PageTransition } from "../components/PageTransition";
+import { PageHead } from "../components/ui";
 import { useLanguage } from "../contexts/LanguageContext";
 
 interface Game {
@@ -13,6 +14,7 @@ interface Game {
   how: string;
   src: string;
   cover?: string;
+  color: string;
   tags: string[];
   github: string;
 }
@@ -37,6 +39,7 @@ export function Games() {
       how: t("Mouse or touch · point and click", "鼠标或触屏 · 点击交互"),
       src: "/HalloWelt/index.html",
       cover: "/thumbs/hallowelt.jpg",
+      color: "#ff4d6d",
       tags: ["Education", "Exploration", "German"],
       github: "https://github.com/ZeyuuuChen/HalloWelt",
     },
@@ -52,6 +55,7 @@ export function Games() {
       how: t("Drag to turn the room · scroll to zoom · tap a lens to look through it", "拖动旋转房间 · 滚轮缩放 · 点击透镜观察"),
       src: "/Spectrum/index.html",
       cover: "/thumbs/spectrum.jpg",
+      color: "#00a6d6",
       tags: ["Puzzle", "three.js", "Light"],
       github: "https://github.com/ZeyuuuChen/spectrum-source",
     },
@@ -80,52 +84,44 @@ export function Games() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="flex min-h-[calc(100svh-4rem)] flex-col"
+            className="screen page-pad flex flex-col gap-6 py-8"
           >
-            <div className="page-pad flex items-center justify-between pt-10">
-              <span className="t-label">
-                <span className="t-label-ink">05</span>
-                <span className="mx-3 inline-block h-px w-8 align-middle bg-[var(--color-line)]" />
-                {t("Games", "游戏")}
-              </span>
-              <span className="t-label">{t("Pick one to play", "选一个来玩")}</span>
-            </div>
-
-            <div className="mt-10 grid flex-1 border-t border-[var(--color-line)] md:grid-cols-2">
-              {games.map((g, i) => (
+            <PageHead
+              index="05"
+              label={t("Games", "游戏")}
+              title={t("Games", "游戏")}
+              lead={t("Two projects you can play right here. Pick one.", "两个可以直接在这里玩的项目，选一个吧。")}
+            />
+            <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-2 md:gap-6">
+              {games.map((g) => (
                 <button
                   key={g.id}
                   onClick={() => open(g)}
                   onMouseEnter={() => setHover(g.id)}
                   onMouseLeave={() => setHover(null)}
-                  className={`group relative flex min-h-[60svh] cursor-pointer flex-col justify-between overflow-hidden p-6 text-left transition-opacity duration-500 md:min-h-0 md:p-10 ${
-                    i === 0 ? "border-b border-[var(--color-line)] md:border-b-0 md:border-r" : ""
-                  } ${hover && hover !== g.id ? "opacity-40" : "opacity-100"}`}
+                  className={`group flex min-h-[420px] cursor-pointer flex-col overflow-hidden border text-left transition-all duration-500 md:min-h-0 ${
+                    hover && hover !== g.id ? "opacity-50" : "opacity-100"
+                  }`}
+                  style={{ borderColor: g.color }}
                 >
-                  {/* cover, revealed on hover */}
-                  {g.cover && (
-                    <img
-                      src={g.cover}
-                      alt=""
-                      className="mono-img pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-[0.18]"
-                    />
-                  )}
-
-                  <div className="relative flex items-start justify-between">
-                    <span className="t-label t-label-ink">{g.n}</span>
-                    <span className="t-label max-w-[16rem] text-right">{g.badge}</span>
+                  <div className="relative min-h-0 flex-1 overflow-hidden" style={{ background: g.color }}>
+                    {g.cover && <img src={g.cover} alt="" className="zoom-img h-full w-full object-cover" />}
+                    <span className="t-label absolute left-4 top-4 bg-[var(--color-bg)] px-2 py-1 font-bold" style={{ color: g.color }}>{g.n}</span>
+                    <span className="t-label absolute right-4 top-4 bg-[var(--color-bg)] px-2 py-1 text-[var(--color-ink)]">{g.badge}</span>
                   </div>
-
-                  <div className="relative">
-                    <h2 className="t-display" style={{ fontSize: "clamp(3rem, 8vw, 8rem)" }}>{g.title}</h2>
-                    <p className="t-body mt-6 max-w-md">{g.blurb}</p>
-                    <div className="mt-8 flex items-center justify-between">
-                      <div className="flex flex-wrap gap-x-4">
-                        {g.tags.map((tag) => <span key={tag} className="t-label">#{tag}</span>)}
-                      </div>
-                      <span className="t-label t-label-ink inline-flex items-center gap-2 border border-[var(--color-ink)] px-4 py-2 transition-colors duration-300 group-hover:bg-[var(--color-ink)] group-hover:text-[var(--color-bg)]">
+                  <div className="p-5 md:p-6">
+                    <div className="flex items-end justify-between gap-4">
+                      <h2 className="t-h1" style={{ fontSize: "clamp(2rem, 4vw, 3.75rem)" }}>{g.title}</h2>
+                      <span className="t-label inline-flex shrink-0 items-center gap-2 px-4 py-2 font-bold text-white transition-transform duration-300 group-hover:translate-x-1" style={{ background: g.color }}>
                         {t("Play", "开始")} <ArrowUpRight className="h-3.5 w-3.5" />
                       </span>
+                    </div>
+                    <p className="t-body mt-3 max-w-xl text-[13px] leading-relaxed">{g.blurb}</p>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                      <div className="flex flex-wrap gap-x-4">
+                        {g.tags.map((tag) => <span key={tag} className="t-label" style={{ color: g.color }}>#{tag}</span>)}
+                      </div>
+                      <span className="t-label">{g.how}</span>
                     </div>
                   </div>
                 </button>
@@ -140,12 +136,13 @@ export function Games() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             className={expanded ? "fixed inset-0 z-[100] flex flex-col bg-[var(--color-bg)]" : "flex h-[calc(100svh-4rem)] flex-col"}
+            style={{ ["--accent" as string]: active.color }}
           >
             <div className="page-pad flex items-center justify-between gap-4 border-b border-[var(--color-line)] py-3">
               <button onClick={close} className="t-label t-label-ink inline-flex cursor-pointer items-center gap-2 link-line">
                 <ArrowLeft className="h-3.5 w-3.5" /> {t("All games", "全部游戏")}
               </button>
-              <span className="t-h3 hidden md:block">{active.title}</span>
+              <span className="t-h3 t-accent hidden md:block">{active.title}</span>
               <div className="flex items-center gap-1">
                 <button onClick={() => setSession((s) => s + 1)} title={t("Restart", "重新开始")} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--color-ink-light)] hover:text-[var(--color-ink)]">
                   <RotateCcw className="h-4 w-4" />

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowUpRight, Play, X } from "lucide-react";
+import { Play, X } from "lucide-react";
 import { PageTransition } from "../components/PageTransition";
-import { Hero, Reveal } from "../components/ui";
+import { PageHead } from "../components/ui";
 import { useLanguage } from "../contexts/LanguageContext";
 
 const imageModules = import.meta.glob('/public/figs/portfolio/*.{png,jpg,JPG,jpeg,webp,gif}', { eager: true });
@@ -51,85 +51,64 @@ export function Portfolio() {
 
   return (
     <PageTransition>
-      <Hero
-        index="03"
-        label={t("Portfolio", "作品集")}
-        title={t("Portfolio", "作品集")}
-        lead={t("Photography and film. Places, light and the people in between.", "摄影与影像：地点、光线，以及其间的人。")}
-        aside={<span className="t-label">{displayImages.length} {t("photographs", "张照片")}</span>}
-      >
-        <div className="flex flex-wrap gap-x-8 gap-y-2">
-          {channels.map((c) => (
-            <a key={c.name} href={c.url} target="_blank" rel="noopener noreferrer" className="t-label t-label-ink link-line">
-              {c.name} {c.handle} ↗
-            </a>
-          ))}
-        </div>
-      </Hero>
+      <section className="page-pad flex flex-col gap-6 py-8">
+        <PageHead
+          index="03"
+          label={t("Portfolio", "作品集")}
+          title={t("Portfolio", "作品集")}
+          lead={t("Photography and film. Places, light and the people in between.", "摄影与影像：地点、光线，以及其间的人。")}
+          right={
+            <div className="flex flex-col items-end gap-1.5">
+              {channels.map((c) => (
+                <a key={c.name} href={c.url} target="_blank" rel="noopener noreferrer" className="t-label t-accent link-line font-bold">
+                  {c.name} {c.handle} ↗
+                </a>
+              ))}
+            </div>
+          }
+        />
 
-      {/* Photographs */}
-      <section id="content" className="page-pad border-t border-[var(--color-line)] py-16 md:py-24">
-        <Reveal>
-          <div className="mb-10 flex items-end justify-between md:mb-14">
-            <h2 className="t-h1">{t("Photographs", "摄影")}</h2>
-            <span className="t-label hidden md:block">“If your pictures aren't good enough, you're not close enough.” — Robert Capa</span>
+        {/* Film strip + count */}
+        <div className="grid gap-3 border-y border-[var(--color-line)] py-4 sm:grid-cols-[1fr_1fr_auto] sm:items-stretch">
+          {videos.map((v) => (
+            <button key={v.id} onClick={() => setActiveVideo(v.id)} className="group flex cursor-pointer items-center gap-4 text-left">
+              <span className="relative block aspect-video w-40 shrink-0 overflow-hidden bg-[var(--accent)]">
+                <img src={`https://img.youtube.com/vi/${v.id}/maxresdefault.jpg`} alt={v.title} referrerPolicy="no-referrer" className="zoom-img h-full w-full object-cover" />
+                <span className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/10">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent)] text-white"><Play className="ml-0.5 h-3.5 w-3.5" fill="currentColor" /></span>
+                </span>
+              </span>
+              <span>
+                <span className="t-label t-accent block font-bold">{v.title}</span>
+                <span className="t-h3 mt-1 block">{t("Watch on YouTube", "在 YouTube 观看")}</span>
+              </span>
+            </button>
+          ))}
+          <div className="flex items-center sm:justify-end">
+            <div className="text-right">
+              <div className="t-h1 t-accent">{String(displayImages.length).padStart(2, "0")}</div>
+              <div className="t-label">{t("photographs", "张照片")}</div>
+            </div>
           </div>
-        </Reveal>
-        <div className="columns-1 gap-3 sm:columns-2 lg:columns-3 md:gap-4">
+        </div>
+
+        {/* Photographs */}
+        <div id="content" className="columns-2 gap-2 md:columns-3 md:gap-3 xl:columns-4">
           {displayImages.map((src, i) => (
             <motion.button
               key={src}
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-5% 0px" }}
-              transition={{ duration: 0.8, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.7, delay: (i % 4) * 0.06, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => setSelectedImage(src)}
-              className="group mb-3 block w-full cursor-zoom-in overflow-hidden break-inside-avoid md:mb-4"
+              className="group mb-2 block w-full cursor-zoom-in overflow-hidden break-inside-avoid md:mb-3"
             >
-              <img
-                src={src}
-                alt={`Photograph ${i + 1}`}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="mono-img h-auto w-full object-cover group-hover:scale-[1.03]"
-              />
+              <img src={src} alt={`Photograph ${i + 1}`} loading="lazy" referrerPolicy="no-referrer" className="zoom-img h-auto w-full object-cover" />
             </motion.button>
           ))}
         </div>
-      </section>
-
-      {/* Film */}
-      <section className="page-pad border-t border-[var(--color-line)] py-16 md:py-24">
-        <Reveal>
-          <div className="mb-10 flex items-end justify-between md:mb-14">
-            <h2 className="t-h1">{t("Film", "影像")}</h2>
-            <a href="https://www.youtube.com/@ZeyuuuuChen" target="_blank" rel="noopener noreferrer" className="t-label t-label-ink link-line inline-flex items-center gap-1">
-              YouTube <ArrowUpRight className="h-3 w-3" />
-            </a>
-          </div>
-        </Reveal>
-        <div className="grid gap-4 md:grid-cols-2 md:gap-6">
-          {videos.map((v, i) => (
-            <Reveal key={v.id} delay={i * 0.08}>
-              <button onClick={() => setActiveVideo(v.id)} className="group block w-full cursor-pointer text-left">
-                <div className="relative aspect-video overflow-hidden bg-[var(--color-soft)]">
-                  <img
-                    src={`https://img.youtube.com/vi/${v.id}/maxresdefault.jpg`}
-                    alt={v.title}
-                    referrerPolicy="no-referrer"
-                    className="mono-img h-full w-full object-cover group-hover:scale-[1.03]"
-                  />
-                  <span className="absolute inset-0 flex items-center justify-center">
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-bg)] text-[var(--color-ink)] transition-transform duration-500 group-hover:scale-110">
-                      <Play className="ml-0.5 h-5 w-5" fill="currentColor" />
-                    </span>
-                  </span>
-                </div>
-                <p className="t-label mt-4">{v.title}</p>
-              </button>
-            </Reveal>
-          ))}
-        </div>
+        <p className="t-label text-center">“If your pictures aren't good enough, you're not close enough.” — Robert Capa</p>
       </section>
 
       {/* Lightbox */}

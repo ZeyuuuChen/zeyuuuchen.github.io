@@ -38,19 +38,37 @@ function AnimatedRoutes() {
   );
 }
 
+const ACCENT: Record<string, string> = {
+  "/": "acc-home",
+  "/education": "acc-education",
+  "/research": "acc-research",
+  "/portfolio": "acc-portfolio",
+  "/hackathons": "acc-hackathons",
+  "/games": "acc-games",
+};
+// Pages designed to fit one screen on desktop don't need the footer.
+const NO_FOOTER = new Set(["/", "/education", "/research", "/hackathons", "/games"]);
+
+function Shell() {
+  const { pathname } = useLocation();
+  return (
+    <div className={`min-h-screen bg-[var(--color-bg)] font-body text-[var(--color-ink)] ${ACCENT[pathname] ?? "acc-home"}`}>
+      <Navigation />
+      <main className="pt-16">
+        <AnimatedRoutes />
+      </main>
+      {!NO_FOOTER.has(pathname) && <Footer />}
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
         <Router>
           <ScrollToTop />
-          <div className="min-h-screen bg-[var(--color-bg)] font-body text-[var(--color-ink)] transition-colors duration-500">
-            <Navigation />
-            <main className="pt-16">
-              <AnimatedRoutes />
-            </main>
-            <Footer />
-          </div>
+          <Shell />
         </Router>
       </LanguageProvider>
     </ThemeProvider>
