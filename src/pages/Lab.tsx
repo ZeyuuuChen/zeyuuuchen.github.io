@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
-import { ArrowUpRight, Maximize2, Minimize2, RotateCcw, X } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { NextSection, Page } from "../components/Shell";
 import { ParticleText } from "../components/ParticleText";
+import { Playable } from "../components/Arcade";
 import { CAT_ORDER, EVENTS, catLabels, getProjects } from "../data/content";
 import type { CatId, Project } from "../data/content";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -337,83 +338,5 @@ function Spotlight({ p, label }: { p: Project; label: string }) {
         <p className="mt-3 line-clamp-2 text-[14px] leading-relaxed text-mute">{p.desc}</p>
       </div>
     </article>
-  );
-}
-
-/* ---------- Playable ---------- */
-
-function Playable() {
-  const { t } = useLanguage();
-  const [game, setGame] = useState<null | { title: string; src: string; how: string }>(null);
-  const [full, setFull] = useState(false);
-  const [session, setSession] = useState(0);
-  const games = [
-    { title: "HalloWelt", src: "/HalloWelt/index.html", cover: "/thumbs/hallowelt.jpg", badge: t("1st place · Claude Builders Club @ TUM", "第一名 · Claude Builders Club @ TUM"), how: t("Point and click", "点击交互"), blurb: t("Learn German by exploring maps and talking to NPCs.", "在地图中探索、与 NPC 对话来学德语。") },
-    { title: "Spectrum · 光谱", src: "/Spectrum/index.html", cover: "/thumbs/spectrum.jpg", badge: "Game Jam Munich", how: t("Drag to turn · scroll to zoom · tap a lens", "拖动旋转 · 滚轮缩放 · 点击透镜"), blurb: t("A puzzle game about light, lenses and a prism.", "关于光、透镜与棱镜的解谜游戏。") },
-  ];
-
-  useEffect(() => {
-    if (!game) return;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { if (full) setFull(false); else setGame(null); } };
-    window.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
-  }, [game, full]);
-
-  return (
-    <section className="pad pb-24 md:pb-32">
-      <div className="flex items-end justify-between pt-10">
-        <h2 className="font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
-          {t("Play", "试玩")}<span className="text-blue">.</span>
-        </h2>
-      </div>
-      <div className="mt-10 grid gap-5 md:grid-cols-2">
-        {games.map((g) => (
-          <button key={g.title} onClick={() => { setSession((s) => s + 1); setGame(g); }} className="group relative aspect-[16/10] cursor-pointer overflow-hidden text-left">
-            <Duotone src={g.cover} alt={g.title} />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-white">
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/70">{g.badge}</p>
-                <h3 className="mt-2 font-display text-4xl font-extrabold tracking-[-0.04em] md:text-5xl">{g.title}</h3>
-              </div>
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center bg-blue transition-transform duration-500 group-hover:scale-110">
-                <span className="ml-1 h-0 w-0 border-y-[9px] border-l-[14px] border-y-transparent border-l-white" />
-              </span>
-            </div>
-          </button>
-        ))}
-      </div>
-
-      <AnimatePresence>
-        {game && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 p-0 backdrop-blur-sm md:p-8"
-          >
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              transition={{ duration: 0.45, ease: EASE }}
-              className={`flex flex-col overflow-hidden bg-[#050506] ${full ? "fixed inset-0" : "h-full w-full max-w-7xl md:h-[86vh]"}`}
-            >
-              <div className="flex items-center justify-between px-4 py-2.5 text-white">
-                <span className="font-mono text-xs uppercase tracking-[0.14em]"><span className="text-blue">▶</span> {game.title}</span>
-                <span className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-white/50 md:block">{game.how}</span>
-                <div className="flex items-center gap-1">
-                  <button onClick={() => setSession((s) => s + 1)} className="flex h-8 w-8 cursor-pointer items-center justify-center text-white/60 hover:text-white" title="Restart"><RotateCcw className="h-4 w-4" /></button>
-                  <button onClick={() => setFull((f) => !f)} className="flex h-8 w-8 cursor-pointer items-center justify-center text-white/60 hover:text-white" title="Full screen">{full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
-                  <button onClick={() => { setFull(false); setGame(null); }} className="flex h-8 w-8 cursor-pointer items-center justify-center text-white/60 hover:text-white" title="Close"><X className="h-4 w-4" /></button>
-                </div>
-              </div>
-              <iframe key={session} src={game.src} title={game.title} allow="fullscreen; autoplay" className="min-h-0 w-full flex-1 border-0 bg-black" />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
   );
 }
