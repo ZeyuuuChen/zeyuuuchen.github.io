@@ -1,76 +1,55 @@
 import { useEffect } from "react";
-import { HashRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import { HashRouter as Router, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence } from "motion/react";
-import { Navigation } from "./components/Navigation";
-import { Footer } from "./components/Footer";
 import { LanguageProvider } from "./contexts/LanguageContext";
-import { ThemeProvider } from "./contexts/ThemeContext";
+import { Curtain, ScrollReset, TopBar, toneFor } from "./components/Shell";
 import { Home } from "./pages/Home";
-import { Research } from "./pages/Research";
-import { Portfolio } from "./pages/Portfolio";
-import { Education } from "./pages/Education";
-import { Games } from "./pages/Games";
-import { Hackathons } from "./pages/Hackathons";
+import { Academic } from "./pages/Academic";
+import { Lab } from "./pages/Lab";
+import { Life } from "./pages/Life";
 import { Stats } from "./pages/Stats";
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-  }, [pathname]);
-  return null;
-}
-
-function AnimatedRoutes() {
+function Routed() {
   const location = useLocation();
-  return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<Home />} />
-        <Route path="/education" element={<Education />} />
-        <Route path="/research" element={<Research />} />
-        <Route path="/portfolio" element={<Portfolio />} />
-        <Route path="/hackathons" element={<Hackathons />} />
-        <Route path="/games" element={<Games />} />
-        <Route path="/admin-stats" element={<Stats />} />
-      </Routes>
-    </AnimatePresence>
-  );
-}
+  const tone = toneFor(location.pathname);
 
-const ACCENT: Record<string, string> = {
-  "/": "acc-home",
-  "/education": "acc-education",
-  "/research": "acc-research",
-  "/portfolio": "acc-portfolio",
-  "/hackathons": "acc-hackathons",
-  "/games": "acc-games",
-};
-// Pages designed to fit one screen on desktop don't need the footer.
-const NO_FOOTER = new Set(["/", "/education", "/research", "/hackathons", "/games"]);
+  // Overscroll and the browser chrome follow the section tone.
+  useEffect(() => {
+    document.documentElement.dataset.tone = tone;
+    document.documentElement.classList.remove("dark", "light");
+  }, [tone]);
 
-function Shell() {
-  const { pathname } = useLocation();
   return (
-    <div className={`min-h-screen bg-[var(--color-bg)] font-body text-[var(--color-ink)] ${ACCENT[pathname] ?? "acc-home"}`}>
-      <Navigation />
-      <main className="pt-16">
-        <AnimatedRoutes />
-      </main>
-      {!NO_FOOTER.has(pathname) && <Footer />}
+    <div data-tone={tone} className={`min-h-screen bg-[var(--bg)] text-[var(--fg)] transition-colors duration-700 ${tone === "film" ? "grain" : ""}`}>
+      <TopBar />
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<Home />} />
+          <Route path="/academic" element={<Academic />} />
+          <Route path="/lab" element={<Lab />} />
+          <Route path="/life" element={<Life />} />
+          <Route path="/admin-stats" element={<Stats />} />
+          {/* Old addresses keep working */}
+          <Route path="/research" element={<Navigate to="/academic" replace />} />
+          <Route path="/education" element={<Navigate to="/academic" replace />} />
+          <Route path="/hackathons" element={<Navigate to="/lab" replace />} />
+          <Route path="/games" element={<Navigate to="/lab" replace />} />
+          <Route path="/portfolio" element={<Navigate to="/life" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AnimatePresence>
+      <Curtain />
     </div>
   );
 }
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <Router>
-          <ScrollToTop />
-          <Shell />
-        </Router>
-      </LanguageProvider>
-    </ThemeProvider>
+    <LanguageProvider>
+      <Router>
+        <ScrollReset />
+        <Routed />
+      </Router>
+    </LanguageProvider>
   );
 }
