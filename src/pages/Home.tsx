@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { motion } from "motion/react";
+import type { ReactNode, RefObject } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { Page } from "../components/Shell";
 import { CONTACT } from "../data/content";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -11,145 +11,157 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 type Door = "/academic" | "/lab" | "/life";
 
 /**
- * The cover. Name and photo up top, a one-line intro whose three verbs
- * are the three ways in, and three big doors along the bottom.
- * Hovering a verb lights its door, and the other way round.
+ * The cover: a collage. Giant name bleeding off the bottom, a tilted photo,
+ * and three hand-drawn stickers that are the ways in. The intro's verbs
+ * point at the same three places: hover one and its sticker lights up.
  */
 export function Home() {
   const { t } = useLanguage();
-  const [hot, setHot] = useState<Door | null>(null);
   const area = useRef<HTMLElement>(null);
+  const [hot, setHot] = useState<Door | null>(null);
 
-  const doors: { to: Door; n: string; name: string; sub: string; face: string; icon: ReactNode }[] = [
-    { to: "/academic", n: "01", name: t("Academic", "学术"), sub: t("Papers & research", "论文与研究"), face: "font-serif text-[2.4rem] md:text-[3rem]", icon: <SphereDoodle /> },
-    { to: "/lab", n: "02", name: t("Lab", "创造"), sub: t("Hackathons & games", "黑客松与游戏"), face: "font-mono text-[1.6rem] font-bold uppercase tracking-[0.12em] md:text-[2rem]", icon: <BoltDoodle /> },
-    { to: "/life", n: "03", name: t("Life", "生活"), sub: t("Photos & films", "摄影与影像"), face: "font-serif text-[2.4rem] italic md:text-[3rem]", icon: <CameraDoodle /> },
-  ];
+  // The collage leans a little towards the cursor, in two depths.
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const px = useSpring(mx, { stiffness: 60, damping: 20 });
+  const py = useSpring(my, { stiffness: 60, damping: 20 });
+  const farX = useTransform(px, (v) => v * 22);
+  const farY = useTransform(py, (v) => v * 14);
+  const nearX = useTransform(px, (v) => v * -12);
+  const nearY = useTransform(py, (v) => v * -8);
 
-  const verb = (to: Door, word: string, n: string) => <Verb to={to} n={n} hot={hot === to} onHot={setHot}>{word}</Verb>;
+  const verb = (to: Door, word: string, n: string) => (
+    <Verb to={to} n={n} hot={hot === to} onHot={setHot}>{word}</Verb>
+  );
 
   return (
     <Page>
-      <section ref={area} className="pad relative flex min-h-[100svh] flex-col pb-5 pt-20 md:pb-6 md:pt-24">
-        {/* ---------- name, intro, photo ---------- */}
-        <div className="grid flex-1 items-center gap-8 md:grid-cols-12">
-          <div className="md:col-span-8 lg:col-span-8">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 1 }} className="flex flex-wrap items-center gap-x-5 gap-y-1">
-              <span className="label text-[var(--fg)]">{t("PhD researcher · TU Munich", "博士研究生 · 慕尼黑工业大学")}</span>
-              <Clock />
-            </motion.div>
+      <section
+        ref={area}
+        onMouseMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          mx.set((e.clientX - r.left) / r.width - 0.5);
+          my.set((e.clientY - r.top) / r.height - 0.5);
+        }}
+        className="relative h-[100svh] min-h-[640px] overflow-hidden"
+      >
+        {/* ---------- meta ---------- */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3, duration: 1 }}
+          className="pad absolute left-0 top-6 z-20 flex flex-col gap-1 md:flex-row md:gap-5"
+        >
+          <span className="label text-[var(--fg)]">{t("PhD researcher · TU Munich", "博士研究生 · 慕尼黑工业大学")}</span>
+          <Clock />
+        </motion.div>
 
-            <h1 className="mt-5 flex select-none flex-wrap items-baseline whitespace-nowrap font-display text-[clamp(3.6rem,11vw,11.5rem)] leading-[0.85] tracking-[-0.06em]">
-              <Letters text="Zeyu" delay={0.15} />
-              <span className="inline-block w-[0.22em]" />
-              <Letters text="CHEN" delay={0.4} />
-              <motion.span
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.9, type: "spring", stiffness: 300, damping: 12 }}
-                className="inline-block font-extrabold text-blue"
-              >
-                .
-              </motion.span>
-            </h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8, duration: 1, ease: EASE }}
-              className="mt-7 max-w-[38rem] text-[clamp(1.2rem,1.9vw,1.7rem)] font-light leading-[1.45]"
-            >
-              {t("I ", "我")}
-              {verb("/academic", t("research", "研究"), "01")}
-              {t(" how machines see in 3D, ", "机器如何看见三维世界，在 48 小时里")}
-              {verb("/lab", t("build", "创造"), "02")}
-              {t(" things in 48 hours, and ", "产品，带着相机去")}
-              {verb("/life", t("wander", "漫游"), "03")}
-              {t(" with a camera.", "。")}
-            </motion.p>
-
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1, duration: 1 }} className="mt-6 flex flex-wrap gap-x-5 gap-y-1">
-              {[
-                ["Email", CONTACT.email],
-                ["GitHub", CONTACT.github],
-                ["LinkedIn", CONTACT.linkedin],
-                ["Scholar", CONTACT.scholar],
-              ].map(([n, u]) => (
-                <a key={n} href={u} target={u.startsWith("mailto") ? undefined : "_blank"} rel="noopener noreferrer" className="label ul transition-colors hover:text-[var(--fg)]">
-                  {n}
-                </a>
-              ))}
-            </motion.div>
+        {/* ---------- intro: three verbs, three ways in ---------- */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.9, duration: 1, ease: EASE }}
+          className="pad absolute left-0 top-[24%] z-20 max-w-[30rem] md:top-[23%]"
+        >
+          <p className="text-[19px] font-light leading-[1.6] md:text-[23px]">
+            {t("I ", "我")}
+            {verb("/academic", t("research", "研究"), "01")}
+            {t(" how machines see in 3D, ", "机器如何看见三维世界，在 48 小时里")}
+            {verb("/lab", t("build", "创造"), "02")}
+            {t(" things in 48 hours, and ", "产品，带着相机去")}
+            {verb("/life", t("wander", "漫游"), "03")}
+            {t(" with a camera.", "。")}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1">
+            {[
+              ["Email", CONTACT.email],
+              ["GitHub", CONTACT.github],
+              ["LinkedIn", CONTACT.linkedin],
+              ["Scholar", CONTACT.scholar],
+            ].map(([n, u]) => (
+              <a key={n} href={u} target={u.startsWith("mailto") ? undefined : "_blank"} rel="noopener noreferrer" className="label ul transition-colors hover:text-[var(--fg)]">
+                {n}
+              </a>
+            ))}
           </div>
+        </motion.div>
 
-          {/* photo: tilted, draggable */}
-          <div className="absolute right-5 top-16 md:relative md:right-auto md:top-auto md:col-span-4 md:flex md:justify-center">
-            <motion.div
-              drag
-              dragConstraints={area}
-              dragElastic={0.15}
-              whileDrag={{ scale: 1.04, rotate: 0, cursor: "grabbing" }}
-              initial={{ opacity: 0, y: 50, rotate: 0 }}
-              animate={{ opacity: 1, y: 0, rotate: 5 }}
-              transition={{ delay: 0.5, duration: 1.2, ease: EASE }}
-              className="relative w-[clamp(92px,19vw,280px)] cursor-grab"
-            >
-              <img src="/Photo.jpg" alt="Zeyu Chen" draggable={false} className="aspect-[3/4] w-full object-cover grayscale shadow-[0_30px_60px_-25px_rgba(0,0,0,0.45)]" />
-              <span className="absolute -top-3 left-1/2 h-5 w-14 -translate-x-1/2 -rotate-3 bg-[color-mix(in_srgb,var(--blue)_22%,transparent)] md:h-6 md:w-16" />
+        {/* ---------- photo (near layer) ---------- */}
+        <motion.div style={{ x: nearX, y: nearY }} className="absolute right-[6%] top-[8%] z-20 md:right-[9%] md:top-[19%] lg:right-[15%]">
+          <motion.div
+            drag
+            dragConstraints={area}
+            dragElastic={0.15}
+            whileDrag={{ scale: 1.04, rotate: 0, cursor: "grabbing" }}
+            initial={{ opacity: 0, y: 60, rotate: 0 }}
+            animate={{ opacity: 1, y: 0, rotate: 5 }}
+            transition={{ delay: 0.55, duration: 1.2, ease: EASE }}
+            className="relative w-[clamp(86px,17vw,270px)] cursor-grab"
+          >
+            <img
+              src="/Photo.jpg"
+              alt="Zeyu Chen"
+              draggable={false}
+              className="aspect-[3/4] w-full object-cover grayscale shadow-[0_30px_60px_-25px_rgba(0,0,0,0.45)]"
+            />
+            <span className="absolute -top-3 left-1/2 h-5 w-12 -translate-x-1/2 -rotate-3 bg-[color-mix(in_srgb,var(--blue)_22%,transparent)] md:h-6 md:w-16" />
+            <div className="pointer-events-none absolute -left-36 bottom-10 hidden lg:block">
               <motion.span
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 2 }}
-                className="pointer-events-none absolute -left-28 bottom-6 hidden -rotate-6 font-hand text-[26px] leading-none text-blue lg:block"
+                transition={{ delay: 2.4 }}
+                className="block -rotate-6 font-hand text-[26px] leading-none text-blue"
               >
                 {t("hi, that's me", "嗨，这是我")}
-                <svg viewBox="0 0 120 60" className="ml-8 mt-1 block w-20 overflow-visible" aria-hidden>
-                  <DrawPath d="M6 6 C 22 34, 60 50, 108 40 M 96 30 L 110 40 L 96 50" delay={1.8} width={2.6} />
-                </svg>
               </motion.span>
-            </motion.div>
-          </div>
-        </div>
+              <svg viewBox="0 0 120 60" className="ml-10 mt-1 w-24 overflow-visible text-blue" aria-hidden>
+                <DrawPath d="M6 6 C 22 34, 60 50, 108 40 M 96 30 L 110 40 L 96 50" delay={2.1} width={2.6} />
+              </svg>
+            </div>
+          </motion.div>
+        </motion.div>
 
-        {/* ---------- three doors ---------- */}
-        <nav className="mt-10 grid gap-2 md:grid-cols-3 md:gap-3" onMouseLeave={() => setHot(null)}>
-          {doors.map((d, i) => {
-            const on = hot === d.to;
-            return (
-              <motion.div
-                key={d.to}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1 + i * 0.1, duration: 0.9, ease: EASE }}
-              >
-                <Link
-                  to={d.to}
-                  onMouseEnter={() => setHot(d.to)}
-                  onFocus={() => setHot(d.to)}
-                  className={`group relative flex h-24 items-center justify-between gap-4 overflow-hidden px-5 transition-colors duration-500 md:h-[clamp(9rem,22vh,13rem)] md:flex-col md:items-stretch md:px-6 md:py-5 ${on ? "bg-blue text-white" : "bg-soft"}`}
-                >
-                  <div className="flex items-center gap-4 md:items-start md:justify-between">
-                    <span className={`label transition-colors duration-500 ${on ? "text-white/70" : "text-blue"}`}>{d.n}</span>
-                    <span className={`hidden text-xl transition-transform duration-500 md:block ${on ? "translate-x-0 opacity-100" : "-translate-x-3 opacity-0"}`}>→</span>
-                  </div>
-                  <div className="flex flex-1 items-center justify-between gap-4 md:items-end">
-                    <div>
-                      <span className={`block leading-none ${d.face}`}>{d.name}</span>
-                      <span className={`label mt-2 hidden transition-colors duration-500 md:block ${on ? "text-white/70" : ""}`}>{d.sub}</span>
-                    </div>
-                    <motion.div
-                      animate={on ? { rotate: [0, -6, 6, 0], scale: 1.08 } : { rotate: 0, scale: 1 }}
-                      transition={{ duration: 0.6 }}
-                      className={`h-14 w-14 shrink-0 transition-colors duration-500 md:h-20 md:w-20 ${on ? "text-white" : "text-blue"}`}
-                    >
-                      {d.icon}
-                    </motion.div>
-                  </div>
-                </Link>
-              </motion.div>
-            );
-          })}
-        </nav>
+        {/* ---------- stickers: the three ways in (far layer) ---------- */}
+        <motion.div style={{ x: farX, y: farY }} className="pointer-events-none absolute inset-0 z-30">
+          <Sticker area={area} to="/academic" n="01" name={t("Academic", "学术")} face="font-serif text-[26px] md:text-[32px]" hot={hot === "/academic"} onHot={setHot}
+            className="left-[4%] top-[53%] md:left-[44%] md:top-[9%]" rotate={-8} delay={1.3}>
+            <SphereDoodle />
+          </Sticker>
+          <Sticker area={area} to="/lab" n="02" name={t("Lab", "创造")} face="font-mono text-[18px] font-bold uppercase tracking-[0.14em] md:text-[22px]" hot={hot === "/lab"} onHot={setHot}
+            className="left-[62%] top-[57%] md:left-auto md:right-[3%] md:top-[50%]" rotate={10} delay={1.5}>
+            <BoltDoodle />
+          </Sticker>
+          <Sticker area={area} to="/life" n="03" name={t("Life", "生活")} face="font-serif text-[26px] italic md:text-[32px]" hot={hot === "/life"} onHot={setHot}
+            className="left-[32%] top-[67%] md:left-[43%] md:top-[46%]" rotate={-4} delay={1.7}>
+            <CameraDoodle />
+          </Sticker>
+          <motion.span
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 2.8 }}
+            className="absolute left-[57%] top-[8%] hidden -rotate-3 font-hand text-xl text-mute md:block"
+          >
+            {t("(click us — or drag us around)", "（点我们进入，也可以拖着玩）")}
+          </motion.span>
+          <svg viewBox="0 0 40 40" className="absolute left-[33%] top-[9%] hidden w-7 text-blue md:block" aria-hidden>
+            <DrawPath d="M20 3 L 23 16 L 37 20 L 23 24 L 20 37 L 17 24 L 3 20 L 17 16 Z" delay={2.6} width={2.2} />
+          </svg>
+        </motion.div>
+
+        {/* ---------- giant name, bleeding off the bottom ---------- */}
+        <h1 className="absolute inset-x-0 bottom-0 z-10 flex translate-y-[4%] select-none items-baseline justify-center whitespace-nowrap font-display text-[clamp(3.6rem,16.5vw,20rem)] leading-[0.8] tracking-[-0.06em]">
+          <Letters text="Zeyu" delay={0.15} />
+          <span className="inline-block w-[0.2em]" />
+          <Letters text="CHEN" delay={0.4} />
+          <motion.span
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.9, type: "spring", stiffness: 300, damping: 12 }}
+            className="inline-block font-extrabold text-blue"
+          >
+            .
+          </motion.span>
+        </h1>
       </section>
     </Page>
   );
@@ -164,9 +176,9 @@ function Letters({ text, delay }: { text: string; delay: number }) {
       {text.split("").map((ch, i) => (
         <motion.span
           key={i}
-          initial={{ y: "60%", opacity: 0 }}
+          initial={{ y: "70%", opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: delay + i * 0.05, duration: 1, ease: EASE }}
+          transition={{ delay: delay + i * 0.06, duration: 1.1, ease: EASE }}
           className="inline-block cursor-default font-extrabold transition-[font-weight,color] duration-500 ease-out hover:font-extralight hover:text-blue"
         >
           {ch}
@@ -176,7 +188,7 @@ function Letters({ text, delay }: { text: string; delay: number }) {
   );
 }
 
-/** A verb in the intro that is also a way in: numbered, underlined by hand, linked to its door. */
+/** A verb in the intro that is also a way in: numbered, underlined by hand. */
 function Verb({ to, n, hot, onHot, children }: { to: Door; n: string; hot: boolean; onHot: (d: Door | null) => void; children: string }) {
   return (
     <Link
@@ -191,6 +203,72 @@ function Verb({ to, n, hot, onHot, children }: { to: Door; n: string; hot: boole
         <DrawPath d="M2 12 C 50 5, 130 5, 198 10" delay={1.4 + Number(n) * 0.15} width={hot ? 5 : 3} />
       </svg>
     </Link>
+  );
+}
+
+/**
+ * A draggable, floating doodle that is also a door. It nudges now and then to
+ * say "click me"; on hover (or when its verb is hovered) a blue marker swipes
+ * behind its name. A tap that isn't a drag opens the section.
+ */
+function Sticker({
+  area, to, n, name, face, hot, onHot, className, rotate, delay, children,
+}: {
+  area: RefObject<HTMLElement | null>;
+  to: Door;
+  n: string;
+  name: string;
+  face: string;
+  hot: boolean;
+  onHot: (d: Door | null) => void;
+  className: string;
+  rotate: number;
+  delay: number;
+  children: ReactNode;
+}) {
+  const navigate = useNavigate();
+  const dragged = useRef(false);
+  const idx = Number(n) - 1;
+  return (
+    <motion.div
+      drag
+      dragConstraints={area}
+      dragElastic={0.2}
+      onDragStart={() => { dragged.current = true; }}
+      onDragEnd={() => { window.setTimeout(() => { dragged.current = false; }, 60); }}
+      onTap={() => { if (!dragged.current) navigate(to); }}
+      onHoverStart={() => onHot(to)}
+      onHoverEnd={() => onHot(null)}
+      whileDrag={{ scale: 1.1, cursor: "grabbing" }}
+      initial={{ opacity: 0, scale: 0.5, rotate }}
+      animate={{ opacity: 1, scale: hot ? 1.1 : 1, rotate: hot ? rotate * 0.3 : rotate }}
+      transition={{ delay: hot ? 0 : delay, type: "spring", stiffness: 260, damping: 14 }}
+      role="link"
+      tabIndex={0}
+      aria-label={name}
+      onKeyDown={(e) => { if (e.key === "Enter") navigate(to); }}
+      onFocus={() => onHot(to)}
+      onBlur={() => onHot(null)}
+      className={`pointer-events-auto absolute flex cursor-pointer touch-none flex-col items-center outline-none ${className}`}
+    >
+      <motion.div
+        animate={{ y: [0, -7, 0], rotate: [0, 0, -12, 10, -6, 0] }}
+        transition={{
+          y: { duration: 2.6 + delay, repeat: Infinity, ease: "easeInOut" },
+          rotate: { duration: 0.9, delay: 3 + idx * 0.5, repeat: Infinity, repeatDelay: 5, ease: "easeInOut" },
+        }}
+        className="h-[clamp(70px,8.5vw,124px)] w-[clamp(70px,8.5vw,124px)] text-blue"
+      >
+        {children}
+      </motion.div>
+      <span className="relative mt-1 inline-flex items-baseline gap-1.5 px-2 py-0.5">
+        <span className={`absolute inset-0 origin-left bg-blue transition-transform duration-500 ease-out ${hot ? "scale-x-100" : "scale-x-0"}`} />
+        <span className={`relative font-mono text-[10px] font-bold transition-colors duration-300 ${hot ? "text-white/80" : "text-blue"}`}>{n}</span>
+        <span className={`relative whitespace-nowrap leading-none transition-colors duration-300 ${face} ${hot ? "text-white" : ""}`}>
+          {name}<span className={`inline-block transition-all duration-500 ${hot ? "ml-1.5 opacity-100" : "ml-0 w-0 opacity-0"}`}>→</span>
+        </span>
+      </span>
+    </motion.div>
   );
 }
 
@@ -215,11 +293,12 @@ function DrawPath({ d, delay = 0, width = 3 }: { d: string; delay?: number; widt
 function SphereDoodle() {
   return (
     <svg viewBox="0 0 120 120" className="h-full w-full overflow-visible" aria-hidden>
-      <DrawPath d="M60 18 C 86 16, 104 38, 102 61 C 101 86, 81 104, 58 102 C 34 101, 16 82, 18 58 C 20 35, 38 19, 63 18" delay={1.3} width={4} />
-      <DrawPath d="M60 18 C 43 36, 42 84, 58 102" delay={1.5} width={3} />
-      <DrawPath d="M61 18 C 78 37, 78 83, 59 101" delay={1.6} width={3} />
-      <DrawPath d="M18 58 C 40 70, 80 71, 102 60" delay={1.7} width={3} />
-      <DrawPath d="M6 76 C 26 50, 96 38, 115 46 C 124 52, 98 72, 70 81 C 40 90, 2 92, 6 76" delay={1.8} width={3.2} />
+      <DrawPath d="M60 18 C 86 16, 104 38, 102 61 C 101 86, 81 104, 58 102 C 34 101, 16 82, 18 58 C 20 35, 38 19, 63 18" delay={1.4} />
+      <DrawPath d="M60 18 C 43 36, 42 84, 58 102" delay={1.7} width={2.2} />
+      <DrawPath d="M61 18 C 78 37, 78 83, 59 101" delay={1.8} width={2.2} />
+      <DrawPath d="M18 58 C 40 70, 80 71, 102 60" delay={1.9} width={2.2} />
+      <DrawPath d="M6 76 C 26 50, 96 38, 115 46 C 124 52, 98 72, 70 81 C 40 90, 2 92, 6 76" delay={2.0} width={2.4} />
+      <DrawPath d="M104 8 L 107 18 L 117 21 L 107 24 L 104 34 L 101 24 L 91 21 L 101 18 Z" delay={2.3} width={2} />
     </svg>
   );
 }
@@ -227,8 +306,11 @@ function SphereDoodle() {
 function BoltDoodle() {
   return (
     <svg viewBox="0 0 120 120" className="h-full w-full overflow-visible" aria-hidden>
-      <DrawPath d="M68 8 L 34 64 L 58 63 L 44 112 L 90 48 L 63 49 L 79 9 Z" delay={1.4} width={4} />
-      <DrawPath d="M98 22 L 108 12 M102 40 L 116 38 M22 30 L 10 20" delay={1.9} width={3} />
+      <DrawPath d="M68 8 L 34 64 L 58 63 L 44 112 L 90 48 L 63 49 L 79 9 Z" delay={1.6} />
+      <DrawPath d="M98 22 L 108 12" delay={2.1} width={2.4} />
+      <DrawPath d="M102 40 L 116 38" delay={2.2} width={2.4} />
+      <DrawPath d="M22 30 L 10 20" delay={2.3} width={2.4} />
+      <DrawPath d="M18 86 C 10 90, 8 98, 14 102" delay={2.4} width={2.4} />
     </svg>
   );
 }
@@ -236,9 +318,10 @@ function BoltDoodle() {
 function CameraDoodle() {
   return (
     <svg viewBox="0 0 120 120" className="h-full w-full overflow-visible" aria-hidden>
-      <DrawPath d="M14 42 C 13 35, 18 32, 25 33 L 40 32 L 47 21 L 74 22 L 80 32 L 97 33 C 104 32, 107 37, 106 43 L 106 88 C 107 95, 102 97, 95 96 L 24 97 C 17 97, 13 93, 14 86 Z" delay={1.5} width={4} />
-      <DrawPath d="M60 44 C 74 43, 83 54, 82 65 C 82 77, 72 85, 59 84 C 46 84, 37 75, 38 63 C 39 52, 48 44, 62 44" delay={1.9} width={4} />
-      <DrawPath d="M89 43 L 97 43" delay={2.2} width={3} />
+      <DrawPath d="M14 42 C 13 35, 18 32, 25 33 L 40 32 L 47 21 L 74 22 L 80 32 L 97 33 C 104 32, 107 37, 106 43 L 106 88 C 107 95, 102 97, 95 96 L 24 97 C 17 97, 13 93, 14 86 Z" delay={1.8} />
+      <DrawPath d="M60 44 C 74 43, 83 54, 82 65 C 82 77, 72 85, 59 84 C 46 84, 37 75, 38 63 C 39 52, 48 44, 62 44" delay={2.2} />
+      <DrawPath d="M60 55 C 66 55, 70 59, 70 65" delay={2.5} width={2.2} />
+      <DrawPath d="M89 43 L 97 43" delay={2.6} width={2.4} />
     </svg>
   );
 }
