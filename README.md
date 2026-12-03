@@ -1,20 +1,22 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Zeyu Chen — Personal Site
 
-# Run and deploy your AI Studio app
+Source of <https://zeyuuuchen.github.io> (mirrored on <https://zeyuuuchen-github-io.vercel.app>): a bilingual (EN/中文) personal archive built with React, Vite, Tailwind and Motion.
 
-This contains everything you need to run your app locally.
+| Page | Content |
+|---|---|
+| Home | Intro: AI researcher, hackathon builder & photographer |
+| Education | TUM (PhD), Tsinghua University, TUM exchange, Zhejiang University |
+| Research | UW-SDF, ROV6D, MonoGSDF, AquaSim and other papers |
+| Portfolio | Photography and video |
+| **Hackathons** | Public hackathon projects with event, result, demo and source links |
+| Games | HalloWelt, playable in a retro TV (also winner of the Claude Builders Club Hackathon @ TUM) |
 
-View your app in AI Studio: https://ai.studio/apps/e5f492e5-eb39-48e8-b036-6dade51cb8e0
+## Run locally
 
-## Run Locally
+```bash
+npm install --legacy-peer-deps
+npm run dev      # http://localhost:3000
+npm run build    # static build in dist/
+```
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Hackathon entries live in `src/pages/Hackathons.tsx`; add a project by appending to the `projects` array.

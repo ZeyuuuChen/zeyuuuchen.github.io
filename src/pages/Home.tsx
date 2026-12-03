@@ -35,7 +35,7 @@ export function Home() {
                 className="font-body text-sm md:text-base leading-loose text-[var(--color-ink)]/80 mb-12 animate-fade-in"
               >
                 <p className="mb-6 font-semibold text-[var(--color-ink)] text-lg tracking-wide uppercase font-display">
-                   {t("AI Researcher & Photographer", "AI 研究员 & 摄影师")}
+                   {t("AI Researcher, Hackathon Builder & Photographer", "AI 研究员 · 黑客松开发者 · 摄影师")}
                 </p>
                 <blockquote className="mb-6 border-l border-[var(--color-ink)]/20 pl-4 py-1 text-[var(--color-ink)]/70 font-display font-light text-base md:text-lg leading-relaxed italic">
                   "Ich bin ein Verehrer der Wandern, des Wechsels, der Phantasie. Ich halte nichts davon, meine Liebe an irgend einen Fleck der Erde festzunageln." <br/>
@@ -54,6 +54,9 @@ export function Home() {
               >
                 <Link to="/research" className="font-mono font-bold uppercase tracking-widest text-xs border-b border-[var(--color-ink)] pb-1.5 text-[var(--color-ink)] hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600 dark:hover:border-blue-400 transition-all duration-300 inline-block origin-left hover:translate-x-1">
                   {t("Explore Research", "探索研究")}
+                </Link>
+                <Link to="/hackathons" className="font-mono font-bold uppercase tracking-widest text-xs border-b border-[var(--color-ink)] pb-1.5 text-[var(--color-ink)] hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600 dark:hover:border-blue-400 transition-all duration-300 inline-block origin-left hover:translate-x-1">
+                  {t("Hackathon Projects", "黑客松项目")}
                 </Link>
                 <Link to="/portfolio" className="font-mono font-bold uppercase tracking-widest text-xs border-b border-[var(--color-ink)] pb-1.5 text-[var(--color-ink)] hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600 dark:hover:border-blue-400 transition-all duration-300 inline-block origin-left hover:translate-x-1">
                   {t("View Portfolio", "查看作品集")}

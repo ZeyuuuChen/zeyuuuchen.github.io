@@ -9,6 +9,7 @@ import { Research } from "./pages/Research";
 import { Portfolio } from "./pages/Portfolio";
 import { Education } from "./pages/Education";
 import { Games } from "./pages/Games";
+import { Hackathons } from "./pages/Hackathons";
 import { Stats } from "./pages/Stats";
 
 function AnimatedRoutes() {
@@ -21,6 +22,7 @@ function AnimatedRoutes() {
         <Route path="/education" element={<Education />} />
         <Route path="/research" element={<Research />} />
         <Route path="/portfolio" element={<Portfolio />} />
+        <Route path="/hackathons" element={<Hackathons />} />
         <Route path="/games" element={<Games />} />
         <Route path="/admin-stats" element={<Stats />} />
       </Routes>
