@@ -4,6 +4,7 @@ import { AnimatePresence } from "motion/react";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { Curtain, ScrollReset, TopBar, toneFor } from "./components/Shell";
 import { Cursor } from "./components/Cursor";
+import { Sfx } from "./components/Sfx";
 import { Home } from "./pages/Home";
 import { Academic } from "./pages/Academic";
 import { Lab } from "./pages/Lab";
@@ -41,6 +42,7 @@ function Routed() {
       </AnimatePresence>
       <Curtain />
       <Cursor />
+      <Sfx />
     </div>
   );
 }
