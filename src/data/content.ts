@@ -489,6 +489,7 @@ export const CONTACT = {
   email: "mailto:chenzeyu114@gmail.com",
   github: "https://github.com/ZeyuuuChen",
   linkedin: "https://www.linkedin.com/in/zeyuchen1/",
+  group: "https://www.edu.sot.tum.de/en/hctl/",
   scholar: "https://scholar.google.com/citations?user=6TxMnK4AAAAJ&hl",
   youtube: "https://www.youtube.com/@ZeyuuuuChen",
   instagram: "https://www.instagram.com/zeyu.photos/",

@@ -62,7 +62,7 @@ export function ResearchMap() {
   ];
 
   return (
-    <div className="relative mx-auto aspect-[560/700] w-full max-w-[560px]">
+    <div className="@container relative mx-auto aspect-[560/700] w-full max-w-[560px]">
       <motion.div
         aria-hidden
         className="pointer-events-none absolute inset-[18%] rounded-full bg-blue blur-[100px]"
@@ -110,7 +110,7 @@ export function ResearchMap() {
               <span className="font-serif text-[15px] leading-none md:text-[17px]">{s.label}</span>
               <span className="label !text-[9px]">{s.meta}</span>
             </span>
-            <span className="mt-0.5 hidden whitespace-nowrap text-[12px] leading-tight text-mute md:block">{s.sub}</span>
+            <span className="mt-0.5 hidden whitespace-nowrap text-[12px] leading-tight text-mute @[500px]:block">{s.sub}</span>
           </>
         );
         const style = { ...pos(left ? p.x + 15 + (s.dx ?? 0) : p.x - 15, p.y), transform: `translateY(-50%)${left ? "" : " translateX(-100%)"}` };
@@ -132,7 +132,7 @@ export function ResearchMap() {
             <span className="font-mono text-[10px] font-bold text-blue">{z.n}</span>
             <span className="font-serif text-[15px] leading-tight md:text-lg">{z.title}</span>
           </p>
-          <p className={`mt-1 text-[12px] leading-snug text-mute ${z.always ? "" : "hidden md:block"}`}>{z.body}</p>
+          <p className={`mt-1 text-[12px] leading-snug text-mute ${z.always ? "" : "hidden @[500px]:block"}`}>{z.body}</p>
         </div>
       ))}
     </div>

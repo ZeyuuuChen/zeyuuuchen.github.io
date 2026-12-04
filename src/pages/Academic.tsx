@@ -70,19 +70,11 @@ export function Academic() {
               "三维视觉、生成模型，以及面向学习的 AI。"
             )}
           </motion.p>
-          <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-10 flex max-w-xl gap-14 pt-2">
-            {[
-              { v: papers.length, k: t("Selected papers", "代表论文") },
-              { v: "NeurIPS ×2", k: t("Top venues", "顶会") },
-            ].map((s) => (
-              <div key={s.k}>
-                <dd className="font-serif text-3xl md:text-4xl">{s.v}</dd>
-                <dt className="label mt-1">{s.k}</dt>
-              </div>
-            ))}
-          </motion.dl>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.85 }} className="mt-8 flex gap-6">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
             <a href={CONTACT.scholar} target="_blank" rel="noopener noreferrer" className="label ul text-blue">Google Scholar ↗</a>
+            <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" className="label ul text-blue">LinkedIn ↗</a>
+            <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" className="label ul text-blue">GitHub ↗</a>
+            <a href={CONTACT.group} target="_blank" rel="noopener noreferrer" className="label ul text-blue">{t("Research group", "课题组")} ↗</a>
             <a href={CONTACT.email} className="label ul text-[var(--fg)]">{t("Collaborate", "合作联系")} →</a>
           </motion.div>
         </div>
