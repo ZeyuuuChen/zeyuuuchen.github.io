@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { useLanguage } from "../contexts/LanguageContext";
+import { score } from "../lib/score";
 
 export type Tone = "light" | "dark" | "film";
 
@@ -57,8 +58,7 @@ export function TopBar() {
   const { language, setLanguage } = useLanguage();
   const names = useSectionNames();
   const [hidden, setHidden] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(score.playing);
   const home = pathname === "/";
 
   // Tuck away while reading downwards, come back on any upward scroll.
@@ -75,30 +75,11 @@ export function TopBar() {
     return () => window.removeEventListener("scroll", on);
   }, [pathname]);
 
-  const toggleSound = () => {
-    const a = audio.current;
-    if (!a) return;
-    if (a.paused) a.play().catch(() => {});
-    else a.pause();
-  };
-
-  // The Life page can toggle the score too; keep everyone in sync.
+  // The score is generated live (src/lib/score.ts); the Life page can toggle it too.
   useEffect(() => {
-    const a = audio.current;
-    if (!a) return;
-    const sync = () => {
-      setPlaying(!a.paused);
-      window.dispatchEvent(new CustomEvent("score:state", { detail: !a.paused }));
-    };
-    const toggle = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
-    a.addEventListener("play", sync);
-    a.addEventListener("pause", sync);
-    window.addEventListener("score:toggle", toggle);
-    return () => {
-      a.removeEventListener("play", sync);
-      a.removeEventListener("pause", sync);
-      window.removeEventListener("score:toggle", toggle);
-    };
+    const sync = (e: Event) => setPlaying((e as CustomEvent<boolean>).detail);
+    window.addEventListener("score:state", sync);
+    return () => window.removeEventListener("score:state", sync);
   }, []);
 
   // Each section's name is set in that section's own typeface.
@@ -121,7 +102,7 @@ export function TopBar() {
           </motion.span>
         </AnimatePresence>
       </button>
-      <button onClick={toggleSound} title={playing ? "Mute score" : "Play score"} aria-label={playing ? "Mute score" : "Play score"} className="group flex h-6 w-6 cursor-pointer items-center justify-center">
+      <button onClick={() => score.toggle()} title={playing ? "Mute score" : "Play score"} aria-label={playing ? "Mute score" : "Play score"} className="group flex h-6 w-6 cursor-pointer items-center justify-center">
         <Equalizer on={playing} />
       </button>
     </div>
@@ -129,7 +110,6 @@ export function TopBar() {
 
   return (
     <>
-      <audio ref={audio} loop src="merry-christmas-mr-lawrence.mp3" />
       <motion.header
         initial={{ y: -40, opacity: 0 }}
         animate={{ y: hidden ? -40 : 0, opacity: hidden ? 0 : 1 }}

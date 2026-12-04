@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Page } from "../components/Shell";
 import { CONTACT, FILMS, PHOTOS } from "../data/content";
 import { useLanguage } from "../contexts/LanguageContext";
+import { score } from "../lib/score";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -312,17 +313,18 @@ function End() {
   );
 }
 
-/** Play or stop the site's score (Sakamoto), shared with the top bar. */
+/** Play or stop the site's generative score, shared with the top bar. */
 function ScoreButton() {
-  const [on, setOn] = useState(false);
+  const { t } = useLanguage();
+  const [on, setOn] = useState(score.playing);
   useEffect(() => {
     const h = (e: Event) => setOn((e as CustomEvent<boolean>).detail);
     window.addEventListener("score:state", h);
     return () => window.removeEventListener("score:state", h);
   }, []);
   return (
-    <button onClick={() => window.dispatchEvent(new Event("score:toggle"))} className="label ul cursor-pointer text-blue">
-      {on ? "■ Sakamoto" : "▶ Sakamoto"}
+    <button onClick={() => score.toggle()} className="label ul cursor-pointer text-blue">
+      {on ? "■ " : "▶ "}{t("Score", "配乐")}
     </button>
   );
 }
