@@ -67,6 +67,7 @@ export function Home() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 1 }}
+          data-egg
           className="pad absolute left-0 top-6 z-20 flex flex-col gap-1 md:flex-row md:gap-5"
         >
           <span className="label text-[var(--fg)]">{t("PhD researcher · TU Munich", "博士研究生 · 慕尼黑工业大学")}</span>
@@ -78,6 +79,7 @@ export function Home() {
           initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ delay: 0.9, duration: 1.4, ease: EASE }}
+          data-egg
           className="pad absolute left-0 top-[21%] z-20 max-w-[33rem] md:top-[20%]"
         >
           <p className="-rotate-2 font-hand text-[22px] leading-none text-blue md:text-[26px]">
@@ -134,7 +136,7 @@ export function Home() {
               className="aspect-[3/4] w-full object-cover grayscale shadow-[0_30px_60px_-25px_rgba(0,0,0,0.45)]"
             />
             <span className="absolute -top-3 left-1/2 h-5 w-12 -translate-x-1/2 -rotate-3 bg-[color-mix(in_srgb,var(--blue)_22%,transparent)] md:h-6 md:w-16" />
-            <div className="pointer-events-none absolute -left-36 bottom-10 hidden lg:block">
+            <div data-egg className="pointer-events-none absolute -left-36 bottom-10 hidden lg:block">
               <motion.span
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -168,11 +170,12 @@ export function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 2.8 }}
+            data-egg
             className="absolute left-[57%] top-[8%] hidden -rotate-3 font-hand text-xl text-mute md:block"
           >
             {t("(click us — or drag us around)", "（点我们进入，也可以拖着玩）")}
           </motion.span>
-          <svg viewBox="0 0 40 40" className="absolute left-[33%] top-[9%] hidden w-7 text-blue md:block" aria-hidden>
+          <svg data-egg viewBox="0 0 40 40" className="absolute left-[33%] top-[9%] hidden w-7 text-blue md:block" aria-hidden>
             <DrawPath d="M20 3 L 23 16 L 37 20 L 23 24 L 20 37 L 17 24 L 3 20 L 17 16 Z" delay={2.6} width={2.2} />
           </svg>
         </motion.div>
@@ -211,6 +214,7 @@ function Letters({ text, delay }: { text: string; delay: number }) {
           initial={{ y: "70%", opacity: 0, filter: "blur(18px)" }}
           animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
           transition={{ delay: delay + i * 0.06, duration: 1.1, ease: EASE }}
+          data-egg
           className="inline-block cursor-default font-extrabold transition-[font-weight,color] duration-500 ease-out hover:font-extralight hover:text-blue"
         >
           {ch}
