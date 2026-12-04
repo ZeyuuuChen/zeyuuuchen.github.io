@@ -45,20 +45,6 @@ export function Home() {
         }}
         className="relative h-[100svh] min-h-[640px] overflow-hidden"
       >
-        {/* ---------- haze: slow, blurred clouds of colour behind everything ---------- */}
-        <motion.div aria-hidden style={{ x: farX, y: farY }} className="pointer-events-none absolute inset-0 z-0">
-          <motion.div
-            className="absolute -left-[10%] top-[30%] h-[55vmax] w-[55vmax] rounded-full bg-blue opacity-[0.10] blur-[110px]"
-            animate={{ x: ["0%", "18%", "0%"], y: ["0%", "-10%", "0%"] }}
-            transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <motion.div
-            className="absolute -right-[8%] -top-[12%] h-[45vmax] w-[45vmax] rounded-full bg-[#ffb37a] opacity-[0.14] blur-[120px]"
-            animate={{ x: ["0%", "-14%", "0%"], y: ["0%", "12%", "0%"] }}
-            transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
-          />
-        </motion.div>
-
         {/* ---------- meta ---------- */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -163,15 +149,6 @@ export function Home() {
         </motion.div>
 
         {/* ---------- giant name, bleeding off the bottom ---------- */}
-        <motion.div
-          aria-hidden
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0.32, 0.18, 0.32] }}
-          transition={{ delay: 1.2, duration: 10, times: [0, 0.2, 0.6, 1], repeat: Infinity, repeatType: "mirror", ease: "easeInOut" }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 flex translate-y-[4%] select-none items-baseline justify-center whitespace-nowrap font-display text-[clamp(3.6rem,16.5vw,20rem)] font-extrabold leading-[0.8] tracking-[-0.06em] text-blue blur-[28px]"
-        >
-          ZEYU<span className="inline-block w-[0.2em]" />CHEN.
-        </motion.div>
         <h1 className="absolute inset-x-0 bottom-0 z-10 flex translate-y-[4%] select-none items-baseline justify-center whitespace-nowrap font-display text-[clamp(3.6rem,16.5vw,20rem)] leading-[0.8] tracking-[-0.06em]">
           <Letters text="ZEYU" delay={0.15} />
           <span className="inline-block w-[0.2em]" />

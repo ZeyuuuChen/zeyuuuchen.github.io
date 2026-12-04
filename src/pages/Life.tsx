@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Page } from "../components/Shell";
 import { CONTACT, FILMS, PHOTOS } from "../data/content";
@@ -50,18 +50,19 @@ export function Life() {
             <motion.button
               key={src}
               onClick={() => setPhoto(i)}
-              initial={{ opacity: 0, y: 24, filter: "blur(14px)" }}
-              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-5% 0px" }}
-              transition={{ duration: 1.4, ease: EASE }}
+              transition={{ duration: 1.1, ease: EASE }}
               className="group/item mb-4 block w-full cursor-zoom-in break-inside-avoid md:mb-6"
             >
               <img
-                src={src}
+                src={src.replace(/w=\d+/, "w=900")}
                 alt=""
                 loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
-                className="block h-auto w-full transition-[filter,opacity] duration-700 ease-out group-hover/gal:opacity-50 group-hover/gal:blur-[1.5px] group-hover/item:opacity-100! group-hover/item:blur-none!"
+                className="block h-auto w-full transition-opacity duration-500 ease-out group-hover/gal:opacity-45 group-hover/item:opacity-100!"
               />
             </motion.button>
           ))}
@@ -70,7 +71,7 @@ export function Life() {
 
       {/* ---------- Quote ---------- */}
       <section className="pad flex min-h-[60svh] items-center justify-center py-24 text-center">
-        <motion.blockquote initial={{ opacity: 0, filter: "blur(14px)", letterSpacing: "0.04em" }} whileInView={{ opacity: 1, filter: "blur(0px)", letterSpacing: "0em" }} viewport={{ once: true, margin: "-15% 0px" }} transition={{ duration: 2.4, ease: EASE }} className="max-w-3xl">
+        <motion.blockquote initial={{ opacity: 0, filter: "blur(10px)" }} whileInView={{ opacity: 1, filter: "blur(0px)" }} viewport={{ once: true, margin: "-15% 0px" }} transition={{ duration: 2.4, ease: EASE }} className="max-w-3xl">
           <p className="font-serif text-4xl italic leading-tight md:text-6xl">“If your pictures aren’t good enough, you’re not close enough.”</p>
           <footer className="label mt-8">Robert Capa</footer>
         </motion.blockquote>
@@ -108,68 +109,61 @@ function Opening() {
   // The lone walker on the Istanbul waterfront, at full width.
   const pick = PHOTOS.find((u) => u.includes("1773136349808")) ?? PHOTOS[0]!;
   const hero = pick.replace(/w=\d+/, "w=2400");
-
-  // Depth of field: a sharp band (where the walker stands) inside a soft frame.
-  // On desktop the band drifts towards the cursor, like pulling focus.
-  const focus = useMotionValue(62);
-  const f = useSpring(focus, { stiffness: 35, damping: 18 });
-  const a1 = useTransform(f, (v) => v - 30);
-  const a2 = useTransform(f, (v) => v - 10);
-  const a3 = useTransform(f, (v) => v + 10);
-  const a4 = useTransform(f, (v) => v + 30);
-  const mask = useMotionTemplate`linear-gradient(to bottom, #000 0%, #000 ${a1}%, transparent ${a2}%, transparent ${a3}%, #000 ${a4}%, #000 100%)`;
+  // Blurred layers don't need detail: a small copy blurs far more cheaply.
+  const soft = pick.replace(/w=\d+/, "w=640");
+  // Depth of field: sharp band where the walker stands, soft sky and foreground.
+  // Hold the cover until the soft copy is in, so it can rack into focus.
+  const [ready, setReady] = useState(false);
+  const dof = "linear-gradient(to bottom, #000 0%, #000 30%, transparent 50%, transparent 74%, #000 92%, #000 100%)";
 
   return (
-    <section
-      ref={ref}
-      onMouseMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        focus.set(Math.min(85, Math.max(25, ((e.clientY - r.top) / r.height) * 100)));
-      }}
-      onMouseLeave={() => focus.set(62)}
-      className="relative h-[100svh] min-h-[520px] overflow-hidden bg-black"
-    >
-      {/* sharp layer: racks into focus on arrival */}
-      <motion.img
-        src={hero}
-        alt=""
-        referrerPolicy="no-referrer"
-        style={{ y }}
-        initial={{ scale: 1.12, opacity: 0, filter: "blur(22px)" }}
-        animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-        transition={{ duration: 2.8, ease: EASE }}
-        className="absolute inset-0 h-full w-full object-cover object-[28%_50%]"
-      />
-      {/* soft layer: the out-of-focus foreground and sky */}
-      <motion.img
-        src={hero}
-        alt=""
-        aria-hidden
-        referrerPolicy="no-referrer"
-        style={{ y, WebkitMaskImage: mask, maskImage: mask }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.8, duration: 2 }}
-        className="absolute inset-0 h-full w-full scale-[1.04] object-cover object-[28%_50%] blur-[9px]"
-      />
-      {/* haze: a slow, breathing veil of light */}
+    <section ref={ref} className="relative h-[100svh] min-h-[520px] overflow-hidden bg-black">
       <motion.div
+        style={{ y }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: ready ? 1 : 0 }}
+        transition={{ duration: 0.6 }}
+        className="absolute inset-0 will-change-transform"
+      >
+        <img src={hero} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover object-[28%_50%]" />
+        {/* depth of field: a static, masked soft copy */}
+        <img
+          src={soft}
+          alt=""
+          aria-hidden
+          referrerPolicy="no-referrer"
+          style={{ WebkitMaskImage: dof, maskImage: dof }}
+          className="absolute inset-0 h-full w-full scale-[1.04] object-cover object-[28%_50%] blur-[8px]"
+        />
+        {/* rack focus: a fully soft copy on top that dissolves away (opacity only) */}
+        <motion.img
+          src={soft}
+          alt=""
+          aria-hidden
+          referrerPolicy="no-referrer"
+          ref={(el) => { if (el?.complete && el.naturalWidth) setReady(true); }}
+          onLoad={() => setReady(true)}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: ready ? 0 : 1 }}
+          transition={{ delay: 0.5, duration: 2.6, ease: EASE }}
+          className="absolute inset-0 h-full w-full scale-[1.06] object-cover object-[28%_50%] blur-[18px] will-change-[opacity]"
+        />
+      </motion.div>
+      {/* haze: a soft veil of light, still */}
+      <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 mix-blend-screen"
-        style={{ background: "radial-gradient(ellipse at 70% 18%, rgba(255,250,240,0.32), transparent 55%), radial-gradient(ellipse at 10% 90%, rgba(120,150,255,0.16), transparent 60%)" }}
-        animate={{ opacity: [0.55, 1, 0.55] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "radial-gradient(ellipse at 70% 18%, rgba(255,250,240,0.16), transparent 55%)" }}
       />
       <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
 
-      {/* title with a soft halation behind the crisp letters */}
       <motion.div
-        initial={{ opacity: 0, y: 30, filter: "blur(16px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ delay: 0.9, duration: 2, ease: EASE }}
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.9, duration: 1.6, ease: EASE }}
         className="pad absolute bottom-10 left-0 md:bottom-14"
       >
-        <span aria-hidden className="pointer-events-none absolute inset-0 pad font-serif text-[clamp(4rem,12vw,11rem)] italic leading-none text-[#fff6e8] opacity-60 blur-[18px]">
+        <span aria-hidden className="pointer-events-none absolute inset-0 pad font-serif text-[clamp(4rem,12vw,11rem)] italic leading-none text-[#fff6e8] opacity-50 blur-[18px]">
           {t("Wandering", "漫游")}
         </span>
         <h1 className="relative font-serif text-[clamp(4rem,12vw,11rem)] italic leading-none text-[#ebe7df]">
@@ -183,18 +177,34 @@ function Opening() {
 /** Muted, looping YouTube embed that only loads once it is near the screen. */
 function LoopingFilm({ id }: { id: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [seen, setSeen] = useState(false); // on screen right now
+  const [load, setLoad] = useState(false); // player mounted (once, then kept)
+  const [live, setLive] = useState(false); // player has started: fade the poster
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) setNear(true); }, { rootMargin: "300px" });
+    const io = new IntersectionObserver(([e]) => setSeen(!!e?.isIntersecting), { threshold: 0.25 });
     if (ref.current) io.observe(ref.current);
     return () => io.disconnect();
   }, []);
-  const params = `autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1`;
+  // Mount the player only once the film has rested on screen for a moment,
+  // so loading YouTube never lands in the middle of a scroll.
+  useEffect(() => {
+    if (!seen || load) return;
+    const id = window.setTimeout(() => setLoad(true), 700);
+    return () => window.clearTimeout(id);
+  }, [seen, load]);
+  // Off screen: pause instead of unmounting (no reload when it comes back).
+  useEffect(() => {
+    if (!load) return;
+    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: seen ? "playVideo" : "pauseVideo", args: [] }), "*");
+  }, [seen, load]);
+  const params = `autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1`;
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0">
-      <img src={`https://img.youtube.com/vi/${id}/maxresdefault.jpg`} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" />
-      {near && (
+      {load && (
         <iframe
+          ref={frame}
+          onLoad={() => window.setTimeout(() => setLive(true), 900)}
           className="absolute inset-0 h-full w-full scale-[1.16]"
           src={`https://www.youtube-nocookie.com/embed/${id}?${params}`}
           title="preview"
@@ -202,6 +212,13 @@ function LoopingFilm({ id }: { id: string }) {
           tabIndex={-1}
         />
       )}
+      <img
+        src={`https://img.youtube.com/vi/${id}/maxresdefault.jpg`}
+        alt=""
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${live ? "opacity-0" : "opacity-100"}`}
+      />
     </div>
   );
 }
