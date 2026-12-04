@@ -182,6 +182,49 @@ export const sfx = {
     setTimeout(() => ctx && ctx.state === "running" && tick(ctx, 81, 0.028, 0.2, 0.34), 70);
   },
 
+  /** The paper plane lets go: a crisp fold, then a short rising breath and a bright pluck. */
+  launch() {
+    const c = ready(0.1);
+    if (!c) return;
+    const t = c.currentTime;
+    tick(c, 93, 0.028, 0.1, 0.12);
+    const len = Math.floor(c.sampleRate * 0.7);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.Q.value = 1.1;
+    bp.frequency.setValueAtTime(500, t);
+    bp.frequency.exponentialRampToValueAtTime(3200, t + 0.55);
+    const env = c.createGain();
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(0.035, t + 0.18);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+    src.connect(bp).connect(env);
+    send(c, env, 0.3, 0.6);
+    src.start(t);
+    pluck(c, 76, 0.045, 0.2, 1.1, 0.04);
+  },
+
+  /** A glassy note along the flight; `i` climbs the pentatonic. */
+  glide(i: number) {
+    const c = ready(0.2);
+    if (!c) return;
+    tick(c, [81, 84, 88, 91][i % 4], 0.03, [-0.4, 0.3, -0.2, 0.4][i % 4], 0.7);
+  },
+
+  /** Touching down: two soft chimes, a fifth apart. */
+  land() {
+    const c = ready(0.2);
+    if (!c) return;
+    tick(c, 81, 0.045, -0.15, 0.9);
+    setTimeout(() => ctx && ctx.state === "running" && tick(ctx, 88, 0.04, 0.15, 1.1), 130);
+    pluck(c, 57, 0.05, 0, 1.4, 0.02);
+  },
+
   /** Changing page: a breath of filtered air and a soft open fifth. */
   page() {
     const c = ready(0.3);

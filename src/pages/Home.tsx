@@ -5,6 +5,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { Page } from "../components/Shell";
 import { CONTACT } from "../data/content";
 import { useLanguage } from "../contexts/LanguageContext";
+import { PlaneEgg } from "../components/PlaneEgg";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -185,12 +186,15 @@ export function Home() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.9, type: "spring", stiffness: 300, damping: 12 }}
+            data-cursor="fly"
+            onClick={(e) => window.dispatchEvent(new CustomEvent("egg:plane", { detail: e.currentTarget.getBoundingClientRect().toJSON() }))}
             className="inline-block font-extrabold text-blue"
           >
             .
           </motion.span>
         </h1>
       </section>
+      <PlaneEgg />
     </Page>
   );
 }
