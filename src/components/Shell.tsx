@@ -43,7 +43,7 @@ export function Page({ children }: { children: ReactNode }) {
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-baseline whitespace-nowrap ${className}`}>
-      <span className="mr-[0.22em] font-display font-extrabold tracking-[-0.04em]">Zeyu</span>
+      <span className="mr-[0.22em] font-display font-extrabold uppercase tracking-[-0.04em]">Zeyu</span>
       <span className="font-display font-extrabold uppercase tracking-[-0.04em]">Chen</span>
       <span className="font-display font-extrabold text-blue">.</span>
     </span>

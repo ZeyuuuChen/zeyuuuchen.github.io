@@ -150,7 +150,7 @@ export function Home() {
 
         {/* ---------- giant name, bleeding off the bottom ---------- */}
         <h1 className="absolute inset-x-0 bottom-0 z-10 flex translate-y-[4%] select-none items-baseline justify-center whitespace-nowrap font-display text-[clamp(3.6rem,16.5vw,20rem)] leading-[0.8] tracking-[-0.06em]">
-          <Letters text="Zeyu" delay={0.15} />
+          <Letters text="ZEYU" delay={0.15} />
           <span className="inline-block w-[0.2em]" />
           <Letters text="CHEN" delay={0.4} />
           <motion.span

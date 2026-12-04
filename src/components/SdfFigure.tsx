@@ -71,7 +71,7 @@ export function SdfFigure({ className = "" }: { className?: string }) {
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       if (!visible) return;
-      const t = (now - t0) / 1000;
+      const t = Math.max(0, (now - t0) / 1000);
       if (!dragging) { yaw += reduce ? 0 : vel; vel += (0.004 - vel) * 0.02; }
 
       const period = 5;

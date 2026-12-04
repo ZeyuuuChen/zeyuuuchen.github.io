@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
-import { AnimatePresence, animate, motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useTransform } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { NextSection, Page } from "../components/Shell";
 import { ParticleText } from "../components/ParticleText";
@@ -77,37 +77,13 @@ function rank(award: string) {
 
 function Wins({ items }: { items: Project[] }) {
   const { t } = useLanguage();
-  const wrap = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const [dist, setDist] = useState(0);
-  const { scrollYProgress } = useScroll({ target: wrap, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0, 1], [0, -dist]);
-  const sx = useSpring(x, { stiffness: 120, damping: 30, mass: 0.4 });
-  const bar = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
-
-  useLayoutEffect(() => {
-    const measure = () => { if (track.current) setDist(Math.max(0, track.current.scrollWidth - window.innerWidth)); };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [items.length]);
-
   return (
-    <section ref={wrap} style={{ height: `calc(100svh + ${dist}px)` }} className="relative">
-      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-16">
-        <div className="pad flex items-end justify-between py-6">
-          <h2 className="font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
-            {t("Wins", "获奖")}<span className="text-blue">.</span>
-          </h2>
-        </div>
-        <motion.div ref={track} style={{ x: sx }} className="pad flex min-h-0 flex-1 gap-5 pb-8 md:gap-8">
-          {items.map((p, i) => <WinCard key={p.name} p={p} i={i} />)}
-        </motion.div>
-        <div className="pad pb-6">
-          <div className="h-px w-full bg-[var(--line)]">
-            <motion.div className="h-px origin-left bg-blue" style={{ scaleX: bar }} />
-          </div>
-        </div>
+    <section className="pad py-20 md:py-28">
+      <h2 className="font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
+        {t("Wins", "获奖")}<span className="text-blue">.</span>
+      </h2>
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        {items.map((p, i) => <WinCard key={p.name} p={p} i={i} />)}
       </div>
     </section>
   );
@@ -117,29 +93,35 @@ function WinCard({ p, i }: { p: Project; i: number }) {
   const r = rank(p.award);
   const blue = i % 2 === 0;
   return (
-    <article className="group relative grid h-full w-[86vw] shrink-0 grid-rows-[1fr_auto] overflow-hidden bg-[var(--soft)] md:w-[62vw] md:grid-cols-[1.3fr_1fr] md:grid-rows-1 lg:w-[54vw]">
-      <div className={`relative flex min-h-0 items-center justify-center overflow-hidden ${blue ? "bg-blue" : "bg-[var(--fg)]"}`}>
-        <div className="aspect-square h-[78%] max-h-[360px] transition-transform duration-700 ease-out group-hover:scale-[1.06]">
+    <motion.article
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-8% 0px" }}
+      transition={{ duration: 0.9, delay: (i % 3) * 0.1, ease: EASE }}
+      className="group flex flex-col bg-[var(--soft)]"
+    >
+      <div className={`relative flex h-52 items-center justify-center overflow-hidden md:h-60 ${blue ? "bg-blue" : "bg-[var(--fg)]"}`}>
+        <div className="aspect-square h-[74%] transition-transform duration-700 ease-out group-hover:scale-[1.08]">
           <Emblem name={p.name} ink={blue ? "#ffffff" : "#050506"} acc={blue ? "#ffffff" : "var(--blue)"} />
         </div>
         <span className="absolute left-4 top-4 bg-[#050506] px-2.5 py-1 font-mono text-xs font-bold tracking-[0.15em] text-white">{r}</span>
       </div>
-      <div className="flex flex-col justify-between gap-5 p-6 md:p-8">
-        <div>
-          <h3 className="font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] md:text-5xl">{p.name}</h3>
-          <p className="label mt-4 text-blue">{p.award}</p>
-          <p className="label mt-1">{p.event} · {p.date}</p>
-        </div>
-        <p className="text-[15px] leading-relaxed text-mute">{p.desc}</p>
-        <div className="flex flex-wrap gap-5">
-          {p.links.map((l) => (
-            <a key={l.name} href={l.url} target={l.url.includes("zeyuuuchen.github.io") ? undefined : "_blank"} rel="noopener noreferrer" className="label ul inline-flex items-center gap-1 text-[var(--fg)]">
-              {l.name} <ArrowUpRight className="h-3 w-3" />
-            </a>
-          ))}
-        </div>
+      <div className="flex flex-1 flex-col p-5 md:p-6">
+        <h3 className="font-display text-3xl font-extrabold leading-[0.95] tracking-[-0.04em] md:text-[2.1rem]">{p.name}</h3>
+        <p className="label mt-3 text-blue">{p.award}</p>
+        <p className="label mt-1">{p.event} · {p.date}</p>
+        <p className="mt-4 line-clamp-3 text-[14px] leading-relaxed text-mute">{p.desc}</p>
+        {p.links.length > 0 && (
+          <div className="mt-auto flex flex-wrap gap-5 pt-5">
+            {p.links.map((l) => (
+              <a key={l.name} href={l.url} target={l.url.includes("zeyuuuchen.github.io") ? undefined : "_blank"} rel="noopener noreferrer" className="label ul inline-flex items-center gap-1 text-[var(--fg)]">
+                {l.name} <ArrowUpRight className="h-3 w-3" />
+              </a>
+            ))}
+          </div>
+        )}
       </div>
-    </article>
+    </motion.article>
   );
 }
 
