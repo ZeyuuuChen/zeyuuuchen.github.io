@@ -20,6 +20,12 @@ export function Lab() {
     <Page>
       {/* ---------- Hero: particles ---------- */}
       <section className="relative h-[100svh] min-h-[560px] overflow-hidden">
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-[45%] h-[60vmin] w-[90vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue blur-[120px]"
+          animate={{ opacity: [0.12, 0.26, 0.12], scale: [0.9, 1.08, 0.9] }}
+          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+        />
         <div className="absolute inset-0 pt-16">
           <ParticleText words={["BUILD", "SHIP", "WIN", "48H"]} />
         </div>
@@ -35,7 +41,7 @@ export function Lab() {
         <div className="marquee flex w-max gap-12 whitespace-nowrap">
           {[...EVENTS, ...EVENTS].map((e, i) => (
             <span key={i} className="flex items-center gap-12 font-display text-2xl font-bold tracking-tight md:text-4xl">
-              <span className={i % 3 === 1 ? "text-blue" : "text-transparent [-webkit-text-stroke:1px_var(--fg)]"}>{e}</span>
+              <span className={i % 3 === 1 ? "text-blue" : `text-transparent [-webkit-text-stroke:1px_var(--fg)] ${i % 3 === 2 ? "opacity-50 blur-[2.5px]" : ""}`}>{e}</span>
               <span className="h-2 w-2 bg-blue" />
             </span>
           ))}
@@ -79,9 +85,9 @@ function Wins({ items }: { items: Project[] }) {
   const { t } = useLanguage();
   return (
     <section className="pad py-20 md:py-28">
-      <h2 className="font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
+      <motion.h2 initial={{ opacity: 0, filter: "blur(12px)" }} whileInView={{ opacity: 1, filter: "blur(0px)" }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EASE }} className="font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
         {t("Wins", "获奖")}<span className="text-blue">.</span>
-      </h2>
+      </motion.h2>
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
         {items.map((p, i) => <WinCard key={p.name} p={p} i={i} />)}
       </div>
@@ -94,14 +100,17 @@ function WinCard({ p, i }: { p: Project; i: number }) {
   const blue = i % 2 === 0;
   return (
     <motion.article
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 30, filter: "blur(12px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, margin: "-8% 0px" }}
-      transition={{ duration: 0.9, delay: (i % 3) * 0.1, ease: EASE }}
+      transition={{ duration: 1.3, delay: (i % 3) * 0.12, ease: EASE }}
       className="group flex flex-col bg-[var(--soft)]"
     >
       <div className={`relative flex h-52 items-center justify-center overflow-hidden md:h-60 ${blue ? "bg-blue" : "bg-[var(--fg)]"}`}>
-        <div className="aspect-square h-[74%] transition-transform duration-700 ease-out group-hover:scale-[1.08]">
+        <div aria-hidden className="absolute aspect-square h-[74%] scale-110 opacity-0 blur-[18px] transition-opacity duration-700 group-hover:opacity-70">
+          <Emblem name={p.name} ink={blue ? "#ffffff" : "#050506"} acc={blue ? "#ffffff" : "var(--blue)"} />
+        </div>
+        <div className="relative aspect-square h-[74%] transition-transform duration-700 ease-out group-hover:scale-[1.08]">
           <Emblem name={p.name} ink={blue ? "#ffffff" : "#050506"} acc={blue ? "#ffffff" : "var(--blue)"} />
         </div>
         <span className="absolute left-4 top-4 bg-[#050506] px-2.5 py-1 font-mono text-xs font-bold tracking-[0.15em] text-white">{r}</span>
@@ -253,9 +262,9 @@ function AllBuilds({ items }: { items: Project[] }) {
   return (
     <section className="pad py-24 md:py-32">
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <h2 className="font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
+        <motion.h2 initial={{ opacity: 0, filter: "blur(12px)" }} whileInView={{ opacity: 1, filter: "blur(0px)" }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EASE }} className="font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
           {t("Every build", "全部作品")}<span className="text-blue">.</span>
-        </h2>
+        </motion.h2>
         <div className="no-scrollbar -mx-1 flex max-w-full gap-1 overflow-x-auto">
           {tabs.map((tb) => {
             const n = tb.id === "all" ? items.length : items.filter((p) => p.category === tb.id).length;

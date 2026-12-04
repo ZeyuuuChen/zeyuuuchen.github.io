@@ -14,10 +14,10 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, margin: "-10% 0px" }}
-      transition={{ duration: 0.9, delay, ease: EASE }}
+      transition={{ duration: 1.2, delay, ease: EASE }}
       className={className}
     >
       {children}
@@ -45,15 +45,20 @@ export function Academic() {
       {/* ---------- Hero ---------- */}
       <section className="pad grid min-h-[100svh] items-center gap-10 pb-16 pt-28 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25, duration: 1.1, ease: EASE }}
-            className="font-serif text-[clamp(4.5rem,11vw,10rem)] leading-[0.85] tracking-[-0.02em]"
+          <motion.div
+            initial={{ opacity: 0, y: 40, filter: "blur(18px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ delay: 0.25, duration: 1.6, ease: EASE }}
+            className="relative"
           >
-            {t("Research", "研究")}
-            <span className="text-blue">.</span>
-          </motion.h1>
+            <span aria-hidden className="pointer-events-none absolute inset-0 select-none font-serif text-[clamp(4.5rem,11vw,10rem)] leading-[0.85] tracking-[-0.02em] text-blue opacity-25 blur-[24px]">
+              {t("Research", "研究")}.
+            </span>
+            <h1 className="relative font-serif text-[clamp(4.5rem,11vw,10rem)] leading-[0.85] tracking-[-0.02em]">
+              {t("Research", "研究")}
+              <span className="text-blue">.</span>
+            </h1>
+          </motion.div>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -83,11 +88,17 @@ export function Academic() {
         </div>
 
         <motion.figure
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4, duration: 1.4 }}
+          initial={{ opacity: 0, filter: "blur(20px)" }}
+          animate={{ opacity: 1, filter: "blur(0px)" }}
+          transition={{ delay: 0.4, duration: 2.2, ease: EASE }}
           className="relative aspect-square w-full cursor-grab active:cursor-grabbing lg:col-span-6"
         >
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-[12%] rounded-full bg-blue blur-[90px]"
+            animate={{ opacity: [0.08, 0.18, 0.08], scale: [0.95, 1.05, 0.95] }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          />
           <SdfFigure />
         </motion.figure>
       </section>
@@ -263,10 +274,10 @@ function Plate({ p, i }: { p: Paper; i: number }) {
     <article className="grid items-center gap-8 md:grid-cols-12 md:gap-14">
       {/* the figure, on a mat, wiping in from the top */}
       <motion.figure
-        initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
-        whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+        initial={{ clipPath: "inset(0% 0% 100% 0%)", filter: "blur(14px)" }}
+        whileInView={{ clipPath: "inset(0% 0% 0% 0%)", filter: "blur(0px)" }}
         viewport={{ once: true, margin: "-15% 0px" }}
-        transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1] }}
+        transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1], filter: { duration: 2, delay: 0.5, ease: EASE } }}
         className={`group md:col-span-7 ${flip ? "md:order-2" : ""}`}
       >
         <div className="flex items-center justify-center bg-soft p-4 md:p-10">

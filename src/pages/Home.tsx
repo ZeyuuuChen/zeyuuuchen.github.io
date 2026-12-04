@@ -45,6 +45,20 @@ export function Home() {
         }}
         className="relative h-[100svh] min-h-[640px] overflow-hidden"
       >
+        {/* ---------- haze: slow, blurred clouds of colour behind everything ---------- */}
+        <motion.div aria-hidden style={{ x: farX, y: farY }} className="pointer-events-none absolute inset-0 z-0">
+          <motion.div
+            className="absolute -left-[10%] top-[30%] h-[55vmax] w-[55vmax] rounded-full bg-blue opacity-[0.10] blur-[110px]"
+            animate={{ x: ["0%", "18%", "0%"], y: ["0%", "-10%", "0%"] }}
+            transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="absolute -right-[8%] -top-[12%] h-[45vmax] w-[45vmax] rounded-full bg-[#ffb37a] opacity-[0.14] blur-[120px]"
+            animate={{ x: ["0%", "-14%", "0%"], y: ["0%", "12%", "0%"] }}
+            transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </motion.div>
+
         {/* ---------- meta ---------- */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -58,9 +72,9 @@ export function Home() {
 
         {/* ---------- intro: three verbs, three ways in ---------- */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.9, duration: 1, ease: EASE }}
+          initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ delay: 0.9, duration: 1.4, ease: EASE }}
           className="pad absolute left-0 top-[24%] z-20 max-w-[30rem] md:top-[23%]"
         >
           <p className="text-[19px] font-light leading-[1.6] md:text-[23px]">
@@ -93,9 +107,9 @@ export function Home() {
             dragConstraints={area}
             dragElastic={0.15}
             whileDrag={{ scale: 1.04, rotate: 0, cursor: "grabbing" }}
-            initial={{ opacity: 0, y: 60, rotate: 0 }}
-            animate={{ opacity: 1, y: 0, rotate: 5 }}
-            transition={{ delay: 0.55, duration: 1.2, ease: EASE }}
+            initial={{ opacity: 0, y: 60, rotate: 0, filter: "blur(16px)" }}
+            animate={{ opacity: 1, y: 0, rotate: 5, filter: "blur(0px)" }}
+            transition={{ delay: 0.55, duration: 1.2, ease: EASE, filter: { delay: 0.55, duration: 2.2, ease: EASE } }}
             className="relative w-[clamp(86px,17vw,270px)] cursor-grab"
           >
             <img
@@ -149,6 +163,15 @@ export function Home() {
         </motion.div>
 
         {/* ---------- giant name, bleeding off the bottom ---------- */}
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 0.32, 0.18, 0.32] }}
+          transition={{ delay: 1.2, duration: 10, times: [0, 0.2, 0.6, 1], repeat: Infinity, repeatType: "mirror", ease: "easeInOut" }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 flex translate-y-[4%] select-none items-baseline justify-center whitespace-nowrap font-display text-[clamp(3.6rem,16.5vw,20rem)] font-extrabold leading-[0.8] tracking-[-0.06em] text-blue blur-[28px]"
+        >
+          ZEYU<span className="inline-block w-[0.2em]" />CHEN.
+        </motion.div>
         <h1 className="absolute inset-x-0 bottom-0 z-10 flex translate-y-[4%] select-none items-baseline justify-center whitespace-nowrap font-display text-[clamp(3.6rem,16.5vw,20rem)] leading-[0.8] tracking-[-0.06em]">
           <Letters text="ZEYU" delay={0.15} />
           <span className="inline-block w-[0.2em]" />
@@ -176,8 +199,8 @@ function Letters({ text, delay }: { text: string; delay: number }) {
       {text.split("").map((ch, i) => (
         <motion.span
           key={i}
-          initial={{ y: "70%", opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
+          initial={{ y: "70%", opacity: 0, filter: "blur(18px)" }}
+          animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
           transition={{ delay: delay + i * 0.06, duration: 1.1, ease: EASE }}
           className="inline-block cursor-default font-extrabold transition-[font-weight,color] duration-500 ease-out hover:font-extralight hover:text-blue"
         >
@@ -240,9 +263,9 @@ function Sticker({
       onHoverStart={() => onHot(to)}
       onHoverEnd={() => onHot(null)}
       whileDrag={{ scale: 1.1, cursor: "grabbing" }}
-      initial={{ opacity: 0, scale: 0.5, rotate }}
-      animate={{ opacity: 1, scale: hot ? 1.1 : 1, rotate: hot ? rotate * 0.3 : rotate }}
-      transition={{ delay: hot ? 0 : delay, type: "spring", stiffness: 260, damping: 14 }}
+      initial={{ opacity: 0, scale: 0.5, rotate, filter: "blur(10px)" }}
+      animate={{ opacity: 1, scale: hot ? 1.1 : 1, rotate: hot ? rotate * 0.3 : rotate, filter: "blur(0px)" }}
+      transition={{ delay: hot ? 0 : delay, type: "spring", stiffness: 260, damping: 14, filter: { delay, duration: 1.2, ease: EASE } }}
       role="link"
       tabIndex={0}
       aria-label={name}

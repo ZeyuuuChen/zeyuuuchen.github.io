@@ -56,9 +56,9 @@ export function Playable() {
 
   return (
     <section className="pad pb-24 md:pb-32">
-      <h2 className="pt-10 font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
+      <motion.h2 initial={{ opacity: 0, filter: "blur(12px)" }} whileInView={{ opacity: 1, filter: "blur(0px)" }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EASE }} className="pt-10 font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">
         {t("Play", "试玩")}<span className="text-blue">.</span>
-      </h2>
+      </motion.h2>
 
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         {games.map((g, i) => (
