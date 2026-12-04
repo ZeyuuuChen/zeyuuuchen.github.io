@@ -99,7 +99,9 @@ function Opening() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const hero = PHOTOS[3] ?? PHOTOS[0]!;
+  // The lone walker on the Istanbul waterfront, at full width.
+  const pick = PHOTOS.find((u) => u.includes("1773136349808")) ?? PHOTOS[0]!;
+  const hero = pick.replace(/w=\d+/, "w=2400");
   return (
     <section ref={ref} className="relative h-[100svh] min-h-[520px] overflow-hidden bg-black">
       <motion.img
