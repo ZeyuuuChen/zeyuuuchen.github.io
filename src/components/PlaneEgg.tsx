@@ -4,8 +4,8 @@ import { sfx } from "../lib/sfx";
 
 /**
  * An easter egg on the cover: click the blue full stop after the name and a
- * paper plane folds itself out of it, flies a looping route across the page
- * leaving a dotted blue line behind, and glides back into the dot.
+ * paper plane folds itself out of it, flies a looping route through the
+ * empty parts of the page, and glides back into the dot.
  *
  * Home dispatches "egg:plane" with the dot's rectangle; everything else lives
  * here. Drawn in the same hand-made blue as the stickers.
@@ -336,8 +336,6 @@ export function PlaneEgg() {
 function Flight({ x, y, onDone }: { x: number; y: number; onDone: () => void }) {
   const svg = useRef<SVGSVGElement>(null);
   const ruler = useRef<SVGPathElement>(null);
-  const reveal = useRef<SVGPathElement>(null);
-  const trail = useRef<SVGGElement>(null);
   const plane = useRef<SVGGElement>(null);
   const d = useRef(spline(route(x, y))).current;
   const size = window.innerWidth < 640 ? 0.95 : 1.2;
@@ -375,10 +373,6 @@ function Flight({ x, y, onDone }: { x: number; y: number; onDone: () => void }) 
 
     const len = path.getTotalLength();
     const dur = clamp(len / 430, 4.6, 8);
-    if (reveal.current) {
-      reveal.current.style.strokeDasharray = String(len);
-      reveal.current.style.strokeDashoffset = String(len);
-    }
     const heads = [0.22, 0.45, 0.7];
     let heard = 0;
     let angle = 0;
@@ -413,7 +407,6 @@ function Flight({ x, y, onDone }: { x: number; y: number; onDone: () => void }) 
         "transform",
         `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${(s * size).toFixed(3)} ${(s * size * (1 - Math.min(0.45, Math.abs(roll) / 110))).toFixed(3)})`,
       );
-      if (reveal.current) reveal.current.style.strokeDashoffset = String(len * (1 - p));
       if (heard < heads.length && p > heads[heard]) sfx.glide(heard++);
 
       if (t >= 1 && !end) {
@@ -422,8 +415,7 @@ function Flight({ x, y, onDone }: { x: number; y: number; onDone: () => void }) 
         ring(x, y, 4);
         sfx.land();
         plane.current?.setAttribute("opacity", "0");
-        if (trail.current) trail.current.style.opacity = "0";
-        window.setTimeout(onDone, 2000);
+        window.setTimeout(onDone, 1300);
       }
     };
     raf = requestAnimationFrame(frame);
@@ -435,19 +427,12 @@ function Flight({ x, y, onDone }: { x: number; y: number; onDone: () => void }) 
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[44]">
       <svg ref={svg} width="100%" height="100%" className="absolute inset-0 overflow-visible text-blue">
         <defs>
-          <mask id="egg-trail" maskUnits="userSpaceOnUse" x="-50" y="-50" width="4000" height="4000">
-            <path ref={reveal} d={d} fill="none" stroke="#fff" strokeWidth={10} strokeLinecap="round" style={{ strokeDasharray: 99999, strokeDashoffset: 99999 }} />
-          </mask>
           <filter id="egg-haze" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="3.2" />
           </filter>
         </defs>
 
         <path ref={ruler} d={d} fill="none" stroke="none" />
-        <g ref={trail} style={{ transition: "opacity 1.8s ease" }} mask="url(#egg-trail)">
-          <path d={d} fill="none" stroke="var(--blue)" strokeWidth={6} strokeOpacity={0.1} filter="url(#egg-haze)" />
-          <path d={d} fill="none" stroke="var(--blue)" strokeWidth={1.5} strokeOpacity={0.6} strokeLinecap="round" strokeDasharray="0.1 7" />
-        </g>
 
         <g ref={plane} transform={`translate(${x} ${y}) scale(0)`}>
           <g filter="url(#egg-haze)" opacity={0.5} transform="translate(-3 1)">
