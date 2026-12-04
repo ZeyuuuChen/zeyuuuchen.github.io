@@ -3,11 +3,14 @@ import { motion, useMotionValue, useSpring } from "motion/react";
 
 type Mode = "idle" | "link" | "label";
 
+/** The redrawn pointer: a sharp triangle with a notched tail. Tip at (2, 2). */
+const ARROW = "M2 2 L2 21 L7.4 16.2 L11.2 24.6 L14.6 23 L10.9 14.8 L18.4 14.4 Z";
+
 /**
- * The site's cursor (mouse and trackpad only): a small blue square that
- * follows exactly, and a thin square frame that trails it.
- *  - over a link or button the frame opens up and turns blue;
- *  - over anything with data-cursor="word" it becomes a blue tile with that word;
+ * The site's cursor (mouse and trackpad only): a redrawn arrow in the site
+ * blue, with a blurred blue echo trailing behind it (the site's haze).
+ *  - over a link or button the arrow tilts in and the haze swells;
+ *  - over anything with data-cursor="word" a small tag with that word rides beside it;
  *  - inside [data-native-cursor] (the games) and over embedded players it steps
  *    aside and the system cursor comes back.
  */
@@ -20,8 +23,12 @@ export function Cursor() {
 
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const fx = useSpring(x, { stiffness: 520, damping: 42, mass: 0.6 });
-  const fy = useSpring(y, { stiffness: 520, damping: 42, mass: 0.6 });
+  // the haze lags a little behind the arrow
+  const hx = useSpring(x, { stiffness: 260, damping: 26, mass: 0.6 });
+  const hy = useSpring(y, { stiffness: 260, damping: 26, mass: 0.6 });
+  // the tag follows a touch more loosely still
+  const tx = useSpring(x, { stiffness: 380, damping: 32 });
+  const ty = useSpring(y, { stiffness: 380, damping: 32 });
 
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -64,57 +71,62 @@ export function Cursor() {
     window.addEventListener("pointerover", move, { passive: true });
     window.addEventListener("pointerdown", press);
     window.addEventListener("pointerup", release);
-    document.documentElement.addEventListener("mouseleave", leave);
+    root.addEventListener("mouseleave", leave);
     return () => {
       root.classList.remove("custom-cursor");
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerover", move);
       window.removeEventListener("pointerdown", press);
       window.removeEventListener("pointerup", release);
-      document.documentElement.removeEventListener("mouseleave", leave);
+      root.removeEventListener("mouseleave", leave);
     };
   }, [on, x, y]);
 
   if (!on) return null;
 
-  const size = mode === "label" ? 68 : mode === "link" ? 46 : 26;
+  const active = mode !== "idle";
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[200]">
-      {/* the trailing frame */}
-      <motion.div
-        style={{ x: fx, y: fy }}
-        className="absolute left-0 top-0"
-      >
-        <motion.div
-          animate={{
-            width: size,
-            height: size,
-            opacity: shown ? 1 : 0,
-            scale: down ? 0.85 : 1,
-            rotate: mode === "link" ? 45 : 0,
-            backgroundColor: mode === "label" ? "var(--blue)" : mode === "link" ? "color-mix(in srgb, var(--blue) 12%, transparent)" : "rgba(0,0,0,0)",
-            borderColor: mode === "idle" ? "color-mix(in srgb, var(--fg) 35%, transparent)" : "var(--blue)",
-          }}
-          transition={{ type: "spring", stiffness: 420, damping: 32, opacity: { duration: 0.2 } }}
-          className="flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border"
+      {/* haze: a blurred blue echo of the arrow, trailing */}
+      <motion.div style={{ x: hx, y: hy }} className="absolute left-0 top-0">
+        <motion.svg
+          viewBox="0 0 24 28"
+          width={24}
+          height={28}
+          animate={{ opacity: shown ? (active ? 0.75 : 0.45) : 0, scale: active ? 1.9 : 1.35, rotate: active ? -14 : 0 }}
+          transition={{ type: "spring", stiffness: 300, damping: 24, opacity: { duration: 0.25 } }}
+          style={{ originX: "2px", originY: "2px" }}
+          className="-translate-x-[2px] -translate-y-[2px] overflow-visible blur-[5px]"
         >
-          <motion.span
-            animate={{ opacity: mode === "label" ? 1 : 0, scale: mode === "label" ? 1 : 0.6 }}
-            transition={{ duration: 0.2 }}
-            className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-white"
-          >
-            {label}
-          </motion.span>
-        </motion.div>
+          <path d={ARROW} fill="var(--blue)" />
+        </motion.svg>
       </motion.div>
 
-      {/* the dot: exact position */}
+      {/* the arrow itself: exact, tip on the pointer */}
       <motion.div style={{ x, y }} className="absolute left-0 top-0">
-        <motion.div
-          animate={{ scale: shown && mode === "idle" ? 1 : 0, opacity: shown ? 1 : 0 }}
-          transition={{ duration: 0.18 }}
-          className="h-[6px] w-[6px] -translate-x-1/2 -translate-y-1/2 bg-blue"
-        />
+        <motion.svg
+          viewBox="0 0 24 28"
+          width={24}
+          height={28}
+          animate={{ opacity: shown ? 1 : 0, scale: down ? 0.82 : active ? 1.12 : 1, rotate: active ? -14 : 0 }}
+          transition={{ type: "spring", stiffness: 520, damping: 26, opacity: { duration: 0.15 } }}
+          style={{ originX: "2px", originY: "2px" }}
+          className="-translate-x-[2px] -translate-y-[2px] overflow-visible"
+        >
+          <path d={ARROW} fill="var(--blue)" stroke="var(--bg)" strokeWidth={1.6} strokeLinejoin="round" />
+        </motion.svg>
+      </motion.div>
+
+      {/* the tag: a small blue sticker riding beside the arrow */}
+      <motion.div style={{ x: tx, y: ty }} className="absolute left-0 top-0">
+        <motion.span
+          animate={{ opacity: shown && mode === "label" ? 1 : 0, scale: shown && mode === "label" ? 1 : 0.4, rotate: -4, x: 22, y: 24 }}
+          transition={{ type: "spring", stiffness: 420, damping: 24 }}
+          style={{ originX: 0, originY: 0 }}
+          className="absolute left-0 top-0 block whitespace-nowrap bg-blue px-2 py-1 font-mono text-[10px] font-bold uppercase leading-none tracking-[0.16em] text-white"
+        >
+          {label}
+        </motion.span>
       </motion.div>
     </div>
   );
