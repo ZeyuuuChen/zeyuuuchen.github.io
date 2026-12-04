@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
@@ -29,7 +29,7 @@ function SectionHead({ title, aside }: { title: string; aside?: ReactNode }) {
   return (
     <Reveal className="flex flex-wrap items-end justify-between gap-6 pb-4">
       <div className="flex items-baseline gap-5">
-        <h2 className="font-serif text-5xl leading-none md:text-7xl">{title}</h2>
+        <h2 className="font-serif text-4xl leading-none md:text-5xl">{title}</h2>
       </div>
       {aside}
     </Reveal>
@@ -105,7 +105,6 @@ export function Academic() {
       </section>
 
       <Themes />
-      <Exhibition papers={papers} />
       <PublicationList papers={papers} />
       <Education />
 
@@ -123,7 +122,7 @@ export function Academic() {
   );
 }
 
-/* ---------------- § 1 Themes ---------------- */
+/* ---------------- Research interests: a compact strip ---------------- */
 
 function Themes() {
   const { t } = useLanguage();
@@ -131,45 +130,35 @@ function Themes() {
     {
       n: "1.1",
       title: t("3D reconstruction & perception", "三维重建与感知"),
-      body: t(
-        "Surfaces from one or few views, and seeing underwater.",
-        "从单目或少量视角重建表面，以及水下视觉。"
-      ),
+      body: t("Surfaces from one or few views, and seeing underwater.", "从单目或少量视角重建表面，以及水下视觉。"),
       papers: "UW-SDF · MonoGSDF · FAFA · ROV6D · AquaSim",
-      art: <Contours />,
     },
     {
       n: "1.2",
       title: t("Generative models", "生成模型"),
-      body: t(
-        "Teaching image and language generators to learn better.",
-        "让图像与语言生成模型学得更好。"
-      ),
+      body: t("Teaching image and language generators to learn better.", "让图像与语言生成模型学得更好。"),
       papers: "Mask-GRPO · Self-future",
-      art: <Unmask />,
     },
     {
       n: "1.3",
       title: t("Human-centered AI for learning", "以人为中心的学习技术"),
-      body: t(
-        "AI that adapts to the learner, not the other way round.",
-        "让 AI 适应学习者，而不是反过来。"
-      ),
+      body: t("AI that adapts to the learner, not the other way round.", "让 AI 适应学习者，而不是反过来。"),
       papers: t("PhD, since 2026", "博士课题，2026 年起"),
-      art: <Loop />,
     },
   ];
 
   return (
-    <section className="pad py-20 md:py-28">
-      <SectionHead title={t("Themes", "方向")} />
-      <div className="grid md:grid-cols-3">
+    <section className="pad pt-6 md:pt-10">
+      <p className="label">{t("Research interests", "研究方向")}</p>
+      <div className="mt-4 grid border-t border-[var(--line)] md:grid-cols-3">
         {items.map((it, i) => (
-          <Reveal key={it.n} delay={i * 0.1} className={`flex flex-col py-10 md:px-6 ${i === 0 ? "md:pl-0" : ""} ${i === 2 ? "md:pr-0" : ""}`}>
-            <div className="aspect-[4/3] w-full bg-soft">{it.art}</div>
-            <h3 className="mt-6 font-serif text-3xl leading-tight">{it.title}</h3>
-            <p className="mt-3 text-[15px] leading-relaxed text-mute">{it.body}</p>
-            <p className="label mt-5">{it.papers}</p>
+          <Reveal key={it.n} delay={i * 0.08} className={`py-5 md:py-6 ${i > 0 ? "md:border-l md:border-[var(--line)] md:pl-6" : ""} ${i < 2 ? "md:pr-6" : ""}`}>
+            <p className="flex items-baseline gap-3">
+              <span className="font-mono text-[11px] font-bold text-blue">{it.n}</span>
+              <span className="font-serif text-xl leading-tight md:text-2xl">{it.title}</span>
+            </p>
+            <p className="mt-2 text-[14px] leading-relaxed text-mute">{it.body}</p>
+            <p className="label mt-3">{it.papers}</p>
           </Reveal>
         ))}
       </div>
@@ -207,116 +196,6 @@ function blobPath(cx: number, cy: number, r: number, seed: number) {
     pts.push(`${a ? "L" : "M"}${(cx + Math.cos(th) * r * k * 1.25).toFixed(1)} ${(cy + Math.sin(th) * r * k * 0.85).toFixed(1)}`);
   }
   return pts.join(" ") + "Z";
-}
-
-function Unmask() {
-  const cells = useMemo(() => Array.from({ length: 12 * 8 }, (_, i) => ({ i, d: (i * 37) % 96 })), []);
-  return (
-    <svg viewBox="0 0 200 150" className="h-full w-full">
-      {cells.map(({ i, d }) => {
-        const x = 22 + (i % 12) * 13;
-        const y = 22 + Math.floor(i / 12) * 13;
-        return (
-          <motion.rect
-            key={i} x={x} y={y} width="10" height="10"
-            initial={{ fill: "var(--line)" }}
-            animate={{ fill: ["var(--line)", "var(--line)", i % 7 === 0 ? "var(--blue)" : "var(--fg)", "var(--fg)", "var(--line)"] }}
-            transition={{ duration: 6, times: [0, d / 140, d / 140 + 0.05, 0.85, 1], repeat: Infinity, ease: "linear" }}
-            style={{ fillOpacity: 0.85 }}
-          />
-        );
-      })}
-    </svg>
-  );
-}
-
-function Loop() {
-  return (
-    <svg viewBox="0 0 200 150" className="h-full w-full">
-      <ellipse cx="100" cy="75" rx="58" ry="30" fill="none" stroke="var(--line)" strokeWidth="1" />
-      <ellipse id="loop" cx="100" cy="75" rx="58" ry="30" fill="none" stroke="none" />
-      <circle cx="42" cy="75" r="16" fill="var(--bg)" stroke="var(--fg)" />
-      <circle cx="158" cy="75" r="16" fill="var(--blue)" />
-      <text x="42" y="113" textAnchor="middle" style={{ font: "9px var(--font-mono)", letterSpacing: "0.12em", fill: "var(--mute)" }}>LEARNER</text>
-      <text x="158" y="113" textAnchor="middle" style={{ font: "9px var(--font-mono)", letterSpacing: "0.12em", fill: "var(--mute)" }}>AI</text>
-      {[0, 1, 2].map((i) => (
-        <motion.circle
-          key={i} r="2.5" fill={i === 1 ? "var(--blue)" : "var(--fg)"}
-          animate={{ cx: [100, 158, 100, 42, 100], cy: [45, 75, 105, 75, 45] }}
-          transition={{ duration: 4, repeat: Infinity, ease: "linear", delay: i * 1.33 }}
-        />
-      ))}
-    </svg>
-  );
-}
-
-/* ---------------- Exhibition: selected papers hung as plates ---------------- */
-
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
-
-function Exhibition({ papers }: { papers: Paper[] }) {
-  const { t } = useLanguage();
-  const featured = papers.filter((p) => p.figure).slice(0, 4);
-  return (
-    <section className="pad py-20 md:py-28">
-      <SectionHead title={t("Exhibition", "展览")} />
-      <div className="mt-12 flex flex-col gap-24 md:mt-16 md:gap-36">
-        {featured.map((p, i) => <Plate key={p.name} p={p} i={i} />)}
-      </div>
-    </section>
-  );
-}
-
-function Plate({ p, i }: { p: Paper; i: number }) {
-  const { t } = useLanguage();
-  const flip = i % 2 === 1;
-  const main = p.links[0];
-  return (
-    <article className="grid items-center gap-8 md:grid-cols-12 md:gap-14">
-      {/* the figure, on a mat, wiping in from the top */}
-      <motion.figure
-        initial={{ clipPath: "inset(0% 0% 100% 0%)", filter: "blur(14px)" }}
-        whileInView={{ clipPath: "inset(0% 0% 0% 0%)", filter: "blur(0px)" }}
-        viewport={{ once: true, margin: "-15% 0px" }}
-        transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1], filter: { duration: 2, delay: 0.5, ease: EASE } }}
-        className={`group md:col-span-7 ${flip ? "md:order-2" : ""}`}
-      >
-        <div className="flex items-center justify-center bg-soft p-4 md:p-10">
-          <img
-            src={p.figure}
-            alt={p.title}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="max-h-[62vh] w-full object-contain transition-transform duration-[1200ms] ease-out group-hover:scale-[1.02]"
-          />
-        </div>
-        <figcaption className="label mt-3">
-          <span className="text-blue">{t("Plate", "图版")} {ROMAN[i]}</span> · {p.name}
-        </figcaption>
-      </motion.figure>
-
-      {/* the wall text */}
-      <Reveal delay={0.2} className={`relative md:col-span-5 ${flip ? "md:order-1" : ""}`}>
-        <span aria-hidden className="pointer-events-none absolute -top-16 right-0 select-none font-serif text-[9rem] leading-none text-[color-mix(in_srgb,var(--fg)_6%,transparent)] md:-top-24 md:text-[13rem]">
-          {ROMAN[i]}
-        </span>
-        <p className="label relative"><span className="text-blue">{p.venue} {p.year}</span> · {p.status}</p>
-        <h3 className="relative mt-4 font-serif text-5xl leading-[0.95] md:text-7xl">{p.name}</h3>
-        <p className="relative mt-5 text-[15px] leading-snug">{p.title}</p>
-        <p className="relative mt-4 text-[15px] leading-relaxed text-mute">{p.summary}</p>
-        {p.links.length > 0 && (
-          <div className="relative mt-6 flex flex-wrap gap-5">
-            {p.links.map((l) => (
-              <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" className="label ul inline-flex items-center gap-1 text-blue">
-                {l.name} <ArrowUpRight className="h-3 w-3" />
-              </a>
-            ))}
-          </div>
-        )}
-        {!main && <span className="sr-only">no links</span>}
-      </Reveal>
-    </article>
-  );
 }
 
 /* ---------------- Every publication, as a reference list ---------------- */
@@ -363,25 +242,58 @@ function BibButton({ p }: { p: Paper }) {
 
 function PublicationList({ papers }: { papers: Paper[] }) {
   const { t } = useLanguage();
+  const [zoom, setZoom] = useState<Paper | null>(null);
   const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => Number(b) - Number(a));
   // numbered like a CV: the oldest paper is [1]
   const num = (p: Paper) => papers.length - papers.indexOf(p);
   const hasEqual = papers.some((p) => p.equal?.length);
+
+  useEffect(() => {
+    if (!zoom) return;
+    const on = (e: KeyboardEvent) => e.key === "Escape" && setZoom(null);
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [zoom]);
+
   return (
-    <section className="pad py-20 md:py-28">
-      <SectionHead title={t("Publications", "论文")} aside={<span className="font-serif text-3xl text-mute md:text-4xl">{papers.length}</span>} />
+    <section className="pad py-12 md:py-16">
+      <SectionHead title={t("Publications", "论文")} aside={<span className="font-serif text-2xl text-mute md:text-3xl">{papers.length}</span>} />
       {hasEqual && <p className="label mt-2">* {t("Equal contribution", "共同第一作者")}</p>}
-      <div className="mt-8">
+      <div className="mt-6">
         {years.map((y) => (
-          <Reveal key={y} className="grid gap-2 py-5 md:grid-cols-12 md:gap-6">
-            <p className="font-serif text-4xl leading-none text-blue md:col-span-2 md:pt-1 md:text-5xl">{y}</p>
-            <ol className="md:col-span-10">
+          <Reveal key={y} className="grid gap-2 py-4 md:grid-cols-12 md:gap-6">
+            <p className="font-serif text-3xl leading-none text-blue md:col-span-1 md:pt-1 md:text-4xl">{y}</p>
+            <ol className="md:col-span-11">
               {papers.filter((p) => p.year === y).map((p) => (
-                <li key={p.name} className="-mx-3 grid gap-x-5 px-3 py-5 transition-colors duration-300 hover:bg-soft md:grid-cols-[3rem_1fr]">
-                  <span className="font-mono text-[12px] font-bold leading-[2.2] text-blue">[{num(p)}]</span>
-                  <div>
+                <li key={p.name} className="-mx-3 grid gap-x-6 gap-y-3 border-b border-[var(--line)] px-3 py-6 last:border-b-0 md:grid-cols-[2.5rem_minmax(0,18rem)_1fr]">
+                  <span className="hidden font-mono text-[12px] font-bold leading-[2.2] text-blue md:block">[{num(p)}]</span>
+
+                  {/* the work itself: its main figure, click to enlarge */}
+                  {p.figure ? (
+                    <button
+                      type="button"
+                      onClick={() => setZoom(p)}
+                      data-cursor="view"
+                      aria-label={`${t("Enlarge figure", "放大图片")}: ${p.name}`}
+                      className="group flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center overflow-hidden bg-soft p-2"
+                    >
+                      <img src={p.figure} alt={p.title} loading="lazy" referrerPolicy="no-referrer" className="max-h-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+                    </button>
+                  ) : (
+                    <div className="flex aspect-[4/3] w-full items-center justify-center bg-soft">
+                      <div className="h-full w-full opacity-70"><Contours /></div>
+                    </div>
+                  )}
+
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span className="font-mono text-[12px] font-bold text-blue md:hidden">[{num(p)}]</span>
+                      <span className="label text-[var(--fg)]">{p.name}</span>
+                      <span className="label text-blue">{p.status}</span>
+                    </p>
+                    <p className="mt-2 font-serif text-[20px] leading-snug md:text-[24px]">{p.title}</p>
                     {p.authors && (
-                      <p className="text-[14px] leading-relaxed text-mute md:text-[15px]">
+                      <p className="mt-2 text-[14px] leading-relaxed text-mute md:text-[15px]">
                         {p.authors.map((a, i) => (
                           <span key={a}>
                             <span className={a === ME ? "font-semibold text-[var(--fg)]" : ""}>{a}</span>
@@ -391,12 +303,11 @@ function PublicationList({ papers }: { papers: Paper[] }) {
                         ))}
                       </p>
                     )}
-                    <p className="mt-1 font-serif text-[19px] leading-snug md:text-[22px]">{p.title}</p>
-                    <p className="mt-1.5 text-[14px] leading-relaxed text-mute md:text-[15px]">
-                      <em>{p.venueFull ?? p.venue}</em>, {p.year}.{" "}
-                      <span className="label text-blue">{p.status}</span>
+                    <p className="mt-1 text-[14px] leading-relaxed text-mute md:text-[15px]">
+                      <em>{p.venueFull ?? p.venue}</em>, {p.year}.
                     </p>
-                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+                    <p className="mt-3 max-w-[60ch] text-[14px] leading-relaxed">{p.summary}</p>
+                    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
                       {p.links.map((l) => (
                         <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" className="label ul inline-flex items-center gap-1 text-blue">
                           {l.name} <ArrowUpRight className="h-3 w-3" />
@@ -411,6 +322,28 @@ function PublicationList({ papers }: { papers: Paper[] }) {
           </Reveal>
         ))}
       </div>
+
+      <AnimatePresence>
+        {zoom && (
+          <motion.div
+            key="zoom"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => setZoom(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={zoom.name}
+            className="fixed inset-0 z-[120] flex cursor-zoom-out flex-col items-center justify-center gap-4 bg-[color-mix(in_srgb,var(--bg)_94%,transparent)] p-6 backdrop-blur-md md:p-12"
+          >
+            <img src={zoom.figure} alt={zoom.title} referrerPolicy="no-referrer" className="max-h-[78vh] max-w-full bg-soft object-contain p-3" />
+            <p className="label max-w-3xl text-center">
+              <span className="text-blue">{zoom.name}</span> · {zoom.venue} {zoom.year}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
