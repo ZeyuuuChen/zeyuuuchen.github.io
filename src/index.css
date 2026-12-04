@@ -122,3 +122,8 @@
 @media (prefers-reduced-motion: reduce) {
   .grain::before, .marquee, .flicker { animation: none; }
 }
+
+/* Custom cursor (mouse only): hide the system cursor except inside the games */
+html.custom-cursor *:not([data-native-cursor], [data-native-cursor] *) {
+  cursor: none !important;
+}

@@ -91,6 +91,7 @@ export function Academic() {
           initial={{ opacity: 0, filter: "blur(20px)" }}
           animate={{ opacity: 1, filter: "blur(0px)" }}
           transition={{ delay: 0.4, duration: 2.2, ease: EASE }}
+          data-cursor="drag"
           className="relative aspect-square w-full cursor-grab active:cursor-grabbing lg:col-span-6"
         >
           <motion.div

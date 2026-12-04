@@ -119,7 +119,8 @@ export function Home() {
             drag
             dragConstraints={area}
             dragElastic={0.15}
-            whileDrag={{ scale: 1.04, rotate: 0, cursor: "grabbing" }}
+            whileDrag={{ scale: 1.04, rotate: 0 }}
+            data-cursor="drag"
             initial={{ opacity: 0, y: 60, rotate: 0, filter: "blur(16px)" }}
             animate={{ opacity: 1, y: 0, rotate: 5, filter: "blur(0px)" }}
             transition={{ delay: 0.55, duration: 1.2, ease: EASE, filter: { delay: 0.55, duration: 2.2, ease: EASE } }}
@@ -271,6 +272,7 @@ function Sticker({
       animate={{ opacity: 1, scale: hot ? 1.1 : 1, rotate: hot ? rotate * 0.3 : rotate, filter: "blur(0px)" }}
       transition={{ delay: hot ? 0 : delay, type: "spring", stiffness: 260, damping: 14, filter: { delay, duration: 1.2, ease: EASE } }}
       role="link"
+      data-cursor="open"
       tabIndex={0}
       aria-label={name}
       onKeyDown={(e) => { if (e.key === "Enter") navigate(to); }}

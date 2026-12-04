@@ -66,6 +66,7 @@ export function Playable() {
             key={g.id}
             layoutId={`cab-${g.id}`}
             onClick={() => { setSession((s) => s + 1); setGame(g); }}
+            data-cursor="play"
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-10% 0px" }}
@@ -90,6 +91,7 @@ export function Playable() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            data-native-cursor
             className="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-sm md:p-8"
           >
             <motion.div

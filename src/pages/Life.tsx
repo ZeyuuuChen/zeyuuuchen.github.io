@@ -30,7 +30,7 @@ export function Life() {
               viewport={{ once: true, margin: "-10% 0px" }}
               transition={{ duration: 1.1, delay: i * 0.12, ease: EASE }}
             >
-              <button onClick={() => setFilm(f)} className="group relative block aspect-video w-full cursor-pointer overflow-hidden bg-black" aria-label={f.title}>
+              <button onClick={() => setFilm(f)} data-cursor="play" className="group relative block aspect-video w-full cursor-pointer overflow-hidden bg-black" aria-label={f.title}>
                 <LoopingFilm id={f.id} />
                 <span className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center bg-[#ebe7df] opacity-0 transition-opacity duration-500 group-hover:opacity-100">
                   <span className="ml-0.5 h-0 w-0 border-y-[6px] border-l-[10px] border-y-transparent border-l-black" />
@@ -50,6 +50,7 @@ export function Life() {
             <motion.button
               key={src}
               onClick={() => setPhoto(i)}
+              data-cursor="view"
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-5% 0px" }}
