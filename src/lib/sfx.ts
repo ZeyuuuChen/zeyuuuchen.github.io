@@ -3,11 +3,10 @@
  * score's key (A minor pentatonic) and its soft, felt-and-glass character, so
  * they sit inside the music instead of on top of it.
  *
- * They follow the site's sound switch: nothing plays until the visitor has
- * turned sound on (the equalizer in the top bar), and muting silences them
- * too. Everything is quiet by design.
+ * They are independent of the score: they play whether or not the music is
+ * on (browsers only allow sound after the first click or key press, so they
+ * start from then). Everything is quiet by design.
  */
-import { score } from "./score";
 
 // A minor pentatonic, A4 up to E6: hovers and ticks choose from here.
 const HIGH = [69, 72, 74, 76, 79, 81, 84, 86, 88];
@@ -22,6 +21,16 @@ let bus: GainNode;
 let verb: GainNode;
 let lastAt = -1;
 let walk = 4; // hover melody wanders along HIGH
+let unlocked = false; // the browser allows sound only after a user gesture
+
+if (typeof window !== "undefined") {
+  const unlock = () => {
+    unlocked = true;
+    for (const t of ["pointerdown", "keydown", "touchend"]) window.removeEventListener(t, unlock, true);
+    audio(); // create and resume inside the gesture
+  };
+  for (const t of ["pointerdown", "keydown", "touchend"]) window.addEventListener(t, unlock, { capture: true, passive: true });
+}
 
 function audio() {
   if (!ctx) {
@@ -53,11 +62,11 @@ function audio() {
   return ctx;
 }
 
-/** Only sound once the visitor has switched sound on; keep a little air between sounds. */
+/** Only sound once the browser allows it; keep a little air between sounds. */
 function ready(gap = 0.05) {
-  if (!score.playing) return null;
+  if (!unlocked) return null;
   const c = audio();
-  if (c.currentTime - lastAt < gap) return null;
+  if (c.state !== "running" || c.currentTime - lastAt < gap) return null;
   lastAt = c.currentTime;
   return c;
 }
@@ -170,7 +179,7 @@ export const sfx = {
     const c = ready(0.08);
     if (!c) return;
     tick(c, 76, 0.03, -0.2, 0.3);
-    setTimeout(() => score.playing && ctx && tick(ctx, 81, 0.028, 0.2, 0.34), 70);
+    setTimeout(() => ctx && ctx.state === "running" && tick(ctx, 81, 0.028, 0.2, 0.34), 70);
   },
 
   /** Changing page: a breath of filtered air and a soft open fifth. */

@@ -338,7 +338,7 @@ class Engine {
     const g = this.master.gain;
     g.cancelScheduledValues(ctx.currentTime);
     g.setValueAtTime(g.value, ctx.currentTime);
-    g.linearRampToValueAtTime(1.5, ctx.currentTime + 4);
+    g.linearRampToValueAtTime(0.5, ctx.currentTime + 4);
   }
 
   stop() {
