@@ -86,7 +86,7 @@ export function Home() {
             <li>
               {t("I ", "我")}
               {verb("/academic", t("research", "研究"), "01")}
-              {t(" how machines see\u00a0— lately, through\u00a0language.", "机器如何看懂世界，最近在做视觉语言模型。")}
+              {t(" how AI sees\u00a0— lately, through vision\u2011language\u00a0models.", " AI 如何看懂世界，最近在做视觉语言模型。")}
             </li>
             <li>
               {t("I ", "我爱 ")}
