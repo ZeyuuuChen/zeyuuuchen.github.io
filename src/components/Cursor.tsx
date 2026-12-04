@@ -91,12 +91,12 @@ export function Cursor() {
       <motion.div style={{ x: hx, y: hy }} className="absolute left-0 top-0">
         <motion.svg
           viewBox="0 0 24 28"
-          width={24}
-          height={28}
+          width={18}
+          height={21}
           animate={{ opacity: shown ? (active ? 0.75 : 0.45) : 0, scale: active ? 1.9 : 1.35, rotate: active ? -14 : 0 }}
           transition={{ type: "spring", stiffness: 300, damping: 24, opacity: { duration: 0.25 } }}
-          style={{ originX: "2px", originY: "2px" }}
-          className="-translate-x-[2px] -translate-y-[2px] overflow-visible blur-[5px]"
+          style={{ originX: "1.5px", originY: "1.5px" }}
+          className="-translate-x-[1.5px] -translate-y-[1.5px] overflow-visible blur-[5px]"
         >
           <path d={ARROW} fill="var(--blue)" />
         </motion.svg>
@@ -106,12 +106,12 @@ export function Cursor() {
       <motion.div style={{ x, y }} className="absolute left-0 top-0">
         <motion.svg
           viewBox="0 0 24 28"
-          width={24}
-          height={28}
+          width={18}
+          height={21}
           animate={{ opacity: shown ? 1 : 0, scale: down ? 0.82 : active ? 1.12 : 1, rotate: active ? -14 : 0 }}
           transition={{ type: "spring", stiffness: 520, damping: 26, opacity: { duration: 0.15 } }}
-          style={{ originX: "2px", originY: "2px" }}
-          className="-translate-x-[2px] -translate-y-[2px] overflow-visible"
+          style={{ originX: "1.5px", originY: "1.5px" }}
+          className="-translate-x-[1.5px] -translate-y-[1.5px] overflow-visible"
         >
           <path d={ARROW} fill="var(--blue)" stroke="var(--bg)" strokeWidth={1.6} strokeLinejoin="round" />
         </motion.svg>
@@ -120,7 +120,7 @@ export function Cursor() {
       {/* the tag: a small blue sticker riding beside the arrow */}
       <motion.div style={{ x: tx, y: ty }} className="absolute left-0 top-0">
         <motion.span
-          animate={{ opacity: shown && mode === "label" ? 1 : 0, scale: shown && mode === "label" ? 1 : 0.4, rotate: -4, x: 22, y: 24 }}
+          animate={{ opacity: shown && mode === "label" ? 1 : 0, scale: shown && mode === "label" ? 1 : 0.4, rotate: -4, x: 17, y: 19 }}
           transition={{ type: "spring", stiffness: 420, damping: 24 }}
           style={{ originX: 0, originY: 0 }}
           className="absolute left-0 top-0 block whitespace-nowrap bg-blue px-2 py-1 font-mono text-[10px] font-bold uppercase leading-none tracking-[0.16em] text-white"
