@@ -460,7 +460,7 @@ export const FILMS = [
 export const CONTACT = {
   email: "mailto:chenzeyu114@gmail.com",
   github: "https://github.com/ZeyuuuChen",
-  linkedin: "https://www.linkedin.com/in/zeyu-c-359041271",
+  linkedin: "https://www.linkedin.com/in/zeyuchen1/",
   scholar: "https://scholar.google.com/citations?user=6TxMnK4AAAAJ&hl",
   youtube: "https://www.youtube.com/@ZeyuuuuChen",
   instagram: "https://www.instagram.com/zeyu.photos/",
