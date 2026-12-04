@@ -45,6 +45,22 @@ export function Home() {
         }}
         className="relative h-[100svh] min-h-[640px] overflow-hidden"
       >
+        {/* ---------- blue haze: two soft pools of light, drifting slowly ---------- */}
+        <motion.div aria-hidden style={{ x: farX, y: farY }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4, duration: 2.4 }} className="pointer-events-none absolute inset-0 z-0">
+          <motion.div
+            className="absolute right-[-18vmax] top-[-22vmax] h-[80vmax] w-[80vmax] will-change-transform"
+            style={{ background: "radial-gradient(closest-side, color-mix(in srgb, var(--blue) 13%, transparent) 0%, color-mix(in srgb, var(--blue) 6%, transparent) 45%, color-mix(in srgb, var(--blue) 2%, transparent) 70%, transparent 100%)" }}
+            animate={{ opacity: [0.75, 1, 0.75], x: ["0%", "-6%", "0%"], y: ["0%", "5%", "0%"] }}
+            transition={{ opacity: { duration: 12, repeat: Infinity, ease: "easeInOut" }, x: { duration: 30, repeat: Infinity, ease: "easeInOut" }, y: { duration: 24, repeat: Infinity, ease: "easeInOut" } }}
+          />
+          <motion.div
+            className="absolute bottom-[-30vmax] left-[-20vmax] h-[70vmax] w-[70vmax] will-change-transform"
+            style={{ background: "radial-gradient(closest-side, color-mix(in srgb, var(--blue) 9%, transparent) 0%, color-mix(in srgb, var(--blue) 4%, transparent) 50%, transparent 100%)" }}
+            animate={{ opacity: [0.6, 1, 0.6], x: ["0%", "8%", "0%"] }}
+            transition={{ opacity: { duration: 14, repeat: Infinity, ease: "easeInOut" }, x: { duration: 34, repeat: Infinity, ease: "easeInOut" } }}
+          />
+        </motion.div>
+
         {/* ---------- meta ---------- */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -61,17 +77,28 @@ export function Home() {
           initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ delay: 0.9, duration: 1.4, ease: EASE }}
-          className="pad absolute left-0 top-[24%] z-20 max-w-[30rem] md:top-[23%]"
+          className="pad absolute left-0 top-[21%] z-20 max-w-[33rem] md:top-[20%]"
         >
-          <p className="text-[19px] font-light leading-[1.6] md:text-[23px]">
-            {t("I ", "我")}
-            {verb("/academic", t("research", "研究"), "01")}
-            {t(" how machines see in 3D, ", "机器如何看见三维世界，在 48 小时里")}
-            {verb("/lab", t("build", "创造"), "02")}
-            {t(" things in 48 hours, and ", "产品，带着相机去")}
-            {verb("/life", t("wander", "漫游"), "03")}
-            {t(" with a camera.", "。")}
+          <p className="-rotate-2 font-hand text-[22px] leading-none text-blue md:text-[26px]">
+            {t("three things about me —", "关于我的三件事：")}
           </p>
+          <ul className="mt-4 space-y-2.5 text-pretty text-[17px] font-light leading-[1.5] md:mt-5 md:space-y-3 md:text-[21px]">
+            <li>
+              {t("I ", "我")}
+              {verb("/academic", t("research", "研究"), "01")}
+              {t(" how machines see\u00a0— lately, through\u00a0language.", "机器如何看懂世界，最近在做视觉语言模型。")}
+            </li>
+            <li>
+              {t("I ", "我爱 ")}
+              {verb("/lab", "hack", "02")}
+              {t(" odd ideas into real things, often in 48\u00a0hours.", "，把新奇的点子在 48\u00a0小时里变成真东西。")}
+            </li>
+            <li>
+              {t("I ", "我背着包、带着相机")}
+              {verb("/life", t("wander", "漫游"), "03")}
+              {t(" the world with a backpack and a\u00a0camera.", "世界。")}
+            </li>
+          </ul>
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1">
             {[
               ["Email", CONTACT.email],
