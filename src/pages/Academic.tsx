@@ -122,43 +122,156 @@ export function Academic() {
   );
 }
 
-/* ---------------- Research interests: a compact strip ---------------- */
+/* ---------------- Research route: a flowchart of the work, left to right ---------------- */
+
+type RouteNode = { name: string; sub: string; meta: string; col: number; paper?: boolean; now?: boolean; branch?: boolean };
+type Lane = { n: string; title: string; body: string; nodes: RouteNode[] };
+
+function jumpTo(name: string) {
+  const el = document.getElementById(`pub-${name}`);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
 
 function Themes() {
   const { t } = useLanguage();
-  const items = [
+  const lanes: Lane[] = [
     {
       n: "1.1",
       title: t("3D reconstruction & perception", "三维重建与感知"),
-      body: t("Surfaces from one or few views, and seeing underwater.", "从单目或少量视角重建表面，以及水下视觉。"),
-      papers: "UW-SDF · MonoGSDF · FAFA · ROV6D · AquaSim",
+      body: t("From where an underwater robot is, to the surface it sees.", "从水下机器人在哪里，到它看见的表面。"),
+      nodes: [
+        { name: "ROV6D", sub: t("6D pose benchmark", "6D 位姿基准"), meta: "RA-L · 2023", col: 1, paper: true },
+        { name: "FAFA", sub: t("self-supervised pose", "自监督位姿估计"), meta: "ECCV · 2024", col: 2, paper: true },
+        { name: "UW-SDF", sub: t("neural SDF + UW3D data", "神经 SDF 与 UW3D 数据"), meta: "IROS · 2024", col: 3, paper: true },
+        { name: "MonoGSDF", sub: t("SDF-guided Gaussians", "SDF 引导的高斯泼溅"), meta: "BMVC · 2025", col: 4, paper: true },
+        { name: "AquaSim", sub: t("Unity3D simulator for 3D vision", "面向三维视觉的 Unity3D 仿真"), meta: "ICRA WS · 2025", col: 4, paper: true, branch: true },
+      ],
     },
     {
       n: "1.2",
       title: t("Generative models", "生成模型"),
-      body: t("Teaching image and language generators to learn better.", "让图像与语言生成模型学得更好。"),
-      papers: "Mask-GRPO · Self-future",
+      body: t("Teaching generators to learn from reward and from themselves.", "让生成模型从奖励和自身中学习。"),
+      nodes: [
+        { name: "Mask-GRPO", sub: t("RL for masked image generation", "掩码图像生成的强化学习"), meta: "NeurIPS · 2025", col: 4, paper: true },
+        { name: "Self-future", sub: t("self-distillation for dLLMs", "扩散语言模型自蒸馏"), meta: "NeurIPS · 2026", col: 5, paper: true },
+      ],
     },
     {
       n: "1.3",
       title: t("Human-centered AI for learning", "以人为中心的学习技术"),
       body: t("AI that adapts to the learner, not the other way round.", "让 AI 适应学习者，而不是反过来。"),
-      papers: t("PhD, since 2026", "博士课题，2026 年起"),
+      nodes: [{ name: t("PhD · TUM", "博士 · TUM"), sub: t("Human-Centered Technologies for Learning", "人类中心学习技术"), meta: t("since 2026", "2026 起"), col: 5, now: true }],
     },
   ];
 
+  const Dot = ({ n }: { n: RouteNode }) => (
+    <span
+      className={`absolute left-0 top-1/2 size-[9px] -translate-y-1/2 ${
+        n.now ? "bg-blue" : n.branch ? "border border-blue bg-[var(--bg)]" : "bg-blue"
+      } rounded-full`}
+    >
+      {n.now && <span className="absolute inset-[-5px] animate-ping rounded-full border border-blue opacity-40" />}
+    </span>
+  );
+
+  const Text = ({ n }: { n: RouteNode }) => {
+    const inner = (
+      <>
+        <span className="block font-serif text-lg leading-tight md:text-[19px]">{n.name}</span>
+        <span className="label mt-1 block">{n.meta}</span>
+        <span className="mt-1 block text-[13px] leading-snug text-mute">{n.sub}</span>
+      </>
+    );
+    return n.paper ? (
+      <button type="button" onClick={() => jumpTo(n.name)} className="mt-3 block text-left transition-colors hover:text-blue">
+        {inner}
+      </button>
+    ) : (
+      <div className="mt-3 text-left">{inner}</div>
+    );
+  };
+
   return (
     <section className="pad pt-6 md:pt-10">
-      <p className="label">{t("Research interests", "研究方向")}</p>
-      <div className="mt-4 grid border-t border-[var(--line)] md:grid-cols-3">
-        {items.map((it, i) => (
-          <Reveal key={it.n} delay={i * 0.08} className={`py-5 md:py-6 ${i > 0 ? "md:border-l md:border-[var(--line)] md:pl-6" : ""} ${i < 2 ? "md:pr-6" : ""}`}>
+      <p className="label">{t("Research interests · route", "研究方向与路线")}</p>
+
+      {/* desktop: a flowchart, one lane per direction, columns run left to right in time */}
+      <div className="mt-4 hidden border-t border-[var(--line)] lg:block">
+        {lanes.map((lane, li) => {
+          const main = lane.nodes.filter((x) => !x.branch);
+          const side = lane.nodes.filter((x) => x.branch);
+          return (
+            <Reveal key={lane.n} delay={li * 0.08} className="grid grid-cols-[13.5rem_1fr] gap-x-6 border-b border-[var(--line)] py-6 last:border-b-0">
+              <div className="pr-2">
+                <p className="flex items-baseline gap-3">
+                  <span className="font-mono text-[11px] font-bold text-blue">{lane.n}</span>
+                  <span className="font-serif text-xl leading-tight">{lane.title}</span>
+                </p>
+                <p className="mt-2 text-[13px] leading-relaxed text-mute">{lane.body}</p>
+              </div>
+              <div>
+                <div className="grid grid-cols-5">
+                  {main.map((n, i) => {
+                    const hasNext = main[i + 1] && main[i + 1].col === n.col + 1;
+                    const br = side.find((x) => x.col === n.col);
+                    return (
+                      <div key={n.name} style={{ gridColumnStart: n.col }} className="relative grid grid-cols-1 content-start pr-3">
+                        {br && (
+                          <span aria-hidden className="relative col-start-1 row-span-3 row-start-1 -ml-2 mb-[10px] mt-[10px] w-0 justify-self-start border-l border-dashed border-blue/60">
+                            <span className="absolute bottom-0 left-0 w-[7px] border-t border-dashed border-blue/60" />
+                          </span>
+                        )}
+                        <div className="relative col-start-1 row-start-1 h-5">
+                          <Dot n={n} />
+                          {hasNext && (
+                            <motion.span
+                              aria-hidden
+                              initial={{ scaleX: 0 }}
+                              whileInView={{ scaleX: 1 }}
+                              viewport={{ once: true }}
+                              transition={{ duration: 0.9, delay: 0.3 + i * 0.18, ease: EASE }}
+                              className="absolute left-[15px] right-[-1px] top-1/2 h-px origin-left bg-[var(--fg)]/35"
+                            >
+                              <span className="absolute -right-px top-1/2 -translate-y-1/2 border-y-[3px] border-l-[5px] border-y-transparent border-l-[var(--fg)]/45" />
+                            </motion.span>
+                          )}
+                        </div>
+                        <div className="col-start-1 row-start-2"><Text n={n} /></div>
+                        {br && (
+                          <>
+                            <div className="relative col-start-1 row-start-3 mt-3 h-5"><Dot n={br} /></div>
+                            <div className="col-start-1 row-start-4"><Text n={br} /></div>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </Reveal>
+          );
+        })}
+      </div>
+
+      {/* phone / tablet: the same route, top to bottom */}
+      <div className="mt-4 border-t border-[var(--line)] lg:hidden">
+        {lanes.map((lane, li) => (
+          <Reveal key={lane.n} delay={li * 0.06} className="border-b border-[var(--line)] py-5 last:border-b-0">
             <p className="flex items-baseline gap-3">
-              <span className="font-mono text-[11px] font-bold text-blue">{it.n}</span>
-              <span className="font-serif text-xl leading-tight md:text-2xl">{it.title}</span>
+              <span className="font-mono text-[11px] font-bold text-blue">{lane.n}</span>
+              <span className="font-serif text-xl leading-tight">{lane.title}</span>
             </p>
-            <p className="mt-2 text-[14px] leading-relaxed text-mute">{it.body}</p>
-            <p className="label mt-3">{it.papers}</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-mute">{lane.body}</p>
+            <ol className="relative mt-4 ml-1 border-l border-[var(--fg)]/30 pl-5">
+              {lane.nodes.map((n) => (
+                <li key={n.name} className="relative pb-4 last:pb-0">
+                  <span
+                    className={`absolute -left-[26px] top-[7px] size-[9px] rounded-full ${n.branch ? "border border-blue bg-[var(--bg)]" : "bg-blue"}`}
+                  />
+                  <Text n={n} />
+                </li>
+              ))}
+            </ol>
           </Reveal>
         ))}
       </div>
@@ -265,7 +378,7 @@ function PublicationList({ papers }: { papers: Paper[] }) {
             <p className="font-serif text-3xl leading-none text-blue md:col-span-1 md:pt-1 md:text-4xl">{y}</p>
             <ol className="md:col-span-11">
               {papers.filter((p) => p.year === y).map((p) => (
-                <li key={p.name} className="-mx-3 grid gap-x-6 gap-y-3 border-b border-[var(--line)] px-3 py-6 last:border-b-0 md:grid-cols-[2.5rem_minmax(0,18rem)_1fr]">
+                <li key={p.name} id={`pub-${p.name}`} className="-mx-3 grid gap-x-6 gap-y-3 border-b border-[var(--line)] px-3 py-6 last:border-b-0 md:grid-cols-[2.5rem_minmax(0,18rem)_1fr]">
                   <span className="hidden font-mono text-[12px] font-bold leading-[2.2] text-blue md:block">[{num(p)}]</span>
 
                   {/* the work itself: its main figure, click to enlarge */}
