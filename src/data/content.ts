@@ -19,12 +19,23 @@ export interface Paper {
   tags: string[];
   figure?: string;
   links: { name: string; url: string }[];
+  /** Full author list, in paper order (from public bibliographic records). */
+  authors?: string[];
+  /** Authors marked as equal contribution. */
+  equal?: string[];
+  /** Full venue name, for the reference list and BibTeX. */
+  venueFull?: string;
+  kind?: "conference" | "journal" | "workshop";
 }
 
 export function getPapers(t: T): Paper[] {
   return [
   {
     name: "Self-future",
+    authors: ["Yifu Luo", "Zeyu Chen", "Haoyu Wang", "Xinhao Hu", "Yuxuan Zhang", "Zhizhou Sha", "Shiwei Liu"],
+    equal: ["Yifu Luo", "Zeyu Chen"],
+    venueFull: "Advances in Neural Information Processing Systems (NeurIPS)",
+    kind: "conference",
     topic: "gen",
     venue: "NeurIPS",
     year: "2026",
@@ -40,6 +51,9 @@ export function getPapers(t: T): Paper[] {
   },
   {
     name: "Mask-GRPO",
+    authors: ["Yifu Luo", "Xinhao Hu", "Keyu Fan", "Haoyuan Sun", "Zeyu Chen", "Bo Xia", "Tiantian Zhang", "Yongzhe Chang", "Xueqian Wang"],
+    venueFull: "Advances in Neural Information Processing Systems (NeurIPS)",
+    kind: "conference",
     topic: "gen",
     venue: "NeurIPS",
     year: "2025",
@@ -55,6 +69,9 @@ export function getPapers(t: T): Paper[] {
   },
   {
     name: "MonoGSDF",
+    authors: ["Kunyi Li", "Michael Niemeyer", "Zeyu Chen", "Nassir Navab", "Federico Tombari"],
+    venueFull: "British Machine Vision Conference (BMVC)",
+    kind: "conference",
     topic: "3d",
     venue: "BMVC",
     year: "2025",
@@ -74,6 +91,8 @@ export function getPapers(t: T): Paper[] {
   },
   {
     name: "AquaSim",
+    venueFull: "IEEE International Conference on Robotics and Automation (ICRA), Workshop",
+    kind: "workshop",
     topic: "3d",
     venue: "ICRA Workshop",
     year: "2025",
@@ -89,6 +108,9 @@ export function getPapers(t: T): Paper[] {
   },
   {
     name: "UW-SDF",
+    authors: ["Zeyu Chen", "Jingyi Tang", "Gu Wang", "Shengquan Li", "Xinghui Li", "Xiangyang Ji", "Xiu Li"],
+    venueFull: "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+    kind: "conference",
     topic: "3d",
     venue: "IROS",
     year: "2024",
@@ -104,6 +126,9 @@ export function getPapers(t: T): Paper[] {
   },
   {
     name: "FAFA",
+    authors: ["Jingyi Tang", "Gu Wang", "Zeyu Chen", "Shengquan Li", "Xiu Li", "Xiangyang Ji"],
+    venueFull: "European Conference on Computer Vision (ECCV)",
+    kind: "conference",
     topic: "3d",
     venue: "ECCV",
     year: "2024",
@@ -119,6 +144,9 @@ export function getPapers(t: T): Paper[] {
   },
   {
     name: "ROV6D",
+    authors: ["Jingyi Tang", "Zeyu Chen", "Bowen Fu", "Wenjie Lu", "Shengquan Li", "Xiu Li", "Xiangyang Ji"],
+    venueFull: "IEEE Robotics and Automation Letters (RA-L)",
+    kind: "journal",
     topic: "3d",
     venue: "IEEE RA-L",
     year: "2023",

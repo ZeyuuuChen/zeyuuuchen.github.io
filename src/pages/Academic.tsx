@@ -319,42 +319,95 @@ function Plate({ p, i }: { p: Paper; i: number }) {
   );
 }
 
-/* ---------------- Every publication, by year ---------------- */
+/* ---------------- Every publication, as a reference list ---------------- */
+
+const ME = "Zeyu Chen";
+
+/** A BibTeX entry from what the site knows; only for papers with a known author list. */
+function bibtex(p: Paper) {
+  if (!p.authors?.length) return null;
+  const last = (n: string) => n.split(" ").slice(-1)[0];
+  const first = (p.title.split(/[:\s]/)[0] || "paper").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const key = `${last(p.authors[0]).toLowerCase()}${p.year}${first}`;
+  const authors = p.authors.map((n) => `${last(n)}, ${n.split(" ").slice(0, -1).join(" ")}`).join(" and ");
+  const where = p.kind === "journal" ? `  journal   = {${p.venueFull?.replace(/ \(.*\)$/, "")}},` : `  booktitle = {${p.venueFull?.replace(/ \(.*\)$/, "")}},`;
+  return [
+    `@${p.kind === "journal" ? "article" : "inproceedings"}{${key},`,
+    `  title     = {${p.title}},`,
+    `  author    = {${authors}},`,
+    where,
+    `  year      = {${p.year}},`,
+    "}",
+  ].join("\n");
+}
+
+function BibButton({ p }: { p: Paper }) {
+  const { t } = useLanguage();
+  const [done, setDone] = useState(false);
+  const text = bibtex(p);
+  if (!text) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard?.writeText(text).catch(() => {});
+        setDone(true);
+        window.setTimeout(() => setDone(false), 1800);
+      }}
+      className="label ul cursor-pointer text-blue"
+    >
+      {done ? t("BibTeX copied ✓", "已复制 BibTeX ✓") : "BibTeX"}
+    </button>
+  );
+}
 
 function PublicationList({ papers }: { papers: Paper[] }) {
   const { t } = useLanguage();
   const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => Number(b) - Number(a));
+  // numbered like a CV: the oldest paper is [1]
+  const num = (p: Paper) => papers.length - papers.indexOf(p);
+  const hasEqual = papers.some((p) => p.equal?.length);
   return (
     <section className="pad py-20 md:py-28">
       <SectionHead title={t("Publications", "论文")} aside={<span className="font-serif text-3xl text-mute md:text-4xl">{papers.length}</span>} />
+      {hasEqual && <p className="label mt-2">* {t("Equal contribution", "共同第一作者")}</p>}
       <div className="mt-8">
         {years.map((y) => (
           <Reveal key={y} className="grid gap-2 py-5 md:grid-cols-12 md:gap-6">
-            <p className="font-serif text-4xl leading-none text-blue md:col-span-2 md:pt-4 md:text-5xl">{y}</p>
-            <ul className="md:col-span-10">
+            <p className="font-serif text-4xl leading-none text-blue md:col-span-2 md:pt-1 md:text-5xl">{y}</p>
+            <ol className="md:col-span-10">
               {papers.filter((p) => p.year === y).map((p) => (
-                <li key={p.name} className="-mx-3 grid items-center gap-4 px-3 py-4 transition-colors duration-300 hover:bg-soft md:grid-cols-[6rem_1fr_auto] md:gap-6">
-                  <div className="hidden aspect-[4/3] items-center justify-center overflow-hidden bg-soft md:flex">
-                    {p.figure ? (
-                      <img src={p.figure} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
-                    ) : (
-                      <Contours />
-                    )}
-                  </div>
+                <li key={p.name} className="-mx-3 grid gap-x-5 px-3 py-5 transition-colors duration-300 hover:bg-soft md:grid-cols-[3rem_1fr]">
+                  <span className="font-mono text-[12px] font-bold leading-[2.2] text-blue">[{num(p)}]</span>
                   <div>
-                    <p className="text-[16px] leading-snug md:text-[18px]">{p.title}</p>
-                    <p className="label mt-2"><span className="text-[var(--fg)]">{p.name}</span> · {p.venue} · {p.status}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 md:justify-end">
-                    {p.links.map((l) => (
-                      <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" className="label ul inline-flex items-center gap-1 text-blue">
-                        {l.name} <ArrowUpRight className="h-3 w-3" />
-                      </a>
-                    ))}
+                    {p.authors && (
+                      <p className="text-[14px] leading-relaxed text-mute md:text-[15px]">
+                        {p.authors.map((a, i) => (
+                          <span key={a}>
+                            <span className={a === ME ? "font-semibold text-[var(--fg)]" : ""}>{a}</span>
+                            {p.equal?.includes(a) && <sup className="text-blue">*</sup>}
+                            {i < p.authors!.length - 1 ? ", " : ""}
+                          </span>
+                        ))}
+                      </p>
+                    )}
+                    <p className="mt-1 font-serif text-[19px] leading-snug md:text-[22px]">{p.title}</p>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-mute md:text-[15px]">
+                      <em>{p.venueFull ?? p.venue}</em>, {p.year}.{" "}
+                      <span className="label text-blue">{p.status}</span>
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+                      {p.links.map((l) => (
+                        <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" className="label ul inline-flex items-center gap-1 text-blue">
+                          {l.name} <ArrowUpRight className="h-3 w-3" />
+                        </a>
+                      ))}
+                      <BibButton p={p} />
+                    </div>
                   </div>
                 </li>
               ))}
-            </ul>
+            </ol>
           </Reveal>
         ))}
       </div>
