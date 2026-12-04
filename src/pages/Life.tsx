@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Page } from "../components/Shell";
 import { CONTACT, FILMS, PHOTOS } from "../data/content";
@@ -45,18 +45,24 @@ export function Life() {
       {/* ---------- Photographs: whole frames, nothing on top ---------- */}
       <section className="pad pb-24 pt-8 md:pb-32">
         <Heading>{t("Photographs", "照片")}</Heading>
-        <div className="mt-12 columns-1 gap-4 sm:columns-2 md:gap-6 lg:columns-3">
+        <div className="group/gal mt-12 columns-1 gap-4 sm:columns-2 md:gap-6 lg:columns-3">
           {PHOTOS.map((src, i) => (
             <motion.button
               key={src}
               onClick={() => setPhoto(i)}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 24, filter: "blur(14px)" }}
+              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               viewport={{ once: true, margin: "-5% 0px" }}
-              transition={{ duration: 1, ease: EASE }}
-              className="mb-4 block w-full cursor-zoom-in break-inside-avoid md:mb-6"
+              transition={{ duration: 1.4, ease: EASE }}
+              className="group/item mb-4 block w-full cursor-zoom-in break-inside-avoid md:mb-6"
             >
-              <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className="block h-auto w-full" />
+              <img
+                src={src}
+                alt=""
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="block h-auto w-full transition-[filter,opacity] duration-700 ease-out group-hover/gal:opacity-50 group-hover/gal:blur-[1.5px] group-hover/item:opacity-100! group-hover/item:blur-none!"
+              />
             </motion.button>
           ))}
         </div>
@@ -64,7 +70,7 @@ export function Life() {
 
       {/* ---------- Quote ---------- */}
       <section className="pad flex min-h-[60svh] items-center justify-center py-24 text-center">
-        <motion.blockquote initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 2 }} className="max-w-3xl">
+        <motion.blockquote initial={{ opacity: 0, filter: "blur(14px)", letterSpacing: "0.04em" }} whileInView={{ opacity: 1, filter: "blur(0px)", letterSpacing: "0em" }} viewport={{ once: true, margin: "-15% 0px" }} transition={{ duration: 2.4, ease: EASE }} className="max-w-3xl">
           <p className="font-serif text-4xl italic leading-tight md:text-6xl">“If your pictures aren’t good enough, you’re not close enough.”</p>
           <footer className="label mt-8">Robert Capa</footer>
         </motion.blockquote>
@@ -81,8 +87,8 @@ export function Life() {
 function Heading({ children }: { children: string }) {
   return (
     <motion.h2
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 20, filter: "blur(12px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true }}
       transition={{ duration: 1.1, ease: EASE }}
       className="font-serif text-6xl leading-none md:text-8xl"
@@ -102,27 +108,74 @@ function Opening() {
   // The lone walker on the Istanbul waterfront, at full width.
   const pick = PHOTOS.find((u) => u.includes("1773136349808")) ?? PHOTOS[0]!;
   const hero = pick.replace(/w=\d+/, "w=2400");
+
+  // Depth of field: a sharp band (where the walker stands) inside a soft frame.
+  // On desktop the band drifts towards the cursor, like pulling focus.
+  const focus = useMotionValue(62);
+  const f = useSpring(focus, { stiffness: 35, damping: 18 });
+  const a1 = useTransform(f, (v) => v - 30);
+  const a2 = useTransform(f, (v) => v - 10);
+  const a3 = useTransform(f, (v) => v + 10);
+  const a4 = useTransform(f, (v) => v + 30);
+  const mask = useMotionTemplate`linear-gradient(to bottom, #000 0%, #000 ${a1}%, transparent ${a2}%, transparent ${a3}%, #000 ${a4}%, #000 100%)`;
+
   return (
-    <section ref={ref} className="relative h-[100svh] min-h-[520px] overflow-hidden bg-black">
+    <section
+      ref={ref}
+      onMouseMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        focus.set(Math.min(85, Math.max(25, ((e.clientY - r.top) / r.height) * 100)));
+      }}
+      onMouseLeave={() => focus.set(62)}
+      className="relative h-[100svh] min-h-[520px] overflow-hidden bg-black"
+    >
+      {/* sharp layer: racks into focus on arrival */}
       <motion.img
         src={hero}
         alt=""
         referrerPolicy="no-referrer"
         style={{ y }}
-        initial={{ scale: 1.12, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 2.4, ease: EASE }}
-        className="absolute inset-0 h-full w-full object-cover"
+        initial={{ scale: 1.12, opacity: 0, filter: "blur(22px)" }}
+        animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+        transition={{ duration: 2.8, ease: EASE }}
+        className="absolute inset-0 h-full w-full object-cover object-[28%_50%]"
+      />
+      {/* soft layer: the out-of-focus foreground and sky */}
+      <motion.img
+        src={hero}
+        alt=""
+        aria-hidden
+        referrerPolicy="no-referrer"
+        style={{ y, WebkitMaskImage: mask, maskImage: mask }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.8, duration: 2 }}
+        className="absolute inset-0 h-full w-full scale-[1.04] object-cover object-[28%_50%] blur-[9px]"
+      />
+      {/* haze: a slow, breathing veil of light */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 mix-blend-screen"
+        style={{ background: "radial-gradient(ellipse at 70% 18%, rgba(255,250,240,0.32), transparent 55%), radial-gradient(ellipse at 10% 90%, rgba(120,150,255,0.16), transparent 60%)" }}
+        animate={{ opacity: [0.55, 1, 0.55] }}
+        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
       />
       <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
-      <motion.h1
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.8, duration: 1.6, ease: EASE }}
-        className="pad absolute bottom-10 left-0 font-serif text-[clamp(4rem,12vw,11rem)] italic leading-none text-[#ebe7df] md:bottom-14"
+
+      {/* title with a soft halation behind the crisp letters */}
+      <motion.div
+        initial={{ opacity: 0, y: 30, filter: "blur(16px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ delay: 0.9, duration: 2, ease: EASE }}
+        className="pad absolute bottom-10 left-0 md:bottom-14"
       >
-        {t("Wandering", "漫游")}
-      </motion.h1>
+        <span aria-hidden className="pointer-events-none absolute inset-0 pad font-serif text-[clamp(4rem,12vw,11rem)] italic leading-none text-[#fff6e8] opacity-60 blur-[18px]">
+          {t("Wandering", "漫游")}
+        </span>
+        <h1 className="relative font-serif text-[clamp(4rem,12vw,11rem)] italic leading-none text-[#ebe7df]">
+          {t("Wandering", "漫游")}
+        </h1>
+      </motion.div>
     </section>
   );
 }
@@ -226,9 +279,10 @@ function End() {
   const { t } = useLanguage();
   return (
     <section className="pad pb-28 pt-10 text-center md:pb-36">
-      <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 2 }} className="font-serif text-7xl italic md:text-9xl">
-        Fin<span className="text-blue">.</span>
-      </motion.p>
+      <motion.div initial={{ opacity: 0, filter: "blur(16px)" }} whileInView={{ opacity: 1, filter: "blur(0px)" }} viewport={{ once: true }} transition={{ duration: 2.4, ease: EASE }} className="relative inline-block">
+        <span aria-hidden className="pointer-events-none absolute inset-0 font-serif text-7xl italic text-[#fff6e8] opacity-40 blur-[14px] md:text-9xl">Fin.</span>
+        <p className="relative font-serif text-7xl italic md:text-9xl">Fin<span className="text-blue">.</span></p>
+      </motion.div>
       <div className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-2">
         <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="label ul">Instagram</a>
         <a href={CONTACT.unsplash} target="_blank" rel="noopener noreferrer" className="label ul">Unsplash</a>
