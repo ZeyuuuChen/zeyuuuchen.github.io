@@ -43,18 +43,18 @@ export function Academic() {
   return (
     <Page>
       {/* ---------- Hero ---------- */}
-      <section className="pad grid min-h-[100svh] items-center gap-10 pb-16 pt-28 lg:grid-cols-12">
-        <div className="lg:col-span-6">
+      <section className="pad grid items-center gap-12 pb-16 pt-28 xl:min-h-[100svh] xl:grid-cols-[21rem_minmax(0,1fr)] xl:gap-10">
+        <div>
           <motion.div
             initial={{ opacity: 0, y: 40, filter: "blur(18px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ delay: 0.25, duration: 1.6, ease: EASE }}
             className="relative"
           >
-            <span aria-hidden className="pointer-events-none absolute inset-0 select-none font-serif text-[clamp(4.5rem,11vw,10rem)] leading-[0.85] tracking-[-0.02em] text-blue opacity-25 blur-[24px]">
+            <span aria-hidden className="pointer-events-none absolute inset-0 select-none font-serif text-[clamp(4.5rem,11vw,8rem)] xl:text-[5rem] leading-[0.85] tracking-[-0.02em] text-blue opacity-25 blur-[24px]">
               {t("Research", "研究")}.
             </span>
-            <h1 className="relative font-serif text-[clamp(4.5rem,11vw,10rem)] leading-[0.85] tracking-[-0.02em]">
+            <h1 className="relative font-serif text-[clamp(4.5rem,11vw,8rem)] xl:text-[5rem] leading-[0.85] tracking-[-0.02em]">
               {t("Research", "研究")}
               <span className="text-blue">.</span>
             </h1>
@@ -83,7 +83,7 @@ export function Academic() {
           initial={{ opacity: 0, filter: "blur(16px)" }}
           animate={{ opacity: 1, filter: "blur(0px)" }}
           transition={{ delay: 0.3, duration: 1.8, ease: EASE }}
-          className="relative w-full lg:col-span-6"
+          className="relative w-full"
         >
           <ResearchMap />
         </motion.figure>

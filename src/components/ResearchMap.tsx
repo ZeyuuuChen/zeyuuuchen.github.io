@@ -1,141 +1,277 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useLanguage } from "../contexts/LanguageContext";
+import { getPapers } from "../data/content";
 
 /**
- * The first-screen figure of the Academic page: my research route, drawn as a
- * map. One line winds through three regions (3D vision, generative models,
- * AI for learning); each region has a small drawing, and every paper is a stop
- * on the line. Stops are placed on the real path (getPointAtLength) and jump to
- * the paper in the list when pressed.
+ * The first-screen figure of the Academic page: my research as a tree, not a
+ * timeline. A root grows into three directions; each direction splits into the
+ * questions I work on, and each question ends in the papers that answer it
+ * (with their figures). Connectors are measured from the real boxes, so the tree
+ * stays attached at any width. On phones the same tree is an indented outline.
  */
 
-const W = 560;
-const H = 700;
-const ROUTE =
-  "M 250 18 C 340 50, 350 130, 290 185 C 230 240, 220 290, 260 340 C 300 390, 340 430, 320 490 C 300 550, 270 590, 280 650";
-
-type Stop = { key: string; paper?: boolean; label: string; meta: string; sub: string; f: number; side: "l" | "r"; hollow?: boolean; now?: boolean; dx?: number };
+type Leaf = { key: string; paper?: boolean; title: string; meta: string; sub: string; now?: boolean };
+type Sub = { id: string; title: string; leaves: Leaf[] };
+type Dir = { id: string; n: string; title: string; art: "water" | "tokens" | "vlm"; subs: Sub[]; note?: string };
 
 function jumpTo(name: string) {
   document.getElementById(`pub-${name}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
+function Art({ kind, reduce }: { kind: Dir["art"]; reduce: boolean }) {
+  const box = {
+    water: { vb: "-4 -2 180 166", w: 78 },
+    tokens: { vb: "-2 -2 112 152", w: 52 },
+    vlm: { vb: "-2 -4 244 142", w: 118 },
+  }[kind];
+  return (
+    <svg viewBox={box.vb} width={box.w} className="h-[74px] overflow-visible" fill="none" aria-hidden>
+      {kind === "water" && <Underwater reduce={reduce} />}
+      {kind === "tokens" && <Tokens reduce={reduce} />}
+      {kind === "vlm" && <Vlm reduce={reduce} />}
+    </svg>
+  );
+}
+
+function LeafCard({ leaf, img, reduce }: { leaf: Leaf; img?: string; reduce: boolean }) {
+    const body = (
+      <>
+        {img ? (
+          <span className="grid h-[42px] w-[58px] shrink-0 place-items-center overflow-hidden bg-[var(--fg)]/[0.04]">
+            <img src={img} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+          </span>
+        ) : (
+          <span className="relative grid h-[42px] w-[58px] shrink-0 place-items-center">
+            <span className={`size-2.5 rounded-full ${leaf.now ? "bg-blue" : "border border-blue bg-[var(--bg)]"}`} />
+            {leaf.now && !reduce && (
+              <motion.span
+                className="absolute size-2.5 rounded-full border border-blue"
+                animate={{ scale: [1, 3], opacity: [0.6, 0] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut" }}
+              />
+            )}
+          </span>
+        )}
+        <span className="min-w-0 text-left">
+          <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+            <span className="font-serif text-[16px] leading-none">{leaf.title}</span>
+            <span className="label !text-[9px]">{leaf.meta}</span>
+          </span>
+          <span className="mt-1 block text-[12px] leading-tight text-mute">{leaf.sub}</span>
+        </span>
+      </>
+    );
+    const cls = "flex items-center gap-3";
+    return leaf.paper ? (
+      <button type="button" onClick={() => jumpTo(leaf.key)} className={`${cls} transition-colors hover:text-blue`}>
+        {body}
+      </button>
+    ) : (
+      <div className={cls}>{body}</div>
+    );
+}
+
+function SubBox({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-block whitespace-nowrap border border-[var(--blue)]/45 bg-[var(--blue)]/[0.05] px-3 py-1.5 font-serif text-[15px] leading-tight">{children}</span>
+  );
+}
+
 export function ResearchMap() {
   const { t } = useLanguage();
-  const reduce = useReducedMotion();
-  const pathRef = useRef<SVGPathElement>(null);
-  const [pts, setPts] = useState<Record<string, { x: number; y: number }>>({});
+  const reduce = !!useReducedMotion();
+  const papers = getPapers(t);
+  const fig = (name: string) => papers.find((p) => p.name === name)?.figure;
 
-  const stops: Stop[] = useMemo(
+  const dirs: Dir[] = useMemo(
     () => [
-      { key: "ROV6D", paper: true, label: "ROV6D", meta: "RA-L · 2023", sub: t("6D pose benchmark", "6D 位姿基准"), f: 0.035, side: "r", dx: 30 },
-      { key: "FAFA", paper: true, label: "FAFA", meta: "ECCV · 2024", sub: t("self-supervised pose", "自监督位姿"), f: 0.1, side: "r", dx: 22 },
-      { key: "UW-SDF", paper: true, label: "UW-SDF", meta: "IROS · 2024", sub: t("neural SDF, UW3D data", "神经 SDF 与数据集"), f: 0.165, side: "r", dx: 12 },
-      { key: "MonoGSDF", paper: true, label: "MonoGSDF", meta: "BMVC · 2025", sub: t("SDF-guided Gaussians", "SDF 引导的高斯"), f: 0.235, side: "r" },
-      { key: "AquaSim", paper: true, label: "AquaSim", meta: "ICRA WS · 2025", sub: t("Unity3D simulator", "Unity3D 仿真"), f: 0.3, side: "r", hollow: true },
-      { key: "Mask-GRPO", paper: true, label: "Mask-GRPO", meta: "NeurIPS · 2025", sub: t("RL for masked generation", "掩码生成的强化学习"), f: 0.43, side: "r" },
-      { key: "Self-future", paper: true, label: "Self-future", meta: "NeurIPS · 2026", sub: t("self-distillation for dLLMs", "扩散语言模型自蒸馏"), f: 0.53, side: "r" },
-      { key: "PhD", label: t("PhD · TUM", "博士 · TUM"), meta: t("since 2026", "2026 起"), sub: t("VLMs & generative models for learning", "面向学习的 VLM 与生成模型"), f: 0.985, side: "r", now: true },
+      {
+        id: "d1",
+        n: "1.1",
+        title: t("3D perception & reconstruction", "三维感知与重建"),
+        art: "water",
+        subs: [
+          {
+            id: "s11",
+            title: t("Pose estimation", "位姿估计"),
+            leaves: [
+              { key: "ROV6D", paper: true, title: "ROV6D", meta: "RA-L · 2023", sub: t("6D pose benchmark", "6D 位姿基准") },
+              { key: "FAFA", paper: true, title: "FAFA", meta: "ECCV · 2024", sub: t("self-supervised pose", "自监督位姿") },
+            ],
+          },
+          {
+            id: "s12",
+            title: t("Surface reconstruction", "表面重建"),
+            leaves: [
+              { key: "UW-SDF", paper: true, title: "UW-SDF", meta: "IROS · 2024", sub: t("neural SDF, UW3D data", "神经 SDF 与数据集") },
+              { key: "MonoGSDF", paper: true, title: "MonoGSDF", meta: "BMVC · 2025", sub: t("SDF-guided Gaussians", "SDF 引导的高斯") },
+            ],
+          },
+          {
+            id: "s13",
+            title: t("Simulation", "仿真"),
+            leaves: [{ key: "AquaSim", paper: true, title: "AquaSim", meta: "ICRA WS · 2025", sub: t("Unity3D underwater", "Unity3D 水下仿真") }],
+          },
+        ],
+      },
+      {
+        id: "d2",
+        n: "1.2",
+        title: t("Post-training for generative models", "生成模型的后训练"),
+        art: "tokens",
+        subs: [
+          {
+            id: "s21",
+            title: t("On-policy distillation", "在线策略蒸馏"),
+            leaves: [{ key: "Self-future", paper: true, title: "Self-future", meta: "NeurIPS · 2026", sub: t("self-distillation for dLLMs", "扩散语言模型自蒸馏") }],
+          },
+          {
+            id: "s22",
+            title: t("Reinforcement learning", "强化学习"),
+            leaves: [{ key: "Mask-GRPO", paper: true, title: "Mask-GRPO", meta: "NeurIPS · 2025", sub: t("GRPO for masked image generation", "掩码图像生成的 GRPO") }],
+          },
+        ],
+      },
+      {
+        id: "d3",
+        n: "1.3",
+        title: t("Human-centered AI for learning", "以人为中心的学习技术"),
+        art: "vlm",
+        subs: [
+          {
+            id: "s31",
+            title: t("VLMs & generative models", "VLM 与生成模型"),
+            leaves: [{ key: "PhD", now: true, title: t("PhD · TUM", "博士 · TUM"), meta: t("since 2026", "2026 起"), sub: t("AI that adapts to the learner", "让 AI 适应学习者") }],
+          },
+        ],
+      },
     ],
     [t]
   );
 
+  /* ---- measured connectors ---- */
+  const wrap = useRef<HTMLDivElement>(null);
+  const [lines, setLines] = useState<{ d: string; depth: number }[]>([]);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  const measure = useCallback(() => {
+    const root = wrap.current;
+    if (!root) return;
+    const box = root.getBoundingClientRect();
+    const rect = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left - box.left, r: r.right - box.left, y: r.top - box.top + r.height / 2 };
+    };
+    const out: { d: string; depth: number }[] = [];
+    root.querySelectorAll<HTMLElement>("[data-parent]").forEach((el) => {
+      const parent = root.querySelector(`[data-node="${el.dataset.parent}"]`);
+      if (!parent) return;
+      const a = rect(parent);
+      const b = rect(el);
+      const x1 = a.r + (el.dataset.parent === "root" ? 0 : 3);
+      const x2 = b.l - 3;
+      const m = (x1 + x2) / 2;
+      out.push({ d: `M${x1} ${a.y} C${m} ${a.y}, ${m} ${b.y}, ${x2} ${b.y}`, depth: Number(el.dataset.depth ?? 1) });
+    });
+    setLines(out);
+    setSize({ w: box.width, h: box.height });
+  }, []);
+
   useLayoutEffect(() => {
-    const p = pathRef.current;
-    if (!p) return;
-    const L = p.getTotalLength();
-    const next: Record<string, { x: number; y: number }> = {};
-    for (const s of stops) {
-      const q = p.getPointAtLength(L * s.f);
-      next[s.key] = { x: q.x, y: q.y };
-    }
-    setPts(next);
-  }, [stops]);
-
-  const pos = (x: number, y: number): React.CSSProperties => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` });
-
-  const zones = [
-    { n: "1.1", x: 10, y: 214, w: 200, title: t("3D reconstruction & perception", "三维重建与感知"), body: t("From where an underwater robot is, to the surface it sees.", "从水下机器人在哪里，到它看见的表面。"), always: false },
-    { n: "1.2", x: 10, y: 392, w: 210, title: t("Generative models", "生成模型"), body: t("Teaching generators to learn from reward and from themselves.", "让生成模型从奖励和自身中学习。"), always: false },
-    { n: "1.3", x: 10, y: 598, w: 235, title: t("Human-centered AI for learning", "以人为中心的学习技术"), body: t("My focus: VLMs and generative models that adapt to the learner.", "我的重点：VLM 与生成模型，让 AI 适应学习者。"), always: true },
-  ];
+    measure();
+  }, [measure, dirs]);
+  useEffect(() => {
+    const root = wrap.current;
+    if (!root) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
+  }, [measure]);
 
   return (
-    <div className="@container relative mx-auto aspect-[560/700] w-full max-w-[560px]">
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute inset-[18%] rounded-full bg-blue blur-[100px]"
-        animate={reduce ? undefined : { opacity: [0.05, 0.13, 0.05] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full overflow-visible" fill="none" role="img" aria-label={t("Research route", "研究路线")}>
-        <Underwater reduce={!!reduce} />
-        <Tokens reduce={!!reduce} />
-        <Vlm reduce={!!reduce} />
+    <>
+      {/* wide screens: the tree */}
+      <div ref={wrap} className="relative hidden xl:block">
+        <svg className="pointer-events-none absolute inset-0 overflow-visible" width={size.w} height={size.h} fill="none" aria-hidden>
+          {lines.map((l, i) => (
+            <motion.path
+              key={i}
+              d={l.d}
+              stroke="var(--blue)"
+              strokeOpacity={l.depth === 1 ? 0.8 : l.depth === 2 ? 0.6 : 0.4}
+              strokeWidth={l.depth === 1 ? 1.4 : 1.1}
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 1.1, delay: 0.5 + l.depth * 0.45, ease: [0.22, 1, 0.36, 1] }}
+            />
+          ))}
+        </svg>
 
-        {/* the route */}
-        <motion.path
-          ref={pathRef}
-          d={ROUTE}
-          stroke="var(--blue)"
-          strokeWidth={1.4}
-          strokeLinecap="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
-        />
-        {stops.map((s) => {
-          const p = pts[s.key];
-          if (!p) return null;
-          return (
-            <g key={s.key}>
-              <circle cx={p.x} cy={p.y} r={s.now ? 6 : 4.2} fill={s.hollow ? "var(--bg)" : "var(--blue)"} stroke="var(--blue)" strokeWidth={1.4} />
-              {s.now && !reduce && (
-                <motion.circle cx={p.x} cy={p.y} r={6} stroke="var(--blue)" strokeWidth={1} style={{ transformBox: "fill-box", transformOrigin: "center" }} animate={{ scale: [1, 2.8], opacity: [0.5, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut" }} />
-              )}
-            </g>
-          );
-        })}
-      </svg>
-
-      {/* stop labels: real text, so it stays readable at any size */}
-      {stops.map((s) => {
-        const p = pts[s.key];
-        if (!p) return null;
-        const left = s.side === "r";
-        const inner = (
-          <>
-            <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-              <span className="font-serif text-[15px] leading-none md:text-[17px]">{s.label}</span>
-              <span className="label !text-[9px]">{s.meta}</span>
-            </span>
-            <span className="mt-0.5 hidden whitespace-nowrap text-[12px] leading-tight text-mute @[500px]:block">{s.sub}</span>
-          </>
-        );
-        const style = { ...pos(left ? p.x + 15 + (s.dx ?? 0) : p.x - 15, p.y), transform: `translateY(-50%)${left ? "" : " translateX(-100%)"}` };
-        const cls = `absolute ${left ? "text-left" : "text-right"}`;
-        return s.paper ? (
-          <button key={s.key} type="button" onClick={() => jumpTo(s.key)} style={style} className={`${cls} transition-colors hover:text-blue`}>
-            {inner}
-          </button>
-        ) : (
-          <div key={s.key} style={style} className={cls}>
-            {inner}
+        <div className="flex items-center gap-12">
+          <span data-node="root" className="size-3 shrink-0 rounded-full bg-blue" />
+          <div className="flex flex-col gap-9">
+            {dirs.map((d) => (
+              <div key={d.id} className="flex items-center gap-10">
+                <div data-node={d.id} data-parent="root" data-depth="1" className="w-[170px] shrink-0">
+                  <Art kind={d.art} reduce={reduce} />
+                  <p className="mt-2 flex items-baseline gap-2">
+                    <span className="font-mono text-[10px] font-bold text-blue">{d.n}</span>
+                    <span className="font-serif text-[19px] leading-tight">{d.title}</span>
+                  </p>
+                </div>
+                <div className="flex flex-col gap-5">
+                  {d.subs.map((s) => (
+                    <div key={s.id} className="flex items-center gap-9">
+                      <div data-node={s.id} data-parent={d.id} data-depth="2">
+                        <SubBox>{s.title}</SubBox>
+                      </div>
+                      <div className="flex flex-col gap-2.5">
+                        {s.leaves.map((l) => (
+                          <div key={l.key} data-node={`${s.id}-${l.key}`} data-parent={s.id} data-depth="3">
+                            <LeafCard leaf={l} img={l.paper ? fig(l.key) : undefined} reduce={reduce} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-        );
-      })}
-
-      {zones.map((z) => (
-        <div key={z.n} style={{ ...pos(z.x, z.y), width: `${(z.w / W) * 100}%` }} className="absolute">
-          <p className="flex items-baseline gap-2">
-            <span className="font-mono text-[10px] font-bold text-blue">{z.n}</span>
-            <span className="font-serif text-[15px] leading-tight md:text-lg">{z.title}</span>
-          </p>
-          <p className={`mt-1 text-[12px] leading-snug text-mute ${z.always ? "" : "hidden @[500px]:block"}`}>{z.body}</p>
         </div>
-      ))}
-    </div>
+      </div>
+
+      {/* phones and tablets: the same tree as an outline */}
+      <div className="xl:hidden">
+        {dirs.map((d) => (
+          <div key={d.id} className="border-t border-[var(--line)] py-5 first:border-t-0">
+            <div className="flex items-end gap-4">
+              <Art kind={d.art} reduce={reduce} />
+              <p className="flex items-baseline gap-2 pb-1">
+                <span className="font-mono text-[10px] font-bold text-blue">{d.n}</span>
+                <span className="font-serif text-xl leading-tight">{d.title}</span>
+              </p>
+            </div>
+            <div className="mt-4 ml-1 space-y-4 border-l border-[var(--blue)]/40 pl-5">
+              {d.subs.map((s) => (
+                <div key={s.id} className="relative">
+                  <span className="absolute -left-[25px] top-[14px] h-px w-[19px] bg-[var(--blue)]/40" />
+                  <SubBox>{s.title}</SubBox>
+                  <div className="mt-3 flex flex-col gap-3 pl-3">
+                    {s.leaves.map((l) => (
+                      <LeafCard key={l.key} leaf={l} img={l.paper ? fig(l.key) : undefined} reduce={reduce} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -167,7 +303,7 @@ function Underwater({ reduce }: { reduce: boolean }) {
     [88, 120, 9, 3.6, 4],
   ];
   return (
-    <g transform="translate(14 26)">
+    <g>
       {/* water */}
       <clipPath id="rm-wave">
         <rect x="0" y="0" width="170" height="30" />
@@ -236,7 +372,7 @@ function Tokens({ reduce }: { reduce: boolean }) {
     }
   const bars = [30, 18, 44, 26, 36, 14, 40];
   return (
-    <g transform="translate(426 356)">
+    <g>
       {cells.map((c, i) => (
         <g key={i}>
           <rect x={c.x} y={c.y} width={18} height={18} stroke={FG} strokeOpacity={c.on ? 0.3 : 0.12} strokeWidth={0.8} strokeDasharray={c.on ? "2 2" : undefined} />
@@ -281,7 +417,7 @@ function Tokens({ reduce }: { reduce: boolean }) {
 /** 1.3: a picture read into words, and a book that adapts. */
 function Vlm({ reduce }: { reduce: boolean }) {
   return (
-    <g transform="translate(18 458)">
+    <g>
       {/* picture */}
       <rect x="0" y="0" width="92" height="64" stroke={FG} strokeOpacity={0.5} strokeWidth={1} />
       <path d="M6 54 L30 26 L44 42 L60 20 L86 54" stroke={BLUE} strokeWidth={1.3} strokeLinejoin="round" />
