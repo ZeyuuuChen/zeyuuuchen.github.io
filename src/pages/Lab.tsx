@@ -3,7 +3,6 @@ import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useTransform } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { NextSection, Page } from "../components/Shell";
-import { ParticleText } from "../components/ParticleText";
 import { Playable } from "../components/Arcade";
 import { CAT_ORDER, EVENTS, catLabels, getProjects } from "../data/content";
 import type { CatId, Project } from "../data/content";
@@ -18,23 +17,7 @@ export function Lab() {
 
   return (
     <Page>
-      {/* ---------- Hero: particles ---------- */}
-      <section className="relative h-[100svh] min-h-[560px] overflow-hidden">
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[45%] h-[60vmin] w-[90vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue blur-[120px]"
-          animate={{ opacity: [0.12, 0.26, 0.12], scale: [0.9, 1.08, 0.9] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <div className="absolute inset-0 pt-16">
-          <ParticleText words={["BUILD", "SHIP", "WIN", "48H"]} />
-        </div>
-        <div className="pad pointer-events-none absolute inset-x-0 bottom-8 grid grid-cols-3 gap-4 md:flex md:gap-16">
-          <Counter value={all.length} label={t("Builds", "作品")} />
-          <Counter value={wins.length} label={t("Wins", "获奖")} blue />
-          <Counter value={events} label={t("Events", "赛事")} />
-        </div>
-      </section>
+      <LabHero wins={wins} placed={placed} all={all} events={events} />
 
       {/* ---------- Marquee ---------- */}
       <div className="overflow-hidden py-6">
@@ -56,6 +39,108 @@ export function Lab() {
   );
 }
 
+/* ---------- Hero: what the Lab is, and the season at a glance ---------- */
+
+const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const MONTH_IDX = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function goTo(name: string) {
+  const el = document.getElementById(`proj-${slug(name)}`) ?? document.getElementById(`all-${slug(name)}`);
+  el?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function LabHero({ wins, placed, all, events }: { wins: Project[]; placed: Project[]; all: Project[]; events: number }) {
+  const { t } = useLanguage();
+  const winIds = new Set(wins.map((p) => p.name));
+  const placedIds = new Set(placed.map((p) => p.name));
+
+  // Group the builds by month, oldest first; wins lead each month.
+  const months = Object.entries(
+    all.reduce<Record<string, Project[]>>((acc, p) => ((acc[p.date] ??= []).push(p), acc), {})
+  )
+    .map(([date, items]) => {
+      const [m, y] = date.split(" ");
+      return { date, key: Number(y) * 12 + MONTH_IDX.indexOf(m!), items: [...items].sort((a, b) => Number(winIds.has(b.name)) - Number(winIds.has(a.name))) };
+    })
+    .sort((a, b) => a.key - b.key);
+
+  const reveal = (i: number) => ({
+    initial: { opacity: 0, y: 24, filter: "blur(12px)" },
+    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+    transition: { duration: 1.2, delay: 0.15 + i * 0.12, ease: EASE },
+  });
+
+  return (
+    <section className="pad relative flex min-h-[100svh] flex-col justify-between overflow-hidden pb-10 pt-24 md:pb-12">
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute -right-[10vmin] top-[8%] h-[60vmin] w-[70vmin] rounded-full bg-blue blur-[130px]"
+        animate={{ opacity: [0.1, 0.22, 0.1], scale: [0.92, 1.06, 0.92] }}
+        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+      />
+
+      <div className="relative">
+        <motion.p {...reveal(0)} className="label">{t("Lab · hackathon builds", "Lab · 黑客松作品")}</motion.p>
+        <motion.h1 {...reveal(1)} className="mt-5 max-w-5xl font-display text-[clamp(3rem,8.4vw,7.5rem)] font-extrabold leading-[0.95] tracking-[-0.05em]">
+          {t("Built in 48 hours", "48 小时，做出来")}<span className="text-blue">.</span>
+        </motion.h1>
+        <motion.p {...reveal(2)} className="mt-6 max-w-2xl text-lg font-light leading-relaxed text-mute md:text-xl">
+          {t(
+            "Hackathon projects from Munich and beyond: AI agents, education, human–AI trust and creative tech. Each one is a working demo.",
+            "来自慕尼黑及其他城市的黑客松作品：AI Agent、教育、人机信任与创意科技，每个都是能跑起来的 demo。"
+          )}
+        </motion.p>
+        <motion.div {...reveal(3)} className="mt-8 flex gap-10 md:gap-14">
+          <Counter value={all.length} label={t("Builds", "作品")} />
+          <Counter value={wins.length} label={t("Wins", "获奖")} blue />
+          <Counter value={events} label={t("Events", "赛事")} />
+        </motion.div>
+      </div>
+
+      {/* the season: every build, placed in the month it was made */}
+      <motion.div {...reveal(5)} className="relative mt-10">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+          <p className="label">{t("The season", "赛季一览")}</p>
+          <p className="label flex items-center gap-4">
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 bg-blue" />{t("won", "获奖")}</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 border border-blue" />{t("placed", "名次")}</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 border border-[var(--fg)]/40" />{t("built", "作品")}</span>
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-[var(--fg)]/20 pt-4 md:grid-cols-4">
+          {months.map((m) => (
+            <div key={m.date}>
+              <p className="flex items-baseline justify-between font-mono text-[11px] font-bold uppercase tracking-[0.16em]">
+                <span>{m.date}</span>
+                <span className="text-mute">{String(m.items.length).padStart(2, "0")}</span>
+              </p>
+              <ul className="mt-3 flex flex-col items-start gap-1.5">
+                {m.items.map((p) => {
+                  const won = winIds.has(p.name), pl = placedIds.has(p.name);
+                  return (
+                    <li key={p.name}>
+                      <button
+                        type="button"
+                        onClick={() => goTo(p.name)}
+                        className={`flex cursor-pointer items-center gap-2 px-2.5 py-1 text-left font-display text-[13px] font-bold tracking-[-0.01em] transition-transform duration-300 hover:-translate-y-0.5 md:text-sm ${
+                          won ? "bg-blue text-white" : pl ? "border border-blue text-[var(--fg)]" : "border border-[var(--fg)]/30 text-mute hover:text-[var(--fg)]"
+                        }`}
+                      >
+                        {p.name}
+                        {(won || pl) && <span className="font-mono text-[9px] tracking-[0.14em] opacity-80">{rank(p.award)}</span>}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+    </section>
+  );
+}
+
 function Counter({ value, label, blue = false }: { value: number; label: string; blue?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
@@ -66,7 +151,7 @@ function Counter({ value, label, blue = false }: { value: number; label: string;
   }, [inView, value]);
   return (
     <div>
-      <span ref={ref} className={`block font-display text-5xl font-extrabold tracking-[-0.04em] md:text-7xl ${blue ? "text-blue" : ""}`}>00</span>
+      <span ref={ref} className={`block font-display text-4xl font-extrabold tracking-[-0.04em] md:text-5xl ${blue ? "text-blue" : ""}`}>00</span>
       <span className="label">{label}</span>
     </div>
   );
@@ -104,7 +189,8 @@ function WinCard({ p, i }: { p: Project; i: number }) {
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, margin: "-8% 0px" }}
       transition={{ duration: 1.3, delay: (i % 3) * 0.12, ease: EASE }}
-      className="group flex flex-col bg-[var(--soft)]"
+      id={`proj-${slug(p.name)}`}
+      className="group flex scroll-mt-24 flex-col bg-[var(--soft)]"
     >
       <div className={`relative flex h-52 items-center justify-center overflow-hidden md:h-60 ${blue ? "bg-blue" : "bg-[var(--fg)]"}`}>
         <div aria-hidden className="absolute aspect-square h-[74%] scale-110 opacity-0 blur-[18px] transition-opacity duration-700 group-hover:opacity-70">
@@ -289,7 +375,8 @@ function AllBuilds({ items }: { items: Project[] }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.4, ease: EASE }}
-              className="bg-[var(--bg)]"
+              id={`all-${slug(p.name)}`}
+              className="scroll-mt-24 bg-[var(--bg)]"
             >
               <Spotlight p={p} label={labels[p.category]} />
             </motion.li>
