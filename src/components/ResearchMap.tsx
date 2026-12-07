@@ -22,9 +22,9 @@ function jumpTo(name: string) {
 
 function Art({ kind, reduce }: { kind: Dir["art"]; reduce: boolean }) {
   const box = {
-    water: { vb: "-4 -2 180 166", w: 78 },
-    tokens: { vb: "-2 -2 112 152", w: 52 },
-    vlm: { vb: "-2 -4 244 142", w: 118 },
+    water: { vb: "0 0 84 74", w: 84 },
+    tokens: { vb: "0 0 84 74", w: 84 },
+    vlm: { vb: "0 0 150 74", w: 150 },
   }[kind];
   return (
     <svg viewBox={box.vb} width={box.w} className="block h-[74px] overflow-hidden" fill="none" aria-hidden>
@@ -275,199 +275,92 @@ export function ResearchMap() {
   );
 }
 
-/* ---------------- drawings ---------------- */
+/* ---------------- drawings (small line icons, one idea each) ---------------- */
 
 const FG = "var(--fg)";
 const BLUE = "var(--blue)";
+const draw = (delay: number) => ({
+  initial: { pathLength: 0, opacity: 0 },
+  animate: { pathLength: 1, opacity: 1 },
+  transition: { delay, duration: 0.9, ease: [0.22, 1, 0.36, 1] as const },
+});
 
-/** 1.1: water over a mesh surface, splats on it, a pose gizmo above. */
+/** 1.1: a wireframe cube over a line of water. */
 function Underwater({ reduce }: { reduce: boolean }) {
-  const lines = useMemo(() => {
-    const out: string[] = [];
-    for (let k = 0; k < 9; k++) {
-      let d = "";
-      for (let x = 0; x <= 170; x += 6) {
-        const bump = Math.exp(-(((x - 88) / 38) ** 2)) * (40 - k * 2) + Math.exp(-(((x - 30) / 20) ** 2)) * 10;
-        const y = 112 + k * 5.6 - bump + Math.sin(x * 0.21 + k) * 1.2;
-        d += `${x === 0 ? "M" : "L"}${x} ${y.toFixed(1)} `;
-      }
-      out.push(d);
-    }
-    return out;
-  }, []);
-  const splats = [
-    [82, 96, 9, 4, -20],
-    [100, 104, 7, 3.2, 18],
-    [66, 112, 8, 3.4, 8],
-    [112, 120, 7, 3, -12],
-    [88, 120, 9, 3.6, 4],
-  ];
   return (
-    <g>
-      {/* water */}
-      <clipPath id="rm-wave">
-        <rect x="0" y="0" width="170" height="30" />
-      </clipPath>
-      <g clipPath="url(#rm-wave)" stroke={FG} strokeOpacity={0.28} strokeWidth={1}>
-        {[6, 15, 24].map((y, i) => (
-          <motion.path
-            key={y}
-            d={`M0 ${y} q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0`}
-            animate={reduce ? undefined : { x: i % 2 ? [-40, 0] : [0, -40] }}
-            transition={{ duration: 7 + i * 1.5, repeat: Infinity, ease: "linear" }}
-          />
-        ))}
-      </g>
-      {/* mesh surface, drawn back to front so near lines hide far ones */}
-      {lines.map((d, k) => (
-        <motion.path
-          key={k}
-          d={`${d} L170 ${130 + k * 5.6 + 20} L0 ${130 + k * 5.6 + 20} Z`}
-          fill="var(--bg)"
-          stroke={k === 0 ? BLUE : FG}
-          strokeOpacity={k === 0 ? 0.9 : 0.42}
-          strokeWidth={k === 0 ? 1.3 : 0.9}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 + k * 0.07, duration: 0.8 }}
-        />
-      ))}
-      {/* Gaussian splats */}
-      {splats.map(([x, y, rx, ry, r], i) => (
-        <motion.ellipse
-          key={i}
-          cx={x}
-          cy={y}
-          rx={rx}
-          ry={ry}
-          transform={`rotate(${r} ${x} ${y})`}
-          fill={BLUE}
-          fillOpacity={0.16}
-          stroke={BLUE}
-          strokeOpacity={0.6}
-          strokeWidth={0.7}
-          animate={reduce ? undefined : { fillOpacity: [0.08, 0.28, 0.08] }}
-          transition={{ duration: 4 + i * 0.6, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 }}
-        />
-      ))}
-      {/* 6D pose gizmo */}
-      <g transform="translate(138 62)" stroke={BLUE} strokeWidth={1.3} strokeLinecap="round">
-        <path d="M0 0 L26 -6 M21 -9 L26 -6 L21 -2" />
-        <path d="M0 0 L2 -28 M-2 -23 L2 -28 L5 -23" />
-        <path d="M0 0 L-15 14 M-15 7 L-15 14 L-8 13" />
-        <circle cx="0" cy="0" r="2" fill={BLUE} />
-      </g>
+    <g strokeLinejoin="round" strokeLinecap="round" strokeWidth={1.2}>
+      <motion.path d="M42 8 L66 22 L66 50 L42 64 L18 50 L18 22 Z" stroke={FG} strokeOpacity={0.55} {...draw(0.4)} />
+      <motion.path d="M42 8 L66 22 L42 36 L18 22 Z" stroke={BLUE} {...draw(0.6)} />
+      <motion.path d="M42 36 L42 64" stroke={FG} strokeOpacity={0.55} {...draw(0.8)} />
+      <motion.path d="M4 69 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" stroke={BLUE} strokeOpacity={0.5} strokeWidth={1} {...draw(1)} />
+      <motion.circle
+        cx="42"
+        cy="36"
+        r="2.2"
+        fill={BLUE}
+        stroke="none"
+        animate={reduce ? undefined : { opacity: [0.35, 1, 0.35] }}
+        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+      />
     </g>
   );
 }
 
-/** 1.2: tokens being unmasked into an image, and into text. */
+/** 1.2: a grid of tokens being filled in. */
 function Tokens({ reduce }: { reduce: boolean }) {
-  const cols = [1, 2, 4, 5, 3];
   const cells: { x: number; y: number; on: boolean; d: number }[] = [];
-  for (let r = 0; r < 5; r++)
-    for (let c = 0; c < 5; c++) {
-      const on = 4 - r < cols[c];
-      cells.push({ x: c * 22, y: r * 22, on, d: ((c * 7 + r * 11) % 13) * 0.22 });
-    }
-  const bars = [30, 18, 44, 26, 36, 14, 40];
+  for (let r = 0; r < 3; r++)
+    for (let c = 0; c < 3; c++) cells.push({ x: 12 + c * 22, y: 7 + r * 22, on: r >= c, d: (r + (2 - c)) * 0.12 });
   return (
     <g>
       {cells.map((c, i) => (
         <g key={i}>
-          <rect x={c.x} y={c.y} width={18} height={18} stroke={FG} strokeOpacity={c.on ? 0.3 : 0.12} strokeWidth={0.8} strokeDasharray={c.on ? "2 2" : undefined} />
+          <rect x={c.x} y={c.y} width={16} height={16} stroke={FG} strokeOpacity={c.on ? 0.45 : 0.18} strokeWidth={1} />
           {c.on && (
             <motion.rect
               x={c.x}
               y={c.y}
-              width={18}
-              height={18}
+              width={16}
+              height={16}
               fill={BLUE}
               initial={{ fillOpacity: 0 }}
-              animate={reduce ? { fillOpacity: 0.7 } : { fillOpacity: [0, 0, 0.75, 0.75, 0] }}
-              transition={{ duration: 7, times: [0, c.d / 4, c.d / 4 + 0.12, 0.88, 1], repeat: Infinity, ease: "easeInOut" }}
+              animate={reduce ? { fillOpacity: 0.55 } : { fillOpacity: [0, 0, 0.6, 0.6, 0] }}
+              transition={{ duration: 6, times: [0, c.d, c.d + 0.12, 0.85, 1], repeat: Infinity, ease: "easeInOut" }}
             />
           )}
         </g>
       ))}
-      {/* the same idea for language */}
-      <g transform="translate(0 126)">
-        {bars.map((w, i) => {
-          const x = bars.slice(0, i).reduce((a, b) => a + b + 5, 0);
-          const wrap = x + w > 110;
-          return (
-            <motion.rect
-              key={i}
-              x={wrap ? 0 : x}
-              y={wrap ? 14 : 0}
-              width={w}
-              height={7}
-              fill={FG}
-              initial={{ fillOpacity: 0.1 }}
-              animate={reduce ? { fillOpacity: 0.45 } : { fillOpacity: [0.08, 0.08, 0.5, 0.5, 0.08] }}
-              transition={{ duration: 7, times: [0, i / 12, i / 12 + 0.1, 0.88, 1], repeat: Infinity, ease: "easeInOut" }}
-            />
-          );
-        })}
-      </g>
     </g>
   );
 }
 
-/** 1.3: a picture read into words, and a book that adapts. */
+/** 1.3: a picture read into words. */
 function Vlm({ reduce }: { reduce: boolean }) {
   return (
-    <g>
-      {/* picture */}
-      <rect x="0" y="0" width="92" height="64" stroke={FG} strokeOpacity={0.5} strokeWidth={1} />
-      <path d="M6 54 L30 26 L44 42 L60 20 L86 54" stroke={BLUE} strokeWidth={1.3} strokeLinejoin="round" />
-      <circle cx="72" cy="14" r="4" stroke={BLUE} strokeWidth={1.1} />
-      {/* picture -> words */}
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <rect x="2" y="12" width="54" height="42" stroke={FG} strokeOpacity={0.55} strokeWidth={1.2} />
+      <path d="M8 48 L24 28 L34 39 L44 26 L50 48" stroke={BLUE} strokeWidth={1.2} />
       <motion.path
-        d="M98 32 C 112 32, 114 32, 126 32 M121 28 L126 32 L121 36"
+        d="M66 33 H90 M85 29 L90 33 L85 37"
         stroke={BLUE}
         strokeWidth={1.2}
-        strokeLinecap="round"
         strokeDasharray="3 3"
         animate={reduce ? undefined : { strokeDashoffset: [0, -12] }}
         transition={{ duration: 1.6, repeat: Infinity, ease: "linear" }}
       />
-      {[58, 46, 62, 36].map((w, i) => (
+      {[46, 34, 42].map((w, i) => (
         <motion.rect
           key={i}
-          x={134}
-          y={12 + i * 13}
+          x={100}
+          y={22 + i * 11}
           width={w}
-          height={4}
+          height={3}
           fill={FG}
           initial={{ fillOpacity: 0.4 }}
           animate={reduce ? undefined : { fillOpacity: [0.15, 0.5, 0.5, 0.15] }}
-          transition={{ duration: 5, repeat: Infinity, delay: i * 0.5, ease: "easeInOut" }}
+          transition={{ duration: 4.5, repeat: Infinity, delay: i * 0.5, ease: "easeInOut" }}
         />
       ))}
-      <text x="0" y="82" fill={BLUE} fontSize="9" letterSpacing="2" fontFamily="var(--font-mono, monospace)">VLM</text>
-
-      {/* the learner's book, with a spark that adapts */}
-      <g transform="translate(150 78)" stroke={FG} strokeOpacity={0.55} strokeWidth={1} strokeLinejoin="round">
-        <path d="M0 8 Q22 0 44 8 L44 46 Q22 38 0 46 Z" />
-        <path d="M44 8 Q66 0 88 8 L88 46 Q66 38 44 46 Z" />
-        <path d="M0 52 Q44 42 88 52" strokeOpacity={0.25} />
-      </g>
-      <g transform="translate(200 62)" fill={BLUE}>
-        {[
-          [0, 0, 6],
-          [22, -8, 4],
-          [-20, -4, 3.5],
-        ].map(([x, y, s], i) => (
-          <motion.path
-            key={i}
-            d={`M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s}Z`}
-            animate={reduce ? undefined : { opacity: [0.2, 1, 0.2], scale: [0.8, 1.1, 0.8] }}
-            style={{ transformBox: "fill-box", transformOrigin: "center" }}
-            transition={{ duration: 3, repeat: Infinity, delay: i * 0.8, ease: "easeInOut" }}
-          />
-        ))}
-      </g>
     </g>
   );
 }
