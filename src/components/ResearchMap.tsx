@@ -194,7 +194,7 @@ export function ResearchMap() {
   return (
     <>
       {/* wide screens: the tree */}
-      <div ref={wrap} className="relative hidden xl:block">
+      <div ref={wrap} className="relative hidden min-[820px]:block">
         <svg className="pointer-events-none absolute inset-0 overflow-visible" width={size.w} height={size.h} fill="none" aria-hidden>
           {lines.map((l, i) => (
             <motion.path
@@ -245,7 +245,7 @@ export function ResearchMap() {
       </div>
 
       {/* phones and tablets: the same tree as an outline */}
-      <div className="xl:hidden">
+      <div className="min-[820px]:hidden">
         {dirs.map((d) => (
           <div key={d.id} className="border-t border-[var(--line)] py-5 first:border-t-0">
             <div className="flex items-end gap-4">
