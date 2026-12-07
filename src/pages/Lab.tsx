@@ -49,6 +49,43 @@ function goTo(name: string) {
   el?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
+/** One small line icon per category (24-unit grid, blue marks the idea). */
+const CAT_ICON: Record<CatId, { d: string; blue?: boolean; dot?: [number, number] }[]> = {
+  impact: [
+    { d: "M3 6 C6 5 9 5 12 7 C15 5 18 5 21 6 V19 C18 18 15 18 12 20 C9 18 6 18 3 19 Z" },
+    { d: "M12 7 V20", blue: true },
+  ],
+  agents: [
+    { d: "M6.6 7.3 L10.3 9.8 M17.4 7.3 L13.7 9.8 M12 13.4 V17" },
+    { d: "M3 6 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M17 6 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M10 19 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0" },
+    { d: "M9.6 11 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0", blue: true },
+  ],
+  humanai: [
+    { d: "M3 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" },
+    { d: "M14 8 H22 V16 H14 Z" },
+    { d: "M11 12 H14", blue: true },
+  ],
+  creative: [
+    { d: "M7 8 H17 C20 8 22 11 22 14 C22 16 21 17 19.5 17 C18 17 17.5 16 16.5 15 H7.5 C6.5 16 6 17 4.5 17 C3 17 2 16 2 14 C2 11 4 8 7 8 Z" },
+    { d: "M7 10.5 V13.5 M5.5 12 H8.5" },
+    { d: "M15.2 11 a0.9 0.9 0 1 0 1.8 0 a0.9 0.9 0 1 0 -1.8 0 M17.2 13 a0.9 0.9 0 1 0 1.8 0 a0.9 0.9 0 1 0 -1.8 0", blue: true },
+  ],
+  science: [
+    { d: "M9 3 H15 M10 3 V9 L4.5 19 C4 20 4.6 21 5.7 21 H18.3 C19.4 21 20 20 19.5 19 L14 9 V3" },
+    { d: "M7.5 15 H16.5", blue: true },
+  ],
+};
+
+function CatIcon({ id }: { id: CatId }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-9 w-9 shrink-0" fill="none" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {CAT_ICON[id].map((p, i) => (
+        <path key={i} d={p.d} stroke={p.blue ? "var(--blue)" : "var(--fg)"} strokeOpacity={p.blue ? 1 : 0.7} />
+      ))}
+    </svg>
+  );
+}
+
 function LabHero({ wins, placed, all, events }: { wins: Project[]; placed: Project[]; all: Project[]; events: number }) {
   const { t } = useLanguage();
   const winIds = new Set(wins.map((p) => p.name));
@@ -112,9 +149,10 @@ function LabHero({ wins, placed, all, events }: { wins: Project[]; placed: Proje
           {groups.map((m) => (
             <div key={m.id}>
               <p className="flex items-start justify-between font-mono text-[11px] font-bold uppercase tracking-[0.12em]">
-                <span className="pr-2 leading-snug">{m.label}</span>
+                <CatIcon id={m.id} />
                 <span className="text-mute">{String(m.items.length).padStart(2, "0")}</span>
               </p>
+              <p className="mt-2 font-mono text-[11px] font-bold uppercase leading-snug tracking-[0.12em]">{m.label}</p>
               <ul className="mt-3 flex flex-col items-start gap-1.5">
                 {m.items.map((p) => {
                   const won = winIds.has(p.name), pl = placedIds.has(p.name);
