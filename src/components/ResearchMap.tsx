@@ -27,7 +27,7 @@ function Art({ kind, reduce }: { kind: Dir["art"]; reduce: boolean }) {
     vlm: { vb: "-2 -4 244 142", w: 118 },
   }[kind];
   return (
-    <svg viewBox={box.vb} width={box.w} className="h-[74px] overflow-visible" fill="none" aria-hidden>
+    <svg viewBox={box.vb} width={box.w} className="block h-[74px] overflow-hidden" fill="none" aria-hidden>
       {kind === "water" && <Underwater reduce={reduce} />}
       {kind === "tokens" && <Tokens reduce={reduce} />}
       {kind === "vlm" && <Vlm reduce={reduce} />}
@@ -215,9 +215,9 @@ export function ResearchMap() {
           <div className="flex flex-col gap-[clamp(1.25rem,4vh,3rem)]">
             {dirs.map((d) => (
               <div key={d.id} className="flex items-center gap-[clamp(1.75rem,3vw,4.5rem)]">
-                <div data-node={d.id} data-parent="root" data-depth="1" className="w-[190px] shrink-0">
+                <div data-node={d.id} data-parent="root" data-depth="1" className="w-[206px] shrink-0 pl-4">
                   <Art kind={d.art} reduce={reduce} />
-                  <p className="mt-2 flex items-baseline gap-2">
+                  <p className="mt-3 flex items-baseline gap-2">
                     <span className="font-mono text-[10px] font-bold text-blue">{d.n}</span>
                     <span className="font-serif text-[21px] leading-tight">{d.title}</span>
                   </p>
