@@ -54,15 +54,16 @@ function LabHero({ wins, placed, all, events }: { wins: Project[]; placed: Proje
   const winIds = new Set(wins.map((p) => p.name));
   const placedIds = new Set(placed.map((p) => p.name));
 
-  // Group the builds by month, oldest first; wins lead each month.
-  const months = Object.entries(
-    all.reduce<Record<string, Project[]>>((acc, p) => ((acc[p.date] ??= []).push(p), acc), {})
-  )
-    .map(([date, items]) => {
-      const [m, y] = date.split(" ");
-      return { date, key: Number(y) * 12 + MONTH_IDX.indexOf(m!), items: [...items].sort((a, b) => Number(winIds.has(b.name)) - Number(winIds.has(a.name))) };
-    })
-    .sort((a, b) => a.key - b.key);
+  // Group the builds by category; wins lead each group, then the rest newest first.
+  const labels = catLabels(t);
+  const when = (d: string) => { const [m, y] = d.split(" "); return Number(y) * 12 + MONTH_IDX.indexOf(m!); };
+  const groups = CAT_ORDER.map((id) => ({
+    id,
+    label: labels[id],
+    items: all
+      .filter((p) => p.category === id)
+      .sort((a, b) => Number(winIds.has(b.name)) - Number(winIds.has(a.name)) || Number(placedIds.has(b.name)) - Number(placedIds.has(a.name)) || when(b.date) - when(a.date)),
+  })).filter((g) => g.items.length > 0);
 
   const reveal = (i: number) => ({
     initial: { opacity: 0, y: 24, filter: "blur(12px)" },
@@ -97,21 +98,21 @@ function LabHero({ wins, placed, all, events }: { wins: Project[]; placed: Proje
         </motion.div>
       </div>
 
-      {/* the season: every build, placed in the month it was made */}
+      {/* every build, grouped by what it is about */}
       <motion.div {...reveal(5)} className="relative mt-10">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
-          <p className="label">{t("The season", "赛季一览")}</p>
+          <p className="label">{t("By category", "按类别")}</p>
           <p className="label flex items-center gap-4">
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 bg-blue" />{t("won", "获奖")}</span>
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 border border-blue" />{t("placed", "名次")}</span>
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 border border-[var(--fg)]/40" />{t("built", "作品")}</span>
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-[var(--fg)]/20 pt-4 md:grid-cols-4">
-          {months.map((m) => (
-            <div key={m.date}>
-              <p className="flex items-baseline justify-between font-mono text-[11px] font-bold uppercase tracking-[0.16em]">
-                <span>{m.date}</span>
+        <div className="grid grid-cols-1 gap-x-6 gap-y-8 border-t border-[var(--fg)]/20 pt-4 min-[700px]:grid-cols-3 min-[1180px]:grid-cols-5">
+          {groups.map((m) => (
+            <div key={m.id}>
+              <p className="flex items-start justify-between font-mono text-[11px] font-bold uppercase tracking-[0.12em]">
+                <span className="pr-2 leading-snug">{m.label}</span>
                 <span className="text-mute">{String(m.items.length).padStart(2, "0")}</span>
               </p>
               <ul className="mt-3 flex flex-col items-start gap-1.5">
