@@ -311,7 +311,7 @@ function Education() {
         {/* Sticky: city name and the route so far */}
         <div className="md:col-span-6">
           <div className="md:sticky md:top-24">
-            <div className="relative h-[clamp(4rem,7.5vw,7rem)] overflow-hidden">
+            <div className="relative h-[clamp(4.5rem,8.75vw,8.2rem)] overflow-hidden">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.p
                   key={cur.city}
@@ -319,7 +319,7 @@ function Education() {
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: "-100%", opacity: 0 }}
                   transition={{ duration: 0.7, ease: EASE }}
-                  className="absolute inset-0 flex items-end gap-[0.3em] font-serif text-[clamp(3.6rem,7vw,6.5rem)] italic leading-none"
+                  className="absolute inset-0 flex items-center gap-[0.3em] font-serif text-[clamp(3.6rem,7vw,6.5rem)] italic leading-[1.25]"
                 >
                   {cur.city}
                   <Landmark id={cur.id} />
@@ -366,12 +366,14 @@ const LANDMARKS: Record<string, { d: string; blue?: boolean }[]> = {
     { d: "M40 12 V4", blue: true },
   ],
   thu: [
-    { d: "M40 12 V3", blue: true },
-    { d: "M32 22 L36 12 H44 L48 22 Z" },
-    { d: "M25 38 L32 28 H48 L55 38 Z" },
-    { d: "M16 56 L25 44 H55 L64 56 Z" },
-    { d: "M28 56 V68 M52 56 V68 M34 56 V68 M40 56 V68 M46 56 V68" },
-    { d: "M18 68 H62 V74 H18 Z M12 74 H68 V80 H12 Z M6 80 H74 V86 H6 Z" },
+    { d: "M4 80 V54 H24 V80 Z" },
+    { d: "M4 54 V50 H8 V54 M12 54 V50 H16 V54 M20 54 V50 H24 V54" },
+    { d: "M11 80 V73 Q14 68 17 73 V80" },
+    { d: "M24 62 L56 38 M24 80 L56 56" },
+    { d: "M30 57.5 V53.5 M36 53 V49 M42 48.5 V44.5 M48 44 V40" },
+    { d: "M56 56 V30 H76 V56 Z" },
+    { d: "M56 30 V26 H60 V30 M64 30 V26 H68 V30 M72 30 V26 H76 V30", blue: true },
+    { d: "M63 42 H69 V48 H63 Z" },
   ],
   tum: [
     { d: "M14 44 V88 H36 V44 M44 44 V88 H66 V44" },
@@ -385,7 +387,7 @@ const LANDMARKS: Record<string, { d: string; blue?: boolean }[]> = {
 function Landmark({ id }: { id: string }) {
   const parts = LANDMARKS[id === "tum-x" ? "tum" : id]!;
   return (
-    <svg viewBox="0 0 80 96" className="mb-[0.06em] h-[0.95em] w-auto shrink-0" fill="none" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
+    <svg viewBox={id === "thu" ? "0 22 80 62" : "0 0 80 96"} className="h-[0.95em] w-auto shrink-0" fill="none" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
       {parts.map((p, i) => (
         <motion.path
           key={i}
