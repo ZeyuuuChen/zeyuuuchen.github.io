@@ -413,6 +413,7 @@ export interface Stage {
   city: string;
   degree: string;
   details: string;
+  logo: string;
   current?: boolean;
 }
 
@@ -427,6 +428,7 @@ export function getEducation(t: T): Stage[] {
       city: t("Hangzhou", "杭州"),
       degree: t("B.Eng., Ocean Engineering and Technology", "工学学士，海洋工程与技术"),
       details: t("Institute of Marine Engineering and Technology · Prof. Haocai Huang", "海洋工程与技术研究所 · 黄豪彩教授"),
+      logo: "/logos/zju.png",
     },
     {
       id: "thu",
@@ -437,6 +439,7 @@ export function getEducation(t: T): Stage[] {
       city: t("Beijing", "北京"),
       degree: t("M.E., Electronic and Information Engineering", "工学硕士，电子信息工程"),
       details: t("IID & Intelligent Computing Laboratory · Prof. Xiu Li", "IID & 智能计算实验室 · 李秀教授"),
+      logo: "/logos/thu.png",
     },
     {
       id: "tum-x",
@@ -447,6 +450,7 @@ export function getEducation(t: T): Stage[] {
       city: t("Munich", "慕尼黑"),
       degree: t("Exchange Student, Informatics", "交换生，信息学"),
       details: t("CAMP · Prof. Nassir Navab", "CAMP 教席 · Nassir Navab 教授"),
+      logo: "/logos/tum.png",
     },
     {
       id: "tum",
@@ -457,6 +461,7 @@ export function getEducation(t: T): Stage[] {
       city: t("Munich", "慕尼黑"),
       degree: t("PhD, Informatics", "计算学博士 (PhD)"),
       details: t("Human-Centered Technologies for Learning · Prof. Enkelejda Kasneci", "人类中心学习技术教席 · Enkelejda Kasneci 教授"),
+      logo: "/logos/tum.png",
       current: true,
     },
   ];

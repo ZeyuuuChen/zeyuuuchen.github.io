@@ -319,9 +319,10 @@ function Education() {
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: "-100%", opacity: 0 }}
                   transition={{ duration: 0.7, ease: EASE }}
-                  className="absolute inset-0 font-serif text-[clamp(3.6rem,7vw,6.5rem)] italic leading-none"
+                  className="absolute inset-0 flex items-end gap-[0.3em] font-serif text-[clamp(3.6rem,7vw,6.5rem)] italic leading-none"
                 >
                   {cur.city}
+                  <Landmark id={cur.id} />
                 </motion.p>
               </AnimatePresence>
             </div>
@@ -335,7 +336,10 @@ function Education() {
         <ol className="md:col-span-6 md:pb-[22vh]">
           {stages.map((s, i) => (
             <Stage key={s.id} active={i === active} onEnter={() => setActive(i)}>
-              <p className="label text-blue">{s.period}{s.current ? t("now", "至今") : ""}</p>
+              <div className="flex items-center gap-4">
+                <img src={s.logo} alt="" loading="lazy" className="h-14 w-auto" />
+                <p className="label text-blue">{s.period}{s.current ? t("now", "至今") : ""}</p>
+              </div>
               <h3 className="mt-4 font-serif text-4xl leading-[1.05] md:text-5xl">{s.school}</h3>
               <p className="mt-4 text-lg">{s.degree}</p>
             </Stage>
@@ -343,6 +347,58 @@ function Education() {
         </ol>
       </div>
     </section>
+  );
+}
+
+/** One landmark per city, drawn as a small line icon: Leifeng Pagoda, Temple of Heaven, Frauenkirche. */
+const LANDMARKS: Record<string, { d: string; blue?: boolean }[]> = {
+  zju: [
+    { d: "M22 88 H58 V92 H22 Z" },
+    ...[0, 1, 2, 3, 4].flatMap((j) => {
+      const w = [28, 24, 20, 16, 12][j]!;
+      const yb = 86 - j * 15, yt = yb - 10;
+      const x0 = 40 - w / 2, x1 = 40 + w / 2;
+      return [
+        { d: `M${x0} ${yb} V${yt} H${x1} V${yb}` },
+        { d: `M${x0 - 6} ${yt} L${x0} ${yt - 4} H${x1} L${x1 + 6} ${yt} Z` },
+      ];
+    }),
+    { d: "M40 12 V4", blue: true },
+  ],
+  thu: [
+    { d: "M40 12 V3", blue: true },
+    { d: "M32 22 L36 12 H44 L48 22 Z" },
+    { d: "M25 38 L32 28 H48 L55 38 Z" },
+    { d: "M16 56 L25 44 H55 L64 56 Z" },
+    { d: "M28 56 V68 M52 56 V68 M34 56 V68 M40 56 V68 M46 56 V68" },
+    { d: "M18 68 H62 V74 H18 Z M12 74 H68 V80 H12 Z M6 80 H74 V86 H6 Z" },
+  ],
+  tum: [
+    { d: "M14 44 V88 H36 V44 M44 44 V88 H66 V44" },
+    { d: "M36 70 H44" },
+    { d: "M14 44 C8 36 18 28 25 14 C32 28 42 36 36 44 Z M44 44 C38 36 48 28 55 14 C62 28 72 36 66 44 Z" },
+    { d: "M25 14 V4 M55 14 V4", blue: true },
+    { d: "M22 56 H28 V66 H22 Z M52 56 H58 V66 H52 Z" },
+  ],
+};
+
+function Landmark({ id }: { id: string }) {
+  const parts = LANDMARKS[id === "tum-x" ? "tum" : id]!;
+  return (
+    <svg viewBox="0 0 80 96" className="mb-[0.06em] h-[0.95em] w-auto shrink-0" fill="none" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
+      {parts.map((p, i) => (
+        <motion.path
+          key={i}
+          d={p.d}
+          stroke={p.blue ? "var(--blue)" : "var(--fg)"}
+          strokeOpacity={p.blue ? 1 : 0.7}
+          strokeWidth={1.4}
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ delay: 0.3 + i * 0.05, duration: 0.9, ease: EASE }}
+        />
+      ))}
+    </svg>
   );
 }
 
