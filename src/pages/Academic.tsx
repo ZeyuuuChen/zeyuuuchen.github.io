@@ -43,7 +43,7 @@ export function Academic() {
   return (
     <Page>
       {/* ---------- Hero ---------- */}
-      <section className="pad grid items-center gap-8 pb-12 pt-24 min-[1200px]:min-h-[100svh] min-[1200px]:grid-cols-[21rem_minmax(0,1fr)] min-[1200px]:gap-10 min-[1200px]:pb-16 min-[1200px]:pt-28">
+      <section className="pad grid items-center gap-8 pb-12 pt-24 min-[1280px]:min-h-[100svh] min-[1280px]:grid-cols-[21rem_minmax(0,1fr)] min-[1280px]:gap-10 min-[1280px]:pb-16 min-[1280px]:pt-28">
         <div>
           <motion.div
             initial={{ opacity: 0, y: 40, filter: "blur(18px)" }}
@@ -51,10 +51,10 @@ export function Academic() {
             transition={{ delay: 0.25, duration: 1.6, ease: EASE }}
             className="relative"
           >
-            <span aria-hidden className="pointer-events-none absolute inset-0 select-none font-serif text-[clamp(4.5rem,11vw,8rem)] min-[820px]:text-[clamp(3.75rem,7vw,5rem)] min-[1200px]:text-[5rem] leading-[0.85] tracking-[-0.02em] text-blue opacity-25 blur-[24px]">
+            <span aria-hidden className="pointer-events-none absolute inset-0 select-none font-serif text-[clamp(4.5rem,11vw,8rem)] min-[820px]:text-[clamp(3.75rem,7vw,5rem)] min-[1280px]:text-[5rem] leading-[0.85] tracking-[-0.02em] text-blue opacity-25 blur-[24px]">
               {t("Research", "研究")}.
             </span>
-            <h1 className="relative font-serif text-[clamp(4.5rem,11vw,8rem)] min-[820px]:text-[clamp(3.75rem,7vw,5rem)] min-[1200px]:text-[5rem] leading-[0.85] tracking-[-0.02em]">
+            <h1 className="relative font-serif text-[clamp(4.5rem,11vw,8rem)] min-[820px]:text-[clamp(3.75rem,7vw,5rem)] min-[1280px]:text-[5rem] leading-[0.85] tracking-[-0.02em]">
               {t("Research", "研究")}
               <span className="text-blue">.</span>
             </h1>
@@ -63,14 +63,14 @@ export function Academic() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.45, duration: 1, ease: EASE }}
-            className="mt-5 max-w-xl text-lg font-light leading-relaxed text-mute md:text-xl min-[1200px]:mt-8"
+            className="mt-5 max-w-xl text-lg font-light leading-relaxed text-mute md:text-xl min-[1280px]:mt-8"
           >
             {t(
               "3D vision, generative models, and AI for learning.",
               "三维视觉、生成模型，以及面向学习的 AI。"
             )}
           </motion.p>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-6 flex flex-wrap gap-x-6 gap-y-3 min-[1200px]:mt-10">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-6 flex flex-wrap gap-x-5 gap-y-2.5 min-[1280px]:mt-10">
             <a href={CONTACT.scholar} target="_blank" rel="noopener noreferrer" className="label ul text-blue">Google Scholar ↗</a>
             <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" className="label ul text-blue">LinkedIn ↗</a>
             <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" className="label ul text-blue">GitHub ↗</a>

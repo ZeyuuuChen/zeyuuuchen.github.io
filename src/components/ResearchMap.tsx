@@ -39,11 +39,11 @@ function LeafCard({ leaf, img, reduce }: { leaf: Leaf; img?: string; reduce: boo
     const body = (
       <>
         {img ? (
-          <span className="grid h-[42px] w-[58px] shrink-0 place-items-center overflow-hidden bg-[var(--fg)]/[0.04]">
+          <span className="grid h-[48px] w-[68px] shrink-0 place-items-center overflow-hidden bg-[var(--fg)]/[0.04]">
             <img src={img} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
           </span>
         ) : (
-          <span className="relative grid h-[42px] w-[58px] shrink-0 place-items-center">
+          <span className="relative grid h-[48px] w-[68px] shrink-0 place-items-center">
             <span className={`size-2.5 rounded-full ${leaf.now ? "bg-blue" : "border border-blue bg-[var(--bg)]"}`} />
             {leaf.now && !reduce && (
               <motion.span
@@ -56,10 +56,10 @@ function LeafCard({ leaf, img, reduce }: { leaf: Leaf; img?: string; reduce: boo
         )}
         <span className="min-w-0 text-left">
           <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-            <span className="font-serif text-[16px] leading-none">{leaf.title}</span>
+            <span className="font-serif text-[18px] leading-none">{leaf.title}</span>
             <span className="label !text-[9px]">{leaf.meta}</span>
           </span>
-          <span className="mt-1 block text-[12px] leading-tight text-mute">{leaf.sub}</span>
+          <span className="mt-1 block whitespace-nowrap text-[13px] leading-tight text-mute">{leaf.sub}</span>
         </span>
       </>
     );
@@ -73,9 +73,9 @@ function LeafCard({ leaf, img, reduce }: { leaf: Leaf; img?: string; reduce: boo
     );
 }
 
-function SubBox({ children }: { children: ReactNode }) {
+function SubBox({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
-    <span className="inline-block whitespace-nowrap border border-[var(--blue)]/45 bg-[var(--blue)]/[0.05] px-3 py-1.5 font-serif text-[15px] leading-tight">{children}</span>
+    <span className={`whitespace-nowrap border border-[var(--blue)]/45 bg-[var(--blue)]/[0.05] px-3 py-1.5 font-serif text-[16px] leading-tight ${wide ? "block w-[184px]" : "inline-block"}`}>{children}</span>
   );
 }
 
@@ -130,7 +130,7 @@ export function ResearchMap() {
           {
             id: "s22",
             title: t("Reinforcement learning", "强化学习"),
-            leaves: [{ key: "Mask-GRPO", paper: true, title: "Mask-GRPO", meta: "NeurIPS · 2025", sub: t("GRPO for masked image generation", "掩码图像生成的 GRPO") }],
+            leaves: [{ key: "Mask-GRPO", paper: true, title: "Mask-GRPO", meta: "NeurIPS · 2025", sub: t("GRPO for masked generation", "掩码生成模型的 GRPO") }],
           },
         ],
       },
@@ -210,23 +210,23 @@ export function ResearchMap() {
           ))}
         </svg>
 
-        <div className="flex items-center gap-12">
+        <div className="flex items-center gap-[clamp(2.5rem,4vw,5rem)]">
           <span data-node="root" className="size-3 shrink-0 rounded-full bg-blue" />
-          <div className="flex flex-col gap-9">
+          <div className="flex flex-col gap-[clamp(1.25rem,4vh,3rem)]">
             {dirs.map((d) => (
-              <div key={d.id} className="flex items-center gap-10">
-                <div data-node={d.id} data-parent="root" data-depth="1" className="w-[170px] shrink-0">
+              <div key={d.id} className="flex items-center gap-[clamp(1.75rem,3vw,4.5rem)]">
+                <div data-node={d.id} data-parent="root" data-depth="1" className="w-[190px] shrink-0">
                   <Art kind={d.art} reduce={reduce} />
                   <p className="mt-2 flex items-baseline gap-2">
                     <span className="font-mono text-[10px] font-bold text-blue">{d.n}</span>
-                    <span className="font-serif text-[19px] leading-tight">{d.title}</span>
+                    <span className="font-serif text-[21px] leading-tight">{d.title}</span>
                   </p>
                 </div>
                 <div className="flex flex-col gap-5">
                   {d.subs.map((s) => (
-                    <div key={s.id} className="flex items-center gap-9">
+                    <div key={s.id} className="flex items-center gap-[clamp(1.75rem,3vw,4.5rem)]">
                       <div data-node={s.id} data-parent={d.id} data-depth="2">
-                        <SubBox>{s.title}</SubBox>
+                        <SubBox wide>{s.title}</SubBox>
                       </div>
                       <div className="flex flex-col gap-2.5">
                         {s.leaves.map((l) => (
