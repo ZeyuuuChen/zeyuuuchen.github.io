@@ -486,7 +486,14 @@ const unsplashImages = [
 export const PHOTOS = [...localPhotos, ...unsplashImages];
 
 /** My paintings (acrylic and gouache on paper), in the order they hang. */
-export const PAINTINGS = [1, 2, 3, 4, 5, 6].map((n) => `/figs/paintings/0${n}.jpg`);
+export const PAINTINGS = [
+  "01_hillside_path_zeyu_web_soft",
+  "02_red_wall_corner_zeyu_web_soft",
+  "03_meadow_hiker_zeyu_web_soft",
+  "04_tall_pine_lake_zeyu_web_soft",
+  "05_green_terrace_duo_zeyu_web_soft",
+  "06_ostello_bello_guitar_zeyu_web_soft",
+].map((n) => `/figs/paintings/${n}.jpg`);
 
 export const FILMS = [
   { id: "k92QMANTZnE", title: "Nostalgia 2025", zh: "年终旅行总结", year: "2025" },
