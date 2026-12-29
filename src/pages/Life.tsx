@@ -75,6 +75,7 @@ export function Life() {
       {/* ---------- Paintings: the same quiet gallery, on paper ---------- */}
       <section className="pad pb-24 pt-8 md:pb-32">
         <Heading>{t("Paintings", "绘画")}</Heading>
+        <p className="label mt-5">{t("Painted in Palermo, Christmas 2026", "2026 年圣诞节，画于巴勒莫")}</p>
         <div className="group/gal mt-12 columns-1 gap-4 sm:columns-2 md:gap-6 lg:columns-3">
           {PAINTINGS.map((src, i) => (
             <motion.button
@@ -89,7 +90,7 @@ export function Life() {
             >
               <img
                 src={src}
-                alt={t(`Painting ${i + 1}`, `绘画 ${i + 1}`)}
+                alt={t(`Painting ${i + 1}, Palermo`, `绘画 ${i + 1}，巴勒莫`)}
                 loading="lazy"
                 decoding="async"
                 className="block h-auto w-full transition-opacity duration-500 ease-out group-hover/gal:opacity-45 group-hover/item:opacity-100!"
