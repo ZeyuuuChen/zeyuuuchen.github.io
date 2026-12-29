@@ -489,7 +489,7 @@ export const PHOTOS = [...localPhotos, ...unsplashImages];
 export const PAINTINGS = [
   "01_hillside_path_zeyu_web_soft",
   "02_red_wall_corner_zeyu_web_soft",
-  "03_meadow_hiker_zeyu_web_soft",
+  "03_meadow_hiker_zeyu_web_soft_v3",
   "04_tall_pine_lake_zeyu_web_soft",
   "05_green_terrace_duo_zeyu_web_soft",
   "06_ostello_bello_guitar_zeyu_web_soft",
