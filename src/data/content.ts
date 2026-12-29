@@ -485,6 +485,9 @@ const unsplashImages = [
 ];
 export const PHOTOS = [...localPhotos, ...unsplashImages];
 
+/** My paintings (acrylic and gouache on paper), in the order they hang. */
+export const PAINTINGS = [1, 2, 3, 4, 5, 6].map((n) => `/figs/paintings/0${n}.jpg`);
+
 export const FILMS = [
   { id: "k92QMANTZnE", title: "Nostalgia 2025", zh: "年终旅行总结", year: "2025" },
   { id: "dq3Xsb2gOJw", title: "Tokyo & Kamakura Wandering", zh: "东京与镰仓漫游", year: "" },

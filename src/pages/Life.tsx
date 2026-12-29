@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Page } from "../components/Shell";
-import { CONTACT, FILMS, PHOTOS } from "../data/content";
+import { CONTACT, FILMS, PAINTINGS, PHOTOS } from "../data/content";
 import { useLanguage } from "../contexts/LanguageContext";
 import { score } from "../lib/score";
 
@@ -13,6 +13,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function Life() {
   const { t } = useLanguage();
   const [photo, setPhoto] = useState<number | null>(null);
+  const [painting, setPainting] = useState<number | null>(null);
   const [film, setFilm] = useState<(typeof FILMS)[number] | null>(null);
 
   return (
@@ -71,6 +72,33 @@ export function Life() {
         </div>
       </section>
 
+      {/* ---------- Paintings: the same quiet gallery, on paper ---------- */}
+      <section className="pad pb-24 pt-8 md:pb-32">
+        <Heading>{t("Paintings", "绘画")}</Heading>
+        <div className="group/gal mt-12 columns-1 gap-4 sm:columns-2 md:gap-6 lg:columns-3">
+          {PAINTINGS.map((src, i) => (
+            <motion.button
+              key={src}
+              onClick={() => setPainting(i)}
+              data-cursor="view"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-5% 0px" }}
+              transition={{ duration: 1.1, ease: EASE }}
+              className="group/item mb-4 block w-full cursor-zoom-in break-inside-avoid md:mb-6"
+            >
+              <img
+                src={src}
+                alt={t(`Painting ${i + 1}`, `绘画 ${i + 1}`)}
+                loading="lazy"
+                decoding="async"
+                className="block h-auto w-full transition-opacity duration-500 ease-out group-hover/gal:opacity-45 group-hover/item:opacity-100!"
+              />
+            </motion.button>
+          ))}
+        </div>
+      </section>
+
       {/* ---------- Quote ---------- */}
       <section className="pad flex min-h-[60svh] items-center justify-center py-24 text-center">
         <motion.blockquote initial={{ opacity: 0, filter: "blur(10px)" }} whileInView={{ opacity: 1, filter: "blur(0px)" }} viewport={{ once: true, margin: "-15% 0px" }} transition={{ duration: 2.4, ease: EASE }} className="max-w-3xl">
@@ -81,7 +109,8 @@ export function Life() {
 
       <End />
 
-      <PhotoViewer index={photo} onClose={() => setPhoto(null)} onIndex={setPhoto} />
+      <PhotoViewer list={PHOTOS} index={photo} onClose={() => setPhoto(null)} onIndex={setPhoto} />
+      <PhotoViewer list={PAINTINGS} index={painting} onClose={() => setPainting(null)} onIndex={setPainting} />
       <FilmViewer film={film} onClose={() => setFilm(null)} />
     </Page>
   );
@@ -227,8 +256,8 @@ function LoopingFilm({ id }: { id: string }) {
 
 /* ---------- Viewers ---------- */
 
-function PhotoViewer({ index, onClose, onIndex }: { index: number | null; onClose: () => void; onIndex: (i: number) => void }) {
-  const n = PHOTOS.length;
+function PhotoViewer({ list, index, onClose, onIndex }: { list: string[]; index: number | null; onClose: () => void; onIndex: (i: number) => void }) {
+  const n = list.length;
   const go = useCallback((d: number) => { if (index !== null) onIndex((index + d + n) % n); }, [index, n, onIndex]);
   useEffect(() => {
     if (index === null) return;
@@ -249,7 +278,7 @@ function PhotoViewer({ index, onClose, onIndex }: { index: number | null; onClos
           <AnimatePresence mode="wait">
             <motion.img
               key={index}
-              src={PHOTOS[index]}
+              src={list[index]}
               alt=""
               referrerPolicy="no-referrer"
               initial={{ opacity: 0 }}
